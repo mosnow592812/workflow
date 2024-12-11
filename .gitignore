@@ -1,6 +1,6 @@
 ######################################################################
 
-ruoyi
+#ruoyi
 # Build Tools
 
 .gradle
@@ -43,7 +43,6 @@ nbdist/
 *.xml.versionsBackup
 *.swp
 
-!*/build/*.java
 !*/build/*.html
 !*/build/*.xml
 
