@@ -1,0 +1,114 @@
+package ${packageName}.mapper;
+
+import java.util.List;
+import ${packageName}.domain.${ClassName};
+#if($table.sub)
+import ${packageName}.domain.${subClassName};
+import org.apache.ibatis.annotations.ResultType;
+import org.apache.ibatis.annotations.Select;
+#end
+
+/**
+ * ${functionName}Mapper接口
+ * 
+ * @author ${author}
+ * @date ${datetime}
+ */
+public interface ${ClassName}Mapper 
+{
+    /**
+     * 查询${functionName}
+     * 
+     * @param ${pkColumn.javaField} ${functionName}主键
+     * @return ${functionName}
+     */
+    public ${ClassName} select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
+
+    /**
+     * 查询${functionName}列表
+     * 
+     * @param ${className} ${functionName}
+     * @return ${functionName}集合
+     */
+    public List<${ClassName}> select${ClassName}List(${ClassName} ${className});
+
+    /**
+     * 新增${functionName}
+     * 
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    public int insert${ClassName}(${ClassName} ${className});
+
+    /**
+     * 修改${functionName}
+     * 
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    public int update${ClassName}(${ClassName} ${className});
+
+    /**
+     * 删除${functionName}
+     * 
+     * @param ${pkColumn.javaField} ${functionName}主键
+     * @return 结果
+     */
+    public int delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
+
+    /**
+     * 批量删除${functionName}
+     * 
+     * @param ${pkColumn.javaField}s 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+#if($table.sub)
+
+    /**
+     * 批量删除${subTable.functionName}
+     * 
+     * @param ${pkColumn.javaField}s 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+    
+    /**
+     * 批量新增${subTable.functionName}
+     * 
+     * @param ${subclassName}List ${subTable.functionName}列表
+     * @return 结果
+     */
+    public int batch${subClassName}(List<${subClassName}> ${subclassName}List);
+    
+
+    /**
+     * 通过${functionName}主键删除${subTable.functionName}信息
+     * 
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    public int delete${subClassName}By${subTableFkClassName}(${pkColumn.javaType} ${pkColumn.javaField});
+#end
+## 表关联 添加或修改下接使用
+#set($relationTabMap = {})
+#foreach ($column in $columns)
+    #if($column.relationJson && !("" != $treeParentCode && $column.javaField == $treeParentCode))
+        ## 表关联查询条件使用下拉 - 考滤多个字段关联一个表情况，做去重处理
+        #set( $reJsonOjb = '#set( $reJsonOjb = ' + $column.relationJson + ' )' )
+        #evaluate ($reJsonOjb)
+        #set($tmp = $relationTabMap.put($reJsonOjb.relationTable, $reJsonOjb))
+    #end
+#end
+#foreach ($relationTable in $relationTabMap.entrySet())
+    #set($obj = $relationTable.value)
+    #set( $showRow = $obj.relationArr[0])
+    /**
+    * 获取表字典数据 可能要添加数据权限？
+    * @return
+    */
+    @org.apache.ibatis.annotations.Select("select ${obj.relationColumn} id, ${showRow.showColumn} from ${relationTable.key} where del_flag=0")
+    @org.apache.ibatis.annotations.ResultType(java.util.Map.class)
+    java.util.List<java.util.Map<String, Object>> fetch${relationTable.key}Dict();
+#end
+}

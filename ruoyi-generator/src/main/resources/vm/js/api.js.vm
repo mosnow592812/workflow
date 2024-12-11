@@ -1,0 +1,64 @@
+import request from '@/utils/request'
+
+// 查询${functionName}列表
+export function list${BusinessName}(query) {
+  return request({
+    url: '/${moduleName}/${businessName}/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询${functionName}详细
+export function get${BusinessName}(${pkColumn.javaField}) {
+  return request({
+    url: '/${moduleName}/${businessName}/' + ${pkColumn.javaField},
+    method: 'get'
+  })
+}
+
+// 新增${functionName}
+export function add${BusinessName}(data) {
+  return request({
+    url: '/${moduleName}/${businessName}',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改${functionName}
+export function update${BusinessName}(data) {
+  return request({
+    url: '/${moduleName}/${businessName}',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除${functionName}
+export function del${BusinessName}(${pkColumn.javaField}) {
+  return request({
+    url: '/${moduleName}/${businessName}/' + ${pkColumn.javaField},
+    method: 'delete'
+  })
+}
+## 表关联 添加或修改下接使用
+#set($relationTabMap = {})
+#foreach ($column in $columns)
+#if($column.relationJson && !("" != $treeParentCode && $column.javaField == $treeParentCode))
+  ## 表关联查询条件使用下拉 - 考滤多个字段关联一个表情况，做去重处理
+  #set( $reJsonOjb = '#set( $reJsonOjb = ' + $column.relationJson + ' )' )
+  #evaluate ($reJsonOjb)
+  #set($tmp = $relationTabMap.put($reJsonOjb.relationTable, $column.columnComment))
+#end
+#end
+## 表关联字典表数据，去重后
+#foreach ($relationTable in $relationTabMap.entrySet())
+// 获取$relationTable.value
+export function get${BusinessName}${relationTable.key}() {
+  return request({
+    url: '/${moduleName}/${businessName}/${relationTable.key}/dict',
+    method: 'get'
+  })
+}
+#end
