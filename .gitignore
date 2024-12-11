@@ -3,6 +3,9 @@
 #ruoyi
 # Build Tools
 
+ruoyi-ui/dist
+
+*.DS_Store
 .gradle
 /build/
 !gradle/wrapper/gradle-wrapper.jar
