@@ -61,12 +61,6 @@
             <artifactId>ruoyi-generator</artifactId>
         </dependency>
 
-        <!-- 题库-->
-        <dependency>
-            <groupId>com.ruoyi</groupId>
-            <artifactId>education</artifactId>
-        </dependency>
-
     </dependencies>
 
     <build>
