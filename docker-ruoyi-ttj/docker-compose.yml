@@ -42,7 +42,7 @@ services:
     ports:
       - "6579:6379"
   ttj-ruoyi-admin-service:
-    image: ruoyi-admin:latest
+    image: ttj-ruoyi-admin:3.8.6
     container_name: ttj-ruoyi-admin-container
     ports:
       - 9001:9001
