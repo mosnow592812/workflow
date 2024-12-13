@@ -311,6 +311,10 @@ public class GenTableServiceImpl implements IGenTableService
                     // 如果是列表，继续保留查询方式/字典类型选项
                     column.setDictType(prevColumn.getDictType());
                     column.setQueryType(prevColumn.getQueryType());
+                    column.setIsQuery(prevColumn.getIsQuery());
+                    column.setIsList(prevColumn.getIsList());
+                    column.setIsEdit(prevColumn.getIsEdit());
+                    column.setIsInsert(prevColumn.getIsInsert());
                 }
                 if (StringUtils.isNotEmpty(prevColumn.getIsRequired()) && !column.isPk()
                         && (column.isInsert() || column.isEdit())
