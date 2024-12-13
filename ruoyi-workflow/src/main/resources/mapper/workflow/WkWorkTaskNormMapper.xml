@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.workflow.mapper.WkWorkTaskNormMapper">
+    
+    <resultMap type="WkWorkTaskNorm" id="WkWorkTaskNormResult">
+        <result property="id"    column="id"    />
+        <result property="workTaskId"    column="work_task_id"    />
+        <result property="type"    column="type"    />
+        <result property="typeObj"    column="type_obj"    />
+        <result property="typeValue"    column="type_value"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+    <sql id="selectWkWorkTaskNormVo">
+        select id, work_task_id, type, type_obj, type_value, status, del_flag, create_by, create_time, update_by, update_time, remark
+        from wk_work_task_norm
+    </sql>
+
+    <select id="selectWkWorkTaskNormList" parameterType="WkWorkTaskNorm" resultMap="WkWorkTaskNormResult">
+        <include refid="selectWkWorkTaskNormVo"/>
+        <where>  
+            <if test="workTaskId != null "> and work_task_id = #{workTaskId}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="typeObj != null "> and type_obj = #{typeObj}</if>
+            <if test="typeValue != null  and typeValue != ''"> and type_value = #{typeValue}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectWkWorkTaskNormById" parameterType="Long" resultMap="WkWorkTaskNormResult">
+        <include refid="selectWkWorkTaskNormVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertWkWorkTaskNorm" parameterType="WkWorkTaskNorm" useGeneratedKeys="true" keyProperty="id">
+        insert into wk_work_task_norm
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="workTaskId != null">work_task_id,</if>
+            <if test="type != null">type,</if>
+            <if test="typeObj != null">type_obj,</if>
+            <if test="typeValue != null">type_value,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="workTaskId != null">#{workTaskId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="typeObj != null">#{typeObj},</if>
+            <if test="typeValue != null">#{typeValue},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWkWorkTaskNorm" parameterType="WkWorkTaskNorm">
+        update wk_work_task_norm
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="workTaskId != null">work_task_id = #{workTaskId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="typeObj != null">type_obj = #{typeObj},</if>
+            <if test="typeValue != null">type_value = #{typeValue},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWkWorkTaskNormById" parameterType="Long">
+        delete from wk_work_task_norm where id = #{id}
+    </delete>
+
+    <delete id="deleteWkWorkTaskNormByIds" parameterType="String">
+        delete from wk_work_task_norm where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

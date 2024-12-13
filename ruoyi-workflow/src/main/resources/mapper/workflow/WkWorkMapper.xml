@@ -34,11 +34,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectWkWorkList" parameterType="WkWork" resultMap="WkWorkResult">
         <include refid="selectWkWorkVo"/>
         <where>  
-            <if test="title != null "> and title = #{title}</if>
-            <if test="descContent != null "> and desc_content = #{descContent}</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="descContent != null  and descContent != ''"> and desc_content = #{descContent}</if>
             <if test="type != null "> and type = #{type}</if>
             <if test="term != null "> and term = #{term}</if>
             <if test="time != null  and time != ''"> and time = #{time}</if>
+            <if test="timeRange != null  and timeRange != ''"> and time_range = #{timeRange}</if>
             <if test="userIds != null  and userIds != ''"> and user_ids = #{userIds}</if>
             <if test="normIds != null  and normIds != ''"> and norm_ids = #{normIds}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
@@ -53,11 +54,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertWkWork" parameterType="WkWork" useGeneratedKeys="true" keyProperty="id">
         insert into wk_work
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="title != null">title,</if>
+            <if test="title != null and title != ''">title,</if>
             <if test="descContent != null">desc_content,</if>
             <if test="type != null">type,</if>
             <if test="term != null">term,</if>
-            <if test="time != null">time,</if>
+            <if test="time != null and time != ''">time,</if>
             <if test="timeRange != null">time_range,</if>
             <if test="userIds != null">user_ids,</if>
             <if test="normIds != null">norm_ids,</if>
@@ -70,11 +71,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">update_time,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="title != null">#{title},</if>
+            <if test="title != null and title != ''">#{title},</if>
             <if test="descContent != null">#{descContent},</if>
             <if test="type != null">#{type},</if>
             <if test="term != null">#{term},</if>
-            <if test="time != null">#{time},</if>
+            <if test="time != null and time != ''">#{time},</if>
             <if test="timeRange != null">#{timeRange},</if>
             <if test="userIds != null">#{userIds},</if>
             <if test="normIds != null">#{normIds},</if>
@@ -91,11 +92,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateWkWork" parameterType="WkWork">
         update wk_work
         <trim prefix="SET" suffixOverrides=",">
-            <if test="title != null">title = #{title},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
             <if test="descContent != null">desc_content = #{descContent},</if>
             <if test="type != null">type = #{type},</if>
             <if test="term != null">term = #{term},</if>
-            <if test="time != null">time = #{time},</if>
+            <if test="time != null and time != ''">time = #{time},</if>
             <if test="timeRange != null">time_range = #{timeRange},</if>
             <if test="userIds != null">user_ids = #{userIds},</if>
             <if test="normIds != null">norm_ids = #{normIds},</if>

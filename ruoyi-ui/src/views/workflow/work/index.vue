@@ -25,6 +25,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="时间范围" prop="timeRange">
+        <el-input
+          v-model="queryParams.timeRange"
+          placeholder="请输入时间范围"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="用户列表" prop="userIds">
         <el-select v-model="queryParams.userIds" placeholder="请选择用户列表">
           <el-option
@@ -94,6 +102,7 @@
       <el-table-column label="工作内容详细" align="center" prop="descContent" />
       <el-table-column label="工作类型" align="center" prop="type" />
       <el-table-column label="周期" align="center" prop="term" />
+      <el-table-column label="工作时间" align="center" prop="time" />
       <el-table-column label="时间范围" align="center" prop="timeRange" />
       <el-table-column label="用户列表" align="center" prop="userIds" />
       <el-table-column label="用户昵称" align="center" prop="nickName" />
@@ -162,9 +171,6 @@
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
-        <el-form-item label="删除标志" prop="delFlag">
-          <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -208,6 +214,7 @@ export default {
         type: null,
         term: null,
         time: null,
+        timeRange: null,
         userIds: null,
         normIds: null,
         status: null,
@@ -216,6 +223,18 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        title: [
+          { required: true, message: "工作标题不能为空", trigger: "blur" }
+        ],
+        type: [
+          { required: true, message: "工作类型不能为空", trigger: "change" }
+        ],
+        term: [
+          { required: true, message: "周期不能为空", trigger: "blur" }
+        ],
+        time: [
+          { required: true, message: "工作时间不能为空", trigger: "blur" }
+        ],
       }
     };
   },

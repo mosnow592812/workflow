@@ -18,10 +18,10 @@ public class WkWork extends BaseEntity
     private Long id;
     /** 工作标题 */
     @Excel(name = "工作标题")
-    private Long title;
+    private String title;
     /** 工作内容详细 */
     @Excel(name = "工作内容详细")
-    private Long descContent;
+    private String descContent;
     /** 工作类型 */
     @Excel(name = "工作类型")
     private Long type;
@@ -29,6 +29,7 @@ public class WkWork extends BaseEntity
     @Excel(name = "周期")
     private Long term;
     /** 工作时间 */
+    @Excel(name = "工作时间")
     private String time;
     /** 时间范围 */
     @Excel(name = "时间范围")
@@ -55,21 +56,21 @@ public class WkWork extends BaseEntity
     {
         return id;
     }
-    public void setTitle(Long title)
+    public void setTitle(String title)
     {
         this.title = title;
     }
 
-    public Long getTitle()
+    public String getTitle()
     {
         return title;
     }
-    public void setDescContent(Long descContent)
+    public void setDescContent(String descContent)
     {
         this.descContent = descContent;
     }
 
-    public Long getDescContent()
+    public String getDescContent()
     {
         return descContent;
     }
