@@ -169,6 +169,13 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
+            <!-- 工作任务-->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-workflow</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
+
             <!-- POI-word文件处理需要 -->
             <dependency>
                 <groupId>org.apache.poi</groupId>
