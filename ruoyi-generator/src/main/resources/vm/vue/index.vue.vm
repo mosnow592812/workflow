@@ -224,7 +224,7 @@
           <el-select v-model="form.${field}" placeholder="请选择${comment}" #if("2" == $reJsonOjb.checkType)multiple#end>
             <el-option
                 v-for="dict in ${reJsonOjb.relationTable}"
-                :key="dict.id"
+                :key="dict.${reJsonOjb.relationColumn}"
                 :label="dict.${showRow.showColumn}"
                 :value="dict.${reJsonOjb.relationColumn}"
             />
