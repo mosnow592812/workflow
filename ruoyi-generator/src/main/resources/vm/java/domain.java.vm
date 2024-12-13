@@ -16,7 +16,6 @@ import com.ruoyi.common.core.domain.TreeEntity;
  * ${functionName}对象 ${tableName}
  *
  * @author ${author}
- * @date ${datetime}
  */
 #if($table.crud || $table.sub)
 #set($Entity="BaseEntity")
