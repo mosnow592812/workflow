@@ -101,7 +101,7 @@ spring:
     # 地址
     host: ${REDIS_HOST:localhost}
     # 端口，默认为6379
-    port: ${REDIS_POST:6579}
+    port: ${REDIS_POST:6379}
     # 数据库索引
     database: 0
     # 密码
