@@ -150,7 +150,7 @@
           <el-select v-model="form.userIds" placeholder="请选择用户列表" multiple>
             <el-option
                 v-for="dict in sys_user"
-                :key="dict.id"
+                :key="dict.user_id"
                 :label="dict.nick_name"
                 :value="dict.user_id"
             />
