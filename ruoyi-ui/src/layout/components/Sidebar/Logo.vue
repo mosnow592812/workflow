@@ -35,7 +35,7 @@ export default {
   },
   data() {
     return {
-      title: '试题库小程序系统',
+      title: 'RuoYi系统',
       logo: logoImg
     }
   }
