@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.workflow.mapper.WkWorkMapper">
+    
+    <resultMap type="WkWork" id="WkWorkResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="descContent"    column="desc_content"    />
+        <result property="type"    column="type"    />
+        <result property="term"    column="term"    />
+        <result property="time"    column="time"    />
+        <result property="timeRange"    column="time_range"    />
+        <result property="userIds"    column="user_ids"    />
+        <result property="normIds"    column="norm_ids"    />
+        <result property="remark"    column="remark"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectWkWorkVo">
+        select id, title, desc_content, type, term, time, time_range, user_ids, norm_ids, remark, status, del_flag, create_by, create_time, update_by, update_time
+        , (select
+ group_concat(nick_name)  from sys_user tab
+        where
+ find_in_set(tab.user_id, wk_work.user_ids)         ) nickName
+        from wk_work
+    </sql>
+
+    <select id="selectWkWorkList" parameterType="WkWork" resultMap="WkWorkResult">
+        <include refid="selectWkWorkVo"/>
+        <where>  
+            <if test="title != null "> and title = #{title}</if>
+            <if test="descContent != null "> and desc_content = #{descContent}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="term != null "> and term = #{term}</if>
+            <if test="time != null  and time != ''"> and time = #{time}</if>
+            <if test="userIds != null  and userIds != ''"> and user_ids = #{userIds}</if>
+            <if test="normIds != null  and normIds != ''"> and norm_ids = #{normIds}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectWkWorkById" parameterType="Long" resultMap="WkWorkResult">
+        <include refid="selectWkWorkVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertWkWork" parameterType="WkWork" useGeneratedKeys="true" keyProperty="id">
+        insert into wk_work
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">title,</if>
+            <if test="descContent != null">desc_content,</if>
+            <if test="type != null">type,</if>
+            <if test="term != null">term,</if>
+            <if test="time != null">time,</if>
+            <if test="timeRange != null">time_range,</if>
+            <if test="userIds != null">user_ids,</if>
+            <if test="normIds != null">norm_ids,</if>
+            <if test="remark != null">remark,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="descContent != null">#{descContent},</if>
+            <if test="type != null">#{type},</if>
+            <if test="term != null">#{term},</if>
+            <if test="time != null">#{time},</if>
+            <if test="timeRange != null">#{timeRange},</if>
+            <if test="userIds != null">#{userIds},</if>
+            <if test="normIds != null">#{normIds},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWkWork" parameterType="WkWork">
+        update wk_work
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="descContent != null">desc_content = #{descContent},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="term != null">term = #{term},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="timeRange != null">time_range = #{timeRange},</if>
+            <if test="userIds != null">user_ids = #{userIds},</if>
+            <if test="normIds != null">norm_ids = #{normIds},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWkWorkById" parameterType="Long">
+        delete from wk_work where id = #{id}
+    </delete>
+
+    <delete id="deleteWkWorkByIds" parameterType="String">
+        delete from wk_work where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

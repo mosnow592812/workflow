@@ -1,0 +1,109 @@
+package com.ruoyi.workflow.service.impl;
+
+import java.util.List;
+import com.ruoyi.common.utils.DateUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.ruoyi.workflow.mapper.WkWorkMapper;
+import com.ruoyi.workflow.domain.WkWork;
+import com.ruoyi.workflow.service.IWkWorkService;
+
+/**
+ * 工作内容Service业务层处理
+ * 
+ * @author ruoyi
+ */
+@Service
+public class WkWorkServiceImpl implements IWkWorkService 
+{
+    @Autowired
+    private WkWorkMapper wkWorkMapper;
+
+    /**
+     * 查询工作内容
+     * 
+     * @param id 工作内容主键
+     * @return 工作内容
+     */
+    @Override
+    public WkWork selectWkWorkById(Long id)
+    {
+        return wkWorkMapper.selectWkWorkById(id);
+    }
+
+    /**
+     * 查询工作内容列表
+     * 
+     * @param wkWork 工作内容
+     * @return 工作内容
+     */
+    @Override
+    public List<WkWork> selectWkWorkList(WkWork wkWork)
+    {
+        return wkWorkMapper.selectWkWorkList(wkWork);
+    }
+
+    /**
+     * 新增工作内容
+     * 
+     * @param wkWork 工作内容
+     * @return 结果
+     */
+    @Override
+    public int insertWkWork(WkWork wkWork)
+    {
+        wkWork.setCreateTime(DateUtils.getNowDate());
+        return wkWorkMapper.insertWkWork(wkWork);
+    }
+
+    /**
+     * 修改工作内容
+     * 
+     * @param wkWork 工作内容
+     * @return 结果
+     */
+    @Override
+    public int updateWkWork(WkWork wkWork)
+    {
+        wkWork.setUpdateTime(DateUtils.getNowDate());
+        return wkWorkMapper.updateWkWork(wkWork);
+    }
+
+    /**
+     * 批量删除工作内容
+     * 
+     * @param ids 需要删除的工作内容主键
+     * @return 结果
+     */
+    @Override
+    public int deleteWkWorkByIds(Long[] ids)
+    {
+        return wkWorkMapper.deleteWkWorkByIds(ids);
+    }
+
+    /**
+     * 删除工作内容信息
+     * 
+     * @param id 工作内容主键
+     * @return 结果
+     */
+    @Override
+    public int deleteWkWorkById(Long id)
+    {
+        return wkWorkMapper.deleteWkWorkById(id);
+    }
+
+        
+    /**
+    * 获取字典
+    * @param table 表名
+    * @return
+    */
+    public java.util.List<java.util.Map<String, Object>> fetchDict(String table, Object ...args) {
+        if(table.equals("sys_user")) {
+            return wkWorkMapper.fetchsys_userDict();
+        }
+        return null;
+    }
+
+}
