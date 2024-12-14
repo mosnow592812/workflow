@@ -3,6 +3,8 @@
 #ruoyi
 # Build Tools
 
+ruoyi-admin/src/main/resources/static/backend
+
 ruoyi-ui/dist
 
 *.DS_Store
