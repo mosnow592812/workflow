@@ -1,0 +1,15 @@
+package ${packageName}.controller.ext;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import ${packageName}.controller.${ClassName}Controller;
+/**
+ * ${functionName}Controller
+ * 
+ * @author ${author}
+ */
+@RestController
+@RequestMapping("/${moduleName}/${businessName}")
+public class ${ClassName}ExtController extends ${ClassName}Controller {
+
+}

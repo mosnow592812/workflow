@@ -270,7 +270,11 @@ public class GenTableServiceImpl implements IGenTableService
                 try
                 {
                     String path = getGenPath(table, template);
-                    FileUtils.writeStringToFile(new File(path), sw.toString(), CharsetKit.UTF_8);
+                    File pFile = new File(path);
+                    if((template.indexOf("serviceImplExt") > -1 || template.indexOf("controllerExt") > -1) && pFile.exists()) {
+                        return;
+                    }
+                    FileUtils.writeStringToFile(pFile, sw.toString(), CharsetKit.UTF_8);
                 }
                 catch (IOException e)
                 {

@@ -133,7 +133,9 @@ public class VelocityUtils
         templates.add("vm/java/mapper.java.vm");
         templates.add("vm/java/service.java.vm");
         templates.add("vm/java/serviceImpl.java.vm");
+        templates.add("vm/java/serviceImplExt.java.vm");
         templates.add("vm/java/controller.java.vm");
+        templates.add("vm/java/controllerExt.java.vm");
         templates.add("vm/xml/mapper.xml.vm");
         templates.add("vm/sql/sql.vm");
         templates.add("vm/js/api.js.vm");
@@ -193,9 +195,17 @@ public class VelocityUtils
         {
             fileName = StringUtils.format("{}/service/impl/{}ServiceImpl.java", javaPath, className);
         }
+        else if (template.contains("serviceImplExt.java.vm"))
+        {
+            fileName = StringUtils.format("{}/service/impl/ext/{}ExtServiceImpl.java", javaPath, className);
+        }
         else if (template.contains("controller.java.vm"))
         {
             fileName = StringUtils.format("{}/controller/{}Controller.java", javaPath, className);
+        }
+        else if (template.contains("controllerExt.java.vm"))
+        {
+            fileName = StringUtils.format("{}/controller/ext/{}ExtController.java", javaPath, className);
         }
         else if (template.contains("mapper.xml.vm"))
         {

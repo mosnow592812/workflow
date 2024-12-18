@@ -29,12 +29,11 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 
  * @author ${author}
  */
-@RestController
 @RequestMapping("/${moduleName}/${businessName}")
 public class ${ClassName}Controller extends BaseController
 {
     @Autowired
-    private I${ClassName}Service ${className}Service;
+    protected I${ClassName}Service ${className}Service;
 
     /**
      * 查询${functionName}列表

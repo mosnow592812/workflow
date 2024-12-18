@@ -1,0 +1,14 @@
+package ${packageName}.service.impl.ext;
+
+import org.springframework.stereotype.Service;
+import ${packageName}.service.impl.${ClassName}ServiceImpl;
+
+/**
+ * ${functionName}Service业务层处理
+ * 
+ * @author ${author}
+ */
+@Service
+public class ${ClassName}ExtServiceImpl extends ${ClassName}ServiceImpl {
+
+}
