@@ -24,11 +24,10 @@ import ${packageName}.service.I${ClassName}Service;
  * 
  * @author ${author}
  */
-@Service
-public class ${ClassName}ServiceImpl implements I${ClassName}Service 
+public class ${ClassName}ServiceImpl implements I${ClassName}Service
 {
     @Autowired
-    private ${ClassName}Mapper ${className}Mapper;
+    protected ${ClassName}Mapper ${className}Mapper;
 
     /**
      * 查询${functionName}
