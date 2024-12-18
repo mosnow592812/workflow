@@ -37,7 +37,7 @@
         <el-select v-model="queryParams.userIds" placeholder="请选择用户列表">
           <el-option
               v-for="dict in sys_user"
-              :key="dict.id"
+              :key="dict.user_id"
               :label="dict.nick_name"
               :value="dict.user_id"
           />

@@ -13,11 +13,10 @@ import com.ruoyi.workflow.service.IWkWorkService;
  * 
  * @author ruoyi
  */
-@Service
-public class WkWorkServiceImpl implements IWkWorkService 
+public class WkWorkServiceImpl implements IWkWorkService
 {
     @Autowired
-    private WkWorkMapper wkWorkMapper;
+    protected WkWorkMapper wkWorkMapper;
 
     /**
      * 查询工作内容
