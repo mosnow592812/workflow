@@ -9,29 +9,56 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="工作类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择工作类型">
+          <el-option
+              v-for="(value, key, index) in typeDict"
+              :key="key"
+              :label="value"
+              :value="key"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="周期" prop="term">
-        <el-input
-          v-model="queryParams.term"
-          placeholder="请输入周期"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.term" placeholder="请选择周期">
+          <el-option
+              v-for="(value, key, index) in termDict"
+              :key="key"
+              :label="value"
+              :value="key"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="工作时间" prop="time">
-        <el-input
-          v-model="queryParams.time"
-          placeholder="请输入工作时间"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="开始时间">
+        <el-time-picker clearable
+            v-model="queryParams.time"
+            range-separator="至"
+            value-format="HH:mm:ss"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            placeholder="请选择开始时间">
+        </el-time-picker>
       </el-form-item>
-      <el-form-item label="时间范围" prop="timeRange">
-        <el-input
-          v-model="queryParams.timeRange"
-          placeholder="请输入时间范围"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="结束时间">
+        <el-time-picker clearable
+            v-model="queryParams.endTime"
+            range-separator="至"
+            value-format="HH:mm:ss"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            placeholder="请选择结束时间">
+        </el-time-picker>
+      </el-form-item>
+      <el-form-item label="有效时间">
+        <el-date-picker
+          v-model="daterangeTimeRange"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
       <el-form-item label="用户列表" prop="userIds">
         <el-select v-model="queryParams.userIds" placeholder="请选择用户列表">
@@ -100,15 +127,25 @@
       <el-table-column label="ID" align="center" prop="id" />
       <el-table-column label="工作标题" align="center" prop="title" />
       <el-table-column label="工作内容详细" align="center" prop="descContent" />
-      <el-table-column label="工作类型" align="center" prop="type" />
-      <el-table-column label="周期" align="center" prop="term" />
-      <el-table-column label="工作时间" align="center" prop="time" />
-      <el-table-column label="时间范围" align="center" prop="timeRange" />
-      <el-table-column label="用户列表" align="center" prop="userIds" />
+      <el-table-column label="工作类型" align="center" prop="type" width="180">
+        <template slot-scope="scope">
+          <span>{{ typeDict[''+scope.row.type] }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="周期" align="center" prop="term" width="180">
+        <template slot-scope="scope">
+          <span>{{ termDict[''+scope.row.term] }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="开始时间" align="center" prop="time" />
+      <el-table-column label="结束时间" align="center" prop="endTime" />
+      <el-table-column label="有效时间" align="center" prop="timeRange" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.timeRange, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="用户昵称" align="center" prop="nickName" />
-      <el-table-column label="指标列表" align="center" prop="normIds" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="帐号状态" align="center" prop="status" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -138,23 +175,72 @@
     />
 
     <!-- 添加或修改工作内容对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+
         <el-form-item label="工作标题" prop="title">
           <el-input v-model="form.title" placeholder="请输入工作标题" />
         </el-form-item>
+
         <el-form-item label="工作内容详细">
           <editor v-model="form.descContent" :min-height="192"/>
         </el-form-item>
+
+        <el-form-item label="工作类型" prop="type">
+            <el-select v-model="form.type" placeholder="请选择工作类型">
+              <el-option
+                  v-for="(value, key, index) in typeDict"
+                  :key="key"
+                  :label="value"
+                  :value="key"
+              />
+            </el-select>
+        </el-form-item>
+
+
         <el-form-item label="周期" prop="term">
-          <el-input v-model="form.term" placeholder="请输入周期" />
+            <el-select v-model="form.term" placeholder="请选择周期">
+              <el-option
+                  v-for="(value, key, index) in termDict"
+                  :key="key"
+                  :label="value"
+                  :value="key"
+              />
+            </el-select>
         </el-form-item>
-        <el-form-item label="工作时间" prop="time">
-          <el-input v-model="form.time" placeholder="请输入工作时间" />
+
+
+        <el-form-item label="开始时间" prop="time">
+          <el-time-picker clearable
+            v-model="form.time"
+            range-separator="至"
+            value-format="HH:mm:ss"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            placeholder="请选择开始时间">
+          </el-time-picker>
         </el-form-item>
-        <el-form-item label="时间范围" prop="timeRange">
-          <el-input v-model="form.timeRange" placeholder="请输入时间范围" />
+
+        <el-form-item label="结束时间" prop="endTime">
+          <el-time-picker clearable
+            v-model="form.endTime"
+            range-separator="至"
+            value-format="HH:mm:ss"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            placeholder="请选择结束时间">
+          </el-time-picker>
         </el-form-item>
+
+        <el-form-item label="有效时间" prop="timeRange">
+          <el-date-picker clearable
+            v-model="form.timeRange"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择有效时间">
+          </el-date-picker>
+        </el-form-item>
+
         <el-form-item label="用户列表" prop="userIds">
           <el-select v-model="form.userIds" placeholder="请选择用户列表" multiple>
             <el-option
@@ -165,12 +251,40 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="指标列表" prop="normIds">
-          <el-input v-model="form.normIds" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
+
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
+        <el-divider content-position="center">工作指标信息</el-divider>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddWkWorkNorm">添加</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteWkWorkNorm">删除</el-button>
+          </el-col>
+        </el-row>
+        <el-table :data="wkWorkNormList" :row-class-name="rowWkWorkNormIndex" @selection-change="handleWkWorkNormSelectionChange" ref="wkWorkNorm">
+          <el-table-column type="selection" width="50" align="center" />
+          <el-table-column label="序号" align="center" prop="index" width="50"/>
+          <el-table-column label="指标类型" align="center" prop="type" width="180">
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.type" placeholder="请选择指标类型">
+                <el-option
+                    v-for="(value, key, index) in typeSubDict"
+                    :key="key"
+                    :label="value"
+                    :value="key"
+                />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="指标对象" prop="typeObj" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.typeObj" placeholder="请输入指标对象" />
+            </template>
+          </el-table-column>
+        </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -190,6 +304,8 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      // 子表选中数据
+      checkedWkWorkNorm: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -200,11 +316,32 @@ export default {
       total: 0,
       // 工作内容表格数据
       workList: [],
+      // 工作指标表格数据
+      wkWorkNormList: [],
+      typeSubDict: {
+          '1': '进出围栏',
+          '2': '上传照片和定位',
+      },
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
-          sys_user: [], // 用户列表
+      typeDict: {
+        '1': '大件网格件',
+        '2': '分拣桶站',
+        '3': '绿化',
+        '4': '保洁',
+        '5': '垃圾分类',
+      },
+      termDict: {
+        '1': '一次性',
+        '2': '工作日',
+        '3': '自定义',
+      },
+      // 备注时间范围
+      daterangeTimeRange: [],
+    
+      sys_user: [], // 用户列表
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -214,10 +351,9 @@ export default {
         type: null,
         term: null,
         time: null,
+        endTime: null,
         timeRange: null,
         userIds: null,
-        normIds: null,
-        status: null,
       },
       // 表单参数
       form: {},
@@ -233,7 +369,13 @@ export default {
           { required: true, message: "周期不能为空", trigger: "blur" }
         ],
         time: [
-          { required: true, message: "工作时间不能为空", trigger: "blur" }
+          { required: true, message: "开始时间不能为空", trigger: "blur" }
+        ],
+        endTime: [
+          { required: true, message: "结束时间不能为空", trigger: "blur" }
+        ],
+        timeRange: [
+          { required: true, message: "有效时间不能为空", trigger: "blur" }
         ],
       }
     };
@@ -246,6 +388,11 @@ export default {
     /** 查询工作内容列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.daterangeTimeRange && '' != this.daterangeTimeRange) {
+        this.queryParams.params["beginTimeRange"] = this.daterangeTimeRange[0];
+        this.queryParams.params["endTimeRange"] = this.daterangeTimeRange[1];
+      }
       listWork(this.queryParams).then(response => {
         this.workList = response.rows;
         this.total = response.total;
@@ -266,17 +413,17 @@ export default {
         type: null,
         term: null,
         time: null,
+        endTime: null,
         timeRange: null,
         userIds: null,
-        normIds: null,
         remark: null,
-        status: null,
         delFlag: null,
         createBy: null,
         createTime: null,
         updateBy: null,
         updateTime: null
       };
+      this.wkWorkNormList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -286,6 +433,7 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
+      this.daterangeTimeRange = [];
       this.resetForm("queryForm");
       this.handleQuery();
     },
@@ -310,6 +458,7 @@ export default {
         this.form.userIds = this.form.userIds?.split(",").map(function(inum){
           return+inum;
         });
+        this.wkWorkNormList = response.data.wkWorkNormList;
         this.open = true;
         this.title = "修改工作内容";
       });
@@ -324,6 +473,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.userIds = this.form.userIds?.join(",");
+          this.form.wkWorkNormList = this.wkWorkNormList;
           if (this.form.id != null) {
             updateWork(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -349,6 +499,34 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
+    },
+	/** 工作指标序号 */
+    rowWkWorkNormIndex({ row, rowIndex }) {
+      row.index = rowIndex + 1;
+    },
+    /** 工作指标添加按钮操作 */
+    handleAddWkWorkNorm() {
+      let obj = {};
+      obj.type = "";
+      obj.typeObj = "";
+      obj.remark = "";
+      this.wkWorkNormList.push(obj);
+    },
+    /** 工作指标删除按钮操作 */
+    handleDeleteWkWorkNorm() {
+      if (this.checkedWkWorkNorm.length == 0) {
+        this.$modal.msgError("请先选择要删除的工作指标数据");
+      } else {
+        const wkWorkNormList = this.wkWorkNormList;
+        const checkedWkWorkNorm = this.checkedWkWorkNorm;
+        this.wkWorkNormList = wkWorkNormList.filter(function(item) {
+          return checkedWkWorkNorm.indexOf(item.index) == -1
+        });
+      }
+    },
+    /** 复选框选中数据 */
+    handleWkWorkNormSelectionChange(selection) {
+      this.checkedWkWorkNorm = selection.map(item => item.index)
     },
     /** 导出按钮操作 */
     handleExport() {

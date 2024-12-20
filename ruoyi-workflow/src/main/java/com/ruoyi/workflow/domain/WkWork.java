@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.domain;
 
+import java.util.List;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -22,31 +23,31 @@ public class WkWork extends BaseEntity
     /** 工作内容详细 */
     @Excel(name = "工作内容详细")
     private String descContent;
-    /** 工作类型 */
-    @Excel(name = "工作类型")
-    private Long type;
-    /** 周期 */
-    @Excel(name = "周期")
-    private Long term;
-    /** 工作时间 */
-    @Excel(name = "工作时间")
+    /** 工作类型（1=大件网格件,2=分拣桶站,3=绿化,4=保洁,5=垃圾分类） */
+    @Excel(name = "工作类型", readConverterExp = "1==大件网格件,2=分拣桶站,3=绿化,4=保洁,5=垃圾分类")
+    private String type;
+    /** 周期（1=一次性,2=工作日,3=自定义） */
+    @Excel(name = "周期", readConverterExp = "1==一次性,2=工作日,3=自定义")
+    private String term;
+    /** 开始时间（如8:00～9:00） */
+    @Excel(name = "开始时间", readConverterExp = "如=8:00～9:00")
     private String time;
-    /** 时间范围 */
-    @Excel(name = "时间范围")
+    /** 结束时间（如8:00～9:00） */
+    @Excel(name = "结束时间", readConverterExp = "如=8:00～9:00")
+    private String endTime;
+    /** 有效时间（有效时间区间） */
+    @Excel(name = "有效时间", readConverterExp = "有=效时间区间")
     private String timeRange;
     /** 用户列表 */
     @Excel(name = "用户列表")
     private String userIds;
     /** 用户昵称 */
     private String nickName;
-    /** 指标列表 */
-    @Excel(name = "指标列表")
-    private String normIds;
-    /** 帐号状态 */
-    @Excel(name = "帐号状态")
-    private String status;
-    /** 删除标志 */
+    /** 删除标志（0=代表存在,2=代表删除） */
     private String delFlag;
+    /** 工作指标信息 */
+    private List<WkWorkNorm> wkWorkNormList;
+
     public void setId(Long id)
     {
         this.id = id;
@@ -74,21 +75,21 @@ public class WkWork extends BaseEntity
     {
         return descContent;
     }
-    public void setType(Long type)
+    public void setType(String type)
     {
         this.type = type;
     }
 
-    public Long getType()
+    public String getType()
     {
         return type;
     }
-    public void setTerm(Long term)
+    public void setTerm(String term)
     {
         this.term = term;
     }
 
-    public Long getTerm()
+    public String getTerm()
     {
         return term;
     }
@@ -100,6 +101,15 @@ public class WkWork extends BaseEntity
     public String getTime()
     {
         return time;
+    }
+    public void setEndTime(String endTime)
+    {
+        this.endTime = endTime;
+    }
+
+    public String getEndTime()
+    {
+        return endTime;
     }
     public void setTimeRange(String timeRange)
     {
@@ -123,24 +133,6 @@ public class WkWork extends BaseEntity
     public String getNickName() {
         return nickName;
     }
-    public void setNormIds(String normIds)
-    {
-        this.normIds = normIds;
-    }
-
-    public String getNormIds()
-    {
-        return normIds;
-    }
-    public void setStatus(String status)
-    {
-        this.status = status;
-    }
-
-    public String getStatus()
-    {
-        return status;
-    }
     public void setDelFlag(String delFlag)
     {
         this.delFlag = delFlag;
@@ -149,6 +141,16 @@ public class WkWork extends BaseEntity
     public String getDelFlag()
     {
         return delFlag;
+    }
+
+    public List<WkWorkNorm> getWkWorkNormList()
+    {
+        return wkWorkNormList;
+    }
+
+    public void setWkWorkNormList(List<WkWorkNorm> wkWorkNormList)
+    {
+        this.wkWorkNormList = wkWorkNormList;
     }
 
     @Override
@@ -160,16 +162,16 @@ public class WkWork extends BaseEntity
             .append("type", getType())
             .append("term", getTerm())
             .append("time", getTime())
+            .append("endTime", getEndTime())
             .append("timeRange", getTimeRange())
             .append("userIds", getUserIds())
-            .append("normIds", getNormIds())
             .append("remark", getRemark())
-            .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
+            .append("wkWorkNormList", getWkWorkNormList())
             .toString();
     }
 }

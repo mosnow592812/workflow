@@ -7,7 +7,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 工作指标对象 wk_work_norm
- *
+ * 
  * @author ruoyi
  */
 public class WkWorkNorm extends BaseEntity
@@ -16,77 +16,64 @@ public class WkWorkNorm extends BaseEntity
 
     /** ID */
     private Long id;
+
     /** 工作ID */
     @Excel(name = "工作ID")
     private Long workId;
-    /** 工作标题 */
-    private String title;
-    /** 指标类型 */
-    @Excel(name = "指标类型")
-    private Long type;
-    /** 指标对象 */
-    @Excel(name = "指标对象")
+
+    /** 指标类型（1=进出围栏,2=上传照片和定位） */
+    @Excel(name = "指标类型", readConverterExp = "1==进出围栏,2=上传照片和定位")
+    private String type;
+
+    /** 指标对象（围栏ID，或其他值） */
+    @Excel(name = "指标对象", readConverterExp = "围=栏ID，或其他值")
     private String typeObj;
-    /** 帐号状态 */
-    @Excel(name = "帐号状态")
-    private String status;
-    /** 删除标志 */
+
+    /** 删除标志（0=代表存在,2=代表删除） */
     private String delFlag;
-    public void setId(Long id)
+
+    public void setId(Long id) 
     {
         this.id = id;
     }
 
-    public Long getId()
+    public Long getId() 
     {
         return id;
     }
-    public void setWorkId(Long workId)
+    public void setWorkId(Long workId) 
     {
         this.workId = workId;
     }
 
-    public Long getWorkId()
+    public Long getWorkId() 
     {
         return workId;
     }
-    /** 工作标题 */
-    public String getTitle() {
-        return title;
-    }
-    public void setType(Long type)
+    public void setType(String type) 
     {
         this.type = type;
     }
 
-    public Long getType()
+    public String getType() 
     {
         return type;
     }
-    public void setTypeObj(String typeObj)
+    public void setTypeObj(String typeObj) 
     {
         this.typeObj = typeObj;
     }
 
-    public String getTypeObj()
+    public String getTypeObj() 
     {
         return typeObj;
     }
-    public void setStatus(String status)
-    {
-        this.status = status;
-    }
-
-    public String getStatus()
-    {
-        return status;
-    }
-    public void setDelFlag(String delFlag)
+    public void setDelFlag(String delFlag) 
     {
         this.delFlag = delFlag;
     }
 
-    public String getDelFlag()
+    public String getDelFlag() 
     {
         return delFlag;
     }
@@ -98,7 +85,6 @@ public class WkWorkNorm extends BaseEntity
             .append("workId", getWorkId())
             .append("type", getType())
             .append("typeObj", getTypeObj())
-            .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

@@ -13,11 +13,10 @@ import com.ruoyi.workflow.service.IWkWorkTaskNormService;
  * 
  * @author ruoyi
  */
-@Service
-public class WkWorkTaskNormServiceImpl implements IWkWorkTaskNormService 
+public class WkWorkTaskNormServiceImpl implements IWkWorkTaskNormService
 {
     @Autowired
-    private WkWorkTaskNormMapper wkWorkTaskNormMapper;
+    protected WkWorkTaskNormMapper wkWorkTaskNormMapper;
 
     /**
      * 查询任务指标结果
@@ -93,6 +92,17 @@ public class WkWorkTaskNormServiceImpl implements IWkWorkTaskNormService
         return wkWorkTaskNormMapper.deleteWkWorkTaskNormById(id);
     }
 
-
+        
+    /**
+    * 获取字典
+    * @param table 表名
+    * @return
+    */
+    public java.util.List<java.util.Map<String, Object>> fetchDict(String table, Object ...args) {
+        if(table.equals("wk_work_task")) {
+            return wkWorkTaskNormMapper.fetchwk_work_taskDict();
+        }
+        return null;
+    }
 
 }

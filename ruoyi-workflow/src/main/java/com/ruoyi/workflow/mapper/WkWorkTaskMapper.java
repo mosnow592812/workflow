@@ -57,4 +57,20 @@ public interface WkWorkTaskMapper
      * @return 结果
      */
     public int deleteWkWorkTaskByIds(Long[] ids);
+                
+    /**
+     * 获取表字典数据 可能要添加数据权限？
+     * @return
+     */
+    @org.apache.ibatis.annotations.Select("select id, title from wk_work where del_flag=0")
+    @org.apache.ibatis.annotations.ResultType(java.util.Map.class)
+    java.util.List<java.util.Map<String, Object>> fetchwk_workDict();
+
+    /**
+     * 获取表字典数据 可能要添加数据权限？
+     * @return
+     */
+    @org.apache.ibatis.annotations.Select("select user_id, nick_name from sys_user where del_flag=0")
+    @org.apache.ibatis.annotations.ResultType(java.util.Map.class)
+    java.util.List<java.util.Map<String, Object>> fetchsys_userDict();
 }

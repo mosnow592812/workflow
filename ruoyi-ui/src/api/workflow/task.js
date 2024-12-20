@@ -42,3 +42,17 @@ export function delTask(id) {
     method: 'delete'
   })
 }
+    // 获取任务ID
+export function getTaskwk_work() {
+  return request({
+    url: '/workflow/task/wk_work/dict',
+    method: 'get'
+  })
+}
+// 获取员工ID
+export function getTasksys_user() {
+  return request({
+    url: '/workflow/task/sys_user/dict',
+    method: 'get'
+  })
+}

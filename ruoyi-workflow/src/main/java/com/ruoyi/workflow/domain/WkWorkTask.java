@@ -22,19 +22,20 @@ public class WkWorkTask extends BaseEntity
     /** 任务ID */
     @Excel(name = "任务ID")
     private Long workId;
+    /** 工作标题 */
+    private String workTitle;
     /** 员工ID */
     @Excel(name = "员工ID")
     private Long userId;
+    /** 用户昵称 */
+    private String nickName;
     /** 评分 */
     @Excel(name = "评分")
     private String score;
-    /** 任务状态 */
-    @Excel(name = "任务状态")
-    private Long state;
-    /** 帐号状态 */
-    @Excel(name = "帐号状态")
-    private String status;
-    /** 删除标志 */
+    /** 任务状态（1=未开始,2=工作中,3=已完成,4=未完成） */
+    @Excel(name = "任务状态", readConverterExp = "1==未开始,2=工作中,3=已完成,4=未完成")
+    private String state;
+    /** 删除标志（0=代表存在,2=代表删除） */
     private String delFlag;
     public void setId(Long id)
     {
@@ -63,6 +64,10 @@ public class WkWorkTask extends BaseEntity
     {
         return workId;
     }
+    /** 工作标题 */
+    public String getWorkTitle() {
+        return workTitle;
+    }
     public void setUserId(Long userId)
     {
         this.userId = userId;
@@ -71,6 +76,10 @@ public class WkWorkTask extends BaseEntity
     public Long getUserId()
     {
         return userId;
+    }
+    /** 用户昵称 */
+    public String getNickName() {
+        return nickName;
     }
     public void setScore(String score)
     {
@@ -81,23 +90,14 @@ public class WkWorkTask extends BaseEntity
     {
         return score;
     }
-    public void setState(Long state)
+    public void setState(String state)
     {
         this.state = state;
     }
 
-    public Long getState()
+    public String getState()
     {
         return state;
-    }
-    public void setStatus(String status)
-    {
-        this.status = status;
-    }
-
-    public String getStatus()
-    {
-        return status;
     }
     public void setDelFlag(String delFlag)
     {
@@ -118,7 +118,6 @@ public class WkWorkTask extends BaseEntity
             .append("userId", getUserId())
             .append("score", getScore())
             .append("state", getState())
-            .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

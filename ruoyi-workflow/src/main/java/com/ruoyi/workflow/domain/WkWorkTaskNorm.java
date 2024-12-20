@@ -19,19 +19,18 @@ public class WkWorkTaskNorm extends BaseEntity
     /** 任务ID */
     @Excel(name = "任务ID")
     private Long workTaskId;
-    /** 指标类型 */
-    @Excel(name = "指标类型")
-    private Long type;
-    /** 指标对象 */
-    @Excel(name = "指标对象")
-    private Long typeObj;
+    /** 任务标题 */
+    private String taskTitle;
+    /** 指标类型（1=进出围栏,2=上传照片和定位） */
+    @Excel(name = "指标类型", readConverterExp = "1==进出围栏,2=上传照片和定位")
+    private String type;
+    /** 指标对象（围栏ID，或其他值） */
+    @Excel(name = "指标对象", readConverterExp = "围=栏ID，或其他值")
+    private String typeObj;
     /** 指标结果 */
     @Excel(name = "指标结果")
     private String typeValue;
-    /** 帐号状态 */
-    @Excel(name = "帐号状态")
-    private String status;
-    /** 删除标志 */
+    /** 删除标志（0=代表存在,2=代表删除） */
     private String delFlag;
     public void setId(Long id)
     {
@@ -51,21 +50,25 @@ public class WkWorkTaskNorm extends BaseEntity
     {
         return workTaskId;
     }
-    public void setType(Long type)
+    /** 任务标题 */
+    public String getTaskTitle() {
+        return taskTitle;
+    }
+    public void setType(String type)
     {
         this.type = type;
     }
 
-    public Long getType()
+    public String getType()
     {
         return type;
     }
-    public void setTypeObj(Long typeObj)
+    public void setTypeObj(String typeObj)
     {
         this.typeObj = typeObj;
     }
 
-    public Long getTypeObj()
+    public String getTypeObj()
     {
         return typeObj;
     }
@@ -77,15 +80,6 @@ public class WkWorkTaskNorm extends BaseEntity
     public String getTypeValue()
     {
         return typeValue;
-    }
-    public void setStatus(String status)
-    {
-        this.status = status;
-    }
-
-    public String getStatus()
-    {
-        return status;
     }
     public void setDelFlag(String delFlag)
     {
@@ -105,7 +99,6 @@ public class WkWorkTaskNorm extends BaseEntity
             .append("type", getType())
             .append("typeObj", getTypeObj())
             .append("typeValue", getTypeValue())
-            .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

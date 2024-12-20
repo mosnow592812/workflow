@@ -4,6 +4,10 @@ import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.util.ArrayList;
+import com.ruoyi.common.utils.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.workflow.domain.WkWorkNorm;
 import com.ruoyi.workflow.mapper.WkWorkMapper;
 import com.ruoyi.workflow.domain.WkWork;
 import com.ruoyi.workflow.service.IWkWorkService;
@@ -48,11 +52,14 @@ public class WkWorkServiceImpl implements IWkWorkService
      * @param wkWork 工作内容
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertWkWork(WkWork wkWork)
     {
         wkWork.setCreateTime(DateUtils.getNowDate());
-        return wkWorkMapper.insertWkWork(wkWork);
+        int rows = wkWorkMapper.insertWkWork(wkWork);
+        insertWkWorkNorm(wkWork);
+        return rows;
     }
 
     /**
@@ -61,10 +68,13 @@ public class WkWorkServiceImpl implements IWkWorkService
      * @param wkWork 工作内容
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateWkWork(WkWork wkWork)
     {
         wkWork.setUpdateTime(DateUtils.getNowDate());
+        wkWorkMapper.deleteWkWorkNormByWorkId(wkWork.getId());
+        insertWkWorkNorm(wkWork);
         return wkWorkMapper.updateWkWork(wkWork);
     }
 
@@ -74,9 +84,11 @@ public class WkWorkServiceImpl implements IWkWorkService
      * @param ids 需要删除的工作内容主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteWkWorkByIds(Long[] ids)
     {
+        wkWorkMapper.deleteWkWorkNormByWorkIds(ids);
         return wkWorkMapper.deleteWkWorkByIds(ids);
     }
 
@@ -86,10 +98,36 @@ public class WkWorkServiceImpl implements IWkWorkService
      * @param id 工作内容主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteWkWorkById(Long id)
     {
+        wkWorkMapper.deleteWkWorkNormByWorkId(id);
         return wkWorkMapper.deleteWkWorkById(id);
+    }
+
+    /**
+     * 新增工作指标信息
+     * 
+     * @param wkWork 工作内容对象
+     */
+    public void insertWkWorkNorm(WkWork wkWork)
+    {
+        List<WkWorkNorm> wkWorkNormList = wkWork.getWkWorkNormList();
+        Long id = wkWork.getId();
+        if (StringUtils.isNotNull(wkWorkNormList))
+        {
+            List<WkWorkNorm> list = new ArrayList<WkWorkNorm>();
+            for (WkWorkNorm wkWorkNorm : wkWorkNormList)
+            {
+                wkWorkNorm.setWorkId(id);
+                list.add(wkWorkNorm);
+            }
+            if (list.size() > 0)
+            {
+                wkWorkMapper.batchWkWorkNorm(list);
+            }
+        }
     }
 
         

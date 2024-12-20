@@ -10,20 +10,24 @@
         />
       </el-form-item>
       <el-form-item label="任务ID" prop="workId">
-        <el-input
-          v-model="queryParams.workId"
-          placeholder="请输入任务ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.workId" placeholder="请选择任务ID">
+          <el-option
+              v-for="dict in wk_work"
+              :key="dict.id"
+              :label="dict.title"
+              :value="dict.id"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="员工ID" prop="userId">
-        <el-input
-          v-model="queryParams.userId"
-          placeholder="请输入员工ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.userId" placeholder="请选择员工ID">
+          <el-option
+              v-for="dict in sys_user"
+              :key="dict.user_id"
+              :label="dict.nick_name"
+              :value="dict.user_id"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="评分" prop="score">
         <el-input
@@ -34,12 +38,14 @@
         />
       </el-form-item>
       <el-form-item label="任务状态" prop="state">
-        <el-input
-          v-model="queryParams.state"
-          placeholder="请输入任务状态"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.state" placeholder="请选择任务状态">
+          <el-option
+              v-for="(value, key, index) in stateDict"
+              :key="key"
+              :label="value"
+              :value="key"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -97,11 +103,14 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="ID" align="center" prop="id" />
       <el-table-column label="任务标题" align="center" prop="title" />
-      <el-table-column label="任务ID" align="center" prop="workId" />
-      <el-table-column label="员工ID" align="center" prop="userId" />
+      <el-table-column label="工作标题" align="center" prop="workTitle" />
+      <el-table-column label="用户昵称" align="center" prop="nickName" />
       <el-table-column label="评分" align="center" prop="score" />
-      <el-table-column label="任务状态" align="center" prop="state" />
-      <el-table-column label="帐号状态" align="center" prop="status" />
+      <el-table-column label="任务状态" align="center" prop="state" width="180">
+        <template slot-scope="scope">
+          <span>{{ stateDict[''+scope.row.state] }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -132,26 +141,55 @@
     />
 
     <!-- 添加或修改工作任务对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+
         <el-form-item label="任务标题" prop="title">
           <el-input v-model="form.title" placeholder="请输入任务标题" />
         </el-form-item>
+
         <el-form-item label="任务ID" prop="workId">
-          <el-input v-model="form.workId" placeholder="请输入任务ID" />
+          <el-select v-model="form.workId" placeholder="请选择任务ID" >
+            <el-option
+                v-for="dict in wk_work"
+                :key="dict.id"
+                :label="dict.title"
+                :value="dict.id"
+            />
+          </el-select>
         </el-form-item>
+
         <el-form-item label="员工ID" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入员工ID" />
+          <el-select v-model="form.userId" placeholder="请选择员工ID" >
+            <el-option
+                v-for="dict in sys_user"
+                :key="dict.user_id"
+                :label="dict.nick_name"
+                :value="dict.user_id"
+            />
+          </el-select>
         </el-form-item>
+
         <el-form-item label="评分" prop="score">
           <el-input v-model="form.score" placeholder="请输入评分" />
         </el-form-item>
+
         <el-form-item label="任务状态" prop="state">
-          <el-input v-model="form.state" placeholder="请输入任务状态" />
+            <el-select v-model="form.state" placeholder="请选择任务状态">
+              <el-option
+                  v-for="(value, key, index) in stateDict"
+                  :key="key"
+                  :label="value"
+                  :value="key"
+              />
+            </el-select>
         </el-form-item>
+
+
         <el-form-item label="删除标志" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
         </el-form-item>
+
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
@@ -163,8 +201,8 @@
     </el-dialog>
   </div>
 </template>
-<script>
-import { listTask, getTask, delTask, addTask, updateTask  } from "@/api/workflow/task";
+                <script>
+import { listTask, getTask, delTask, addTask, updateTask, getTaskwk_work, getTasksys_user  } from "@/api/workflow/task";
 
 export default {
   name: "Task",
@@ -188,6 +226,15 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+              stateDict: {
+        '1': '未开始',
+        '2': '工作中',
+        '3': '已完成',
+        '4': '未完成',
+      },
+
+      wk_work: [], // 任务ID
+      sys_user: [], // 员工ID
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -197,7 +244,6 @@ export default {
         userId: null,
         score: null,
         state: null,
-        status: null,
       },
       // 表单参数
       form: {},
@@ -208,6 +254,8 @@ export default {
   },
   created() {
     this.getList();
+    this.getwk_workList();
+    this.getsys_userList();
   },
   methods: {
     /** 查询工作任务列表 */
@@ -233,7 +281,6 @@ export default {
         userId: null,
         score: null,
         state: null,
-        status: null,
         delFlag: null,
         createBy: null,
         createTime: null,
@@ -273,6 +320,16 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "修改工作任务";
+      });
+    },
+    getwk_workList() {
+      getTaskwk_work().then(response => {
+        this.wk_work = response.data;
+      });
+    },
+    getsys_userList() {
+      getTasksys_user().then(response => {
+        this.sys_user = response.data;
       });
     },
     /** 提交按钮 */

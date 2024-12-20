@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询任务指标结果列表
+// 查询工作指标列表
 export function listNorm(query) {
   return request({
     url: '/workflow/norm/list',
@@ -9,7 +9,7 @@ export function listNorm(query) {
   })
 }
 
-// 查询任务指标结果详细
+// 查询工作指标详细
 export function getNorm(id) {
   return request({
     url: '/workflow/norm/' + id,
@@ -17,7 +17,7 @@ export function getNorm(id) {
   })
 }
 
-// 新增任务指标结果
+// 新增工作指标
 export function addNorm(data) {
   return request({
     url: '/workflow/norm',
@@ -26,7 +26,7 @@ export function addNorm(data) {
   })
 }
 
-// 修改任务指标结果
+// 修改工作指标
 export function updateNorm(data) {
   return request({
     url: '/workflow/norm',
@@ -35,10 +35,17 @@ export function updateNorm(data) {
   })
 }
 
-// 删除任务指标结果
+// 删除工作指标
 export function delNorm(id) {
   return request({
     url: '/workflow/norm/' + id,
     method: 'delete'
+  })
+}
+  // 获取工作ID
+export function getNormwk_work() {
+  return request({
+    url: '/workflow/norm/wk_work/dict',
+    method: 'get'
   })
 }

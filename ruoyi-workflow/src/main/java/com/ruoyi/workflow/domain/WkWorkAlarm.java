@@ -25,10 +25,7 @@ public class WkWorkAlarm extends BaseEntity
     /** 告警内容 */
     @Excel(name = "告警内容")
     private String content;
-    /** 帐号状态 */
-    @Excel(name = "帐号状态")
-    private String status;
-    /** 删除标志 */
+    /** 删除标志（0=代表存在,2=代表删除） */
     private String delFlag;
     public void setId(Long id)
     {
@@ -66,15 +63,6 @@ public class WkWorkAlarm extends BaseEntity
     {
         return content;
     }
-    public void setStatus(String status)
-    {
-        this.status = status;
-    }
-
-    public String getStatus()
-    {
-        return status;
-    }
     public void setDelFlag(String delFlag)
     {
         this.delFlag = delFlag;
@@ -92,7 +80,6 @@ public class WkWorkAlarm extends BaseEntity
             .append("workId", getWorkId())
             .append("workTaskId", getWorkTaskId())
             .append("content", getContent())
-            .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

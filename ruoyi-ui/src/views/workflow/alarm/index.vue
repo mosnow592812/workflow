@@ -75,7 +75,6 @@
       <el-table-column label="工作ID" align="center" prop="workId" />
       <el-table-column label="任务ID" align="center" prop="workTaskId" />
       <el-table-column label="告警内容" align="center" prop="content" />
-      <el-table-column label="帐号状态" align="center" prop="status" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -106,20 +105,25 @@
     />
 
     <!-- 添加或修改工作告警对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+
         <el-form-item label="工作ID" prop="workId">
           <el-input v-model="form.workId" placeholder="请输入工作ID" />
         </el-form-item>
+
         <el-form-item label="任务ID" prop="workTaskId">
           <el-input v-model="form.workTaskId" placeholder="请输入任务ID" />
         </el-form-item>
+
         <el-form-item label="告警内容">
           <editor v-model="form.content" :min-height="192"/>
         </el-form-item>
+
         <el-form-item label="删除标志" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
         </el-form-item>
+
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
@@ -156,6 +160,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -163,7 +168,6 @@ export default {
         workId: null,
         workTaskId: null,
         content: null,
-        status: null,
       },
       // 表单参数
       form: {},
@@ -197,7 +201,6 @@ export default {
         workId: null,
         workTaskId: null,
         content: null,
-        status: null,
         delFlag: null,
         createBy: null,
         createTime: null,

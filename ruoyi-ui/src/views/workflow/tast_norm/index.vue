@@ -2,25 +2,29 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="任务ID" prop="workTaskId">
-        <el-input
-          v-model="queryParams.workTaskId"
-          placeholder="请输入任务ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.workTaskId" placeholder="请选择任务ID">
+          <el-option
+              v-for="dict in wk_work_task"
+              :key="dict.id"
+              :label="dict.title"
+              :value="dict.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="指标类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择指标类型">
+          <el-option
+              v-for="(value, key, index) in typeDict"
+              :key="key"
+              :label="value"
+              :value="key"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="指标对象" prop="typeObj">
         <el-input
           v-model="queryParams.typeObj"
           placeholder="请输入指标对象"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="指标结果" prop="typeValue">
-        <el-input
-          v-model="queryParams.typeValue"
-          placeholder="请输入指标结果"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -80,11 +84,14 @@
     <el-table v-loading="loading" :data="tast_normList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="ID" align="center" prop="id" />
-      <el-table-column label="任务ID" align="center" prop="workTaskId" />
-      <el-table-column label="指标类型" align="center" prop="type" />
+      <el-table-column label="任务标题" align="center" prop="taskTitle" />
+      <el-table-column label="指标类型" align="center" prop="type" width="180">
+        <template slot-scope="scope">
+          <span>{{ typeDict[''+scope.row.type] }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="指标对象" align="center" prop="typeObj" />
       <el-table-column label="指标结果" align="center" prop="typeValue" />
-      <el-table-column label="帐号状态" align="center" prop="status" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -115,20 +122,44 @@
     />
 
     <!-- 添加或修改任务指标结果对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+
         <el-form-item label="任务ID" prop="workTaskId">
-          <el-input v-model="form.workTaskId" placeholder="请输入任务ID" />
+          <el-select v-model="form.workTaskId" placeholder="请选择任务ID" >
+            <el-option
+                v-for="dict in wk_work_task"
+                :key="dict.id"
+                :label="dict.title"
+                :value="dict.id"
+            />
+          </el-select>
         </el-form-item>
+
+        <el-form-item label="指标类型" prop="type">
+            <el-select v-model="form.type" placeholder="请选择指标类型">
+              <el-option
+                  v-for="(value, key, index) in typeDict"
+                  :key="key"
+                  :label="value"
+                  :value="key"
+              />
+            </el-select>
+        </el-form-item>
+
+
         <el-form-item label="指标对象" prop="typeObj">
           <el-input v-model="form.typeObj" placeholder="请输入指标对象" />
         </el-form-item>
+
         <el-form-item label="指标结果" prop="typeValue">
-          <el-input v-model="form.typeValue" placeholder="请输入指标结果" />
+          <el-input v-model="form.typeValue" type="textarea" placeholder="请输入内容" />
         </el-form-item>
+
         <el-form-item label="删除标志" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
         </el-form-item>
+
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
@@ -140,8 +171,8 @@
     </el-dialog>
   </div>
 </template>
-<script>
-import { listTast_norm, getTast_norm, delTast_norm, addTast_norm, updateTast_norm  } from "@/api/workflow/tast_norm";
+        <script>
+import { listTast_norm, getTast_norm, delTast_norm, addTast_norm, updateTast_norm, getTast_normwk_work_task  } from "@/api/workflow/tast_norm";
 
 export default {
   name: "Tast_norm",
@@ -165,6 +196,12 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+          typeDict: {
+        '1': '进出围栏',
+        '2': '上传照片和定位',
+      },
+
+      wk_work_task: [], // 任务ID
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -173,7 +210,6 @@ export default {
         type: null,
         typeObj: null,
         typeValue: null,
-        status: null,
       },
       // 表单参数
       form: {},
@@ -184,6 +220,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getwk_work_taskList();
   },
   methods: {
     /** 查询任务指标结果列表 */
@@ -208,7 +245,6 @@ export default {
         type: null,
         typeObj: null,
         typeValue: null,
-        status: null,
         delFlag: null,
         createBy: null,
         createTime: null,
@@ -248,6 +284,11 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "修改任务指标结果";
+      });
+    },
+    getwk_work_taskList() {
+      getTast_normwk_work_task().then(response => {
+        this.wk_work_task = response.data;
       });
     },
     /** 提交按钮 */

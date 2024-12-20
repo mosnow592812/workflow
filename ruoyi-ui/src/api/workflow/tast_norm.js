@@ -42,3 +42,10 @@ export function delTast_norm(id) {
     method: 'delete'
   })
 }
+  // 获取任务ID
+export function getTast_normwk_work_task() {
+  return request({
+    url: '/workflow/tast_norm/wk_work_task/dict',
+    method: 'get'
+  })
+}

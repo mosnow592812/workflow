@@ -26,12 +26,11 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 
  * @author ruoyi
  */
-@RestController
 @RequestMapping("/workflow/norm")
 public class WkWorkNormController extends BaseController
 {
     @Autowired
-    private IWkWorkNormService wkWorkNormService;
+    protected IWkWorkNormService wkWorkNormService;
 
     /**
      * 查询工作指标列表

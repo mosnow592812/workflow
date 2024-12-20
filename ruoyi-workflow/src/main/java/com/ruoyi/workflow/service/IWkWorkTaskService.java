@@ -58,6 +58,12 @@ public interface IWkWorkTaskService
      */
     public int deleteWkWorkTaskById(Long id);
 
-
+                
+    /**
+    * 获取字典
+    * @param table 表名
+    * @return
+    */
+    java.util.List<java.util.Map<String, Object>> fetchDict(String table, Object ...args);
 
 }

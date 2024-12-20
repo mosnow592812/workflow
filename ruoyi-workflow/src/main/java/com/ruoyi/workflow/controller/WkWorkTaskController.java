@@ -26,12 +26,11 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 
  * @author ruoyi
  */
-@RestController
 @RequestMapping("/workflow/task")
 public class WkWorkTaskController extends BaseController
 {
     @Autowired
-    private IWkWorkTaskService wkWorkTaskService;
+    protected IWkWorkTaskService wkWorkTaskService;
 
     /**
      * 查询工作任务列表
@@ -99,5 +98,25 @@ public class WkWorkTaskController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(wkWorkTaskService.deleteWkWorkTaskByIds(ids));
+    }
+                
+    /**
+     * 获取字典,公用
+     */
+    @PreAuthorize("@ss.hasPermi('workflow:task:add')")
+    @GetMapping(value = "/wk_work/dict")
+    public AjaxResult fetchwk_workDict()
+    {
+        return success(wkWorkTaskService.fetchDict("wk_work"));
+    }
+
+    /**
+     * 获取字典,公用
+     */
+    @PreAuthorize("@ss.hasPermi('workflow:task:add')")
+    @GetMapping(value = "/sys_user/dict")
+    public AjaxResult fetchsys_userDict()
+    {
+        return success(wkWorkTaskService.fetchDict("sys_user"));
     }
 }

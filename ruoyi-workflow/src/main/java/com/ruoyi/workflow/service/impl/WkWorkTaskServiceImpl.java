@@ -13,11 +13,10 @@ import com.ruoyi.workflow.service.IWkWorkTaskService;
  * 
  * @author ruoyi
  */
-@Service
-public class WkWorkTaskServiceImpl implements IWkWorkTaskService 
+public class WkWorkTaskServiceImpl implements IWkWorkTaskService
 {
     @Autowired
-    private WkWorkTaskMapper wkWorkTaskMapper;
+    protected WkWorkTaskMapper wkWorkTaskMapper;
 
     /**
      * 查询工作任务
@@ -93,6 +92,20 @@ public class WkWorkTaskServiceImpl implements IWkWorkTaskService
         return wkWorkTaskMapper.deleteWkWorkTaskById(id);
     }
 
-
+                
+    /**
+    * 获取字典
+    * @param table 表名
+    * @return
+    */
+    public java.util.List<java.util.Map<String, Object>> fetchDict(String table, Object ...args) {
+        if(table.equals("wk_work")) {
+            return wkWorkTaskMapper.fetchwk_workDict();
+        }
+        else if(table.equals("sys_user")) {
+            return wkWorkTaskMapper.fetchsys_userDict();
+        }
+        return null;
+    }
 
 }

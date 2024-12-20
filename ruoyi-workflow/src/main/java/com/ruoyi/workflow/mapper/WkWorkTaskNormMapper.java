@@ -57,4 +57,12 @@ public interface WkWorkTaskNormMapper
      * @return 结果
      */
     public int deleteWkWorkTaskNormByIds(Long[] ids);
+        
+    /**
+     * 获取表字典数据 可能要添加数据权限？
+     * @return
+     */
+    @org.apache.ibatis.annotations.Select("select id, title from wk_work_task where del_flag=0")
+    @org.apache.ibatis.annotations.ResultType(java.util.Map.class)
+    java.util.List<java.util.Map<String, Object>> fetchwk_work_taskDict();
 }

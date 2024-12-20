@@ -26,12 +26,11 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 
  * @author ruoyi
  */
-@RestController
 @RequestMapping("/workflow/alarm")
 public class WkWorkAlarmController extends BaseController
 {
     @Autowired
-    private IWkWorkAlarmService wkWorkAlarmService;
+    protected IWkWorkAlarmService wkWorkAlarmService;
 
     /**
      * 查询工作告警列表

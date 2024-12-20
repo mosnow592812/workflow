@@ -26,12 +26,11 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 
  * @author ruoyi
  */
-@RestController
 @RequestMapping("/workflow/tast_norm")
 public class WkWorkTaskNormController extends BaseController
 {
     @Autowired
-    private IWkWorkTaskNormService wkWorkTaskNormService;
+    protected IWkWorkTaskNormService wkWorkTaskNormService;
 
     /**
      * 查询任务指标结果列表
@@ -99,5 +98,15 @@ public class WkWorkTaskNormController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(wkWorkTaskNormService.deleteWkWorkTaskNormByIds(ids));
+    }
+        
+    /**
+     * 获取字典,公用
+     */
+    @PreAuthorize("@ss.hasPermi('workflow:tast_norm:add')")
+    @GetMapping(value = "/wk_work_task/dict")
+    public AjaxResult fetchwk_work_taskDict()
+    {
+        return success(wkWorkTaskNormService.fetchDict("wk_work_task"));
     }
 }

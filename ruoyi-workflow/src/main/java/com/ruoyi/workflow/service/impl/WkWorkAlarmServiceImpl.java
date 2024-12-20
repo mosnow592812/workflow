@@ -13,11 +13,10 @@ import com.ruoyi.workflow.service.IWkWorkAlarmService;
  * 
  * @author ruoyi
  */
-@Service
-public class WkWorkAlarmServiceImpl implements IWkWorkAlarmService 
+public class WkWorkAlarmServiceImpl implements IWkWorkAlarmService
 {
     @Autowired
-    private WkWorkAlarmMapper wkWorkAlarmMapper;
+    protected WkWorkAlarmMapper wkWorkAlarmMapper;
 
     /**
      * 查询工作告警

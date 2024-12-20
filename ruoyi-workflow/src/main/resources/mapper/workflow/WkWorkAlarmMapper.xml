@@ -9,7 +9,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="workId"    column="work_id"    />
         <result property="workTaskId"    column="work_task_id"    />
         <result property="content"    column="content"    />
-        <result property="status"    column="status"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -18,7 +17,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="remark"    column="remark"    />
     </resultMap>
     <sql id="selectWkWorkAlarmVo">
-        select id, work_id, work_task_id, content, status, del_flag, create_by, create_time, update_by, update_time, remark
+        select id, work_id, work_task_id, content, del_flag, create_by, create_time, update_by, update_time, remark
         from wk_work_alarm
     </sql>
 
@@ -28,7 +27,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="workId != null "> and work_id = #{workId}</if>
             <if test="workTaskId != null "> and work_task_id = #{workTaskId}</if>
             <if test="content != null  and content != ''"> and content = #{content}</if>
-            <if test="status != null  and status != ''"> and status = #{status}</if>
         </where>
     </select>
     
@@ -43,7 +41,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="workId != null">work_id,</if>
             <if test="workTaskId != null">work_task_id,</if>
             <if test="content != null">content,</if>
-            <if test="status != null">status,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -55,7 +52,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="workId != null">#{workId},</if>
             <if test="workTaskId != null">#{workTaskId},</if>
             <if test="content != null">#{content},</if>
-            <if test="status != null">#{status},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -71,7 +67,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="workId != null">work_id = #{workId},</if>
             <if test="workTaskId != null">work_task_id = #{workTaskId},</if>
             <if test="content != null">content = #{content},</if>
-            <if test="status != null">status = #{status},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
