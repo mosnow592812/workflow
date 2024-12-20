@@ -15,7 +15,7 @@ ttjie workflow
 
 #### 使用说明
 
-1.  xxxx
+1.  表字段标注说明： enum('1','2'), comment '环境（1=生产,2=开发）' 中文括号；英文逗号
 2.  xxxx
 3.  xxxx
 

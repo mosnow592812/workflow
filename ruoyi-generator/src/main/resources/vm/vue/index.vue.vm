@@ -11,7 +11,19 @@
 #else
 #set($comment=$column.columnComment)
 #end
-#if($column.relationJson)
+##枚举类型
+#if($column.columnType.startsWith('enum'))
+      <el-form-item label="${comment}" prop="${column.javaField}">
+        <el-select v-model="queryParams.${column.javaField}" placeholder="请选择${comment}">
+          <el-option
+              v-for="(value, key, index) in ${column.javaField}Dict"
+              :key="key"
+              :label="value"
+              :value="key"
+          />
+        </el-select>
+      </el-form-item>
+#elseif($column.relationJson)
     #set( $reJsonOjb = '#set( $reJsonOjb = ' + $column.relationJson + ' )' )
     #evaluate ($reJsonOjb)
     #set( $showRow = $reJsonOjb.relationArr[0])
@@ -71,6 +83,17 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
         ></el-date-picker>
+      </el-form-item>
+#elseif($column.htmlType == "timePicker")
+      <el-form-item label="${comment}">
+        <el-time-picker clearable
+            v-model="queryParams.${column.javaField}"
+            range-separator="至"
+            value-format="HH:mm:ss"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            placeholder="请选择${comment}">
+        </el-time-picker>
       </el-form-item>
 #end
 #end
@@ -139,6 +162,12 @@
 #end
 #if($column.pk)
       <el-table-column label="${comment}" align="center" prop="${javaField}" />
+#elseif($column.list && $column.columnType.startsWith('enum'))
+      <el-table-column label="${comment}" align="center" prop="${javaField}" width="180">
+        <template slot-scope="scope">
+          <span>{{ ${column.javaField}Dict[''+scope.row.${javaField}] }}</span>
+        </template>
+      </el-table-column>
 #elseif($column.list && $column.htmlType == "datetime")
       <el-table-column label="${comment}" align="center" prop="${javaField}" width="180">
         <template slot-scope="scope">
@@ -161,16 +190,15 @@
 #end
         </template>
       </el-table-column>
-#elseif($column.list && "" != $javaField)
-      <el-table-column label="${comment}" align="center" prop="${javaField}" />
-#end
-##表关联显示字段
-#if($column.relationJson)
+##表关联显示字段-原ID不显示
+#elseif($column.relationJson)
     #set( $reJsonOjb = '#set( $reJsonOjb = ' + $column.relationJson + ' )' )
     #evaluate ($reJsonOjb)
     #foreach ($showRow in $reJsonOjb.relationArr)
       <el-table-column label="${showRow.showLabel}" align="center" prop="${showRow.aliasName}" />
     #end
+#elseif($column.list && "" != $javaField)
+      <el-table-column label="${comment}" align="center" prop="${javaField}" />
 #end
 #end
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -202,8 +230,8 @@
     />
 
     <!-- 添加或修改${functionName}对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
 #foreach($column in $columns)
 #set($field=$column.javaField)
 #if($column.insert && !$column.pk)
@@ -215,8 +243,22 @@
 #set($comment=$column.columnComment)
 #end
 #set($dictType=$column.dictType)
+
+##枚举类型
+#if($column.columnType.startsWith('enum'))
+        <el-form-item label="${comment}" prop="${field}">
+            <el-select v-model="form.${field}" placeholder="请选择${comment}">
+              <el-option
+                  v-for="(value, key, index) in ${field}Dict"
+                  :key="key"
+                  :label="value"
+                  :value="key"
+              />
+            </el-select>
+        </el-form-item>
+
 ## 表关联 显示关联下拉不显示 pid
-#if($column.relationJson)
+#elseif($column.relationJson)
     #set( $reJsonOjb = '#set( $reJsonOjb = ' + $column.relationJson + ' )' )
     #evaluate ($reJsonOjb)
     #set( $showRow = $reJsonOjb.relationArr[0])
@@ -313,6 +355,17 @@
             placeholder="请选择${comment}">
           </el-date-picker>
         </el-form-item>
+#elseif($column.htmlType == "timePicker")
+        <el-form-item label="${comment}" prop="${field}">
+          <el-time-picker clearable
+            v-model="form.${field}"
+            range-separator="至"
+            value-format="HH:mm:ss"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            placeholder="请选择${comment}">
+          </el-time-picker>
+        </el-form-item>
 #elseif($column.htmlType == "textarea")
         <el-form-item label="${comment}" prop="${field}">
           <el-input v-model="form.${field}" type="textarea" placeholder="请输入内容" />
@@ -343,6 +396,32 @@
 #set($comment=$column.columnComment)
 #end
 #if($column.pk || $javaField == ${subTableFkclassName})
+#elseif($column.list && $column.columnType.startsWith('enum'))
+          <el-table-column label="${comment}" align="center" prop="${javaField}" width="180">
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.$javaField" placeholder="请选择${comment}">
+                <el-option
+                    v-for="(value, key, index) in ${column.javaField}SubDict"
+                    :key="key"
+                    :label="value"
+                    :value="key"
+                />
+              </el-select>
+            </template>
+          </el-table-column>
+#elseif($column.htmlType == "timePicker")
+           <el-table-column label="${comment}" align="center" prop="${javaField}" width="180">
+             <template slot-scope="scope">
+                <el-time-picker clearable
+                    v-model="scope.row.$javaField"
+                    range-separator="至"
+                    value-format="HH:mm:ss"
+                    start-placeholder="开始时间"
+                    end-placeholder="结束时间"
+                    placeholder="请选择${comment}">
+                </el-time-picker>
+             </template>
+           </el-table-column>
 #elseif($column.list && $column.htmlType == "input")
           <el-table-column label="$comment" prop="${javaField}" width="150">
             <template slot-scope="scope">
@@ -434,6 +513,28 @@ export default {
 #if($table.sub)
       // ${subTable.functionName}表格数据
       ${subclassName}List: [],
+##子表字典生成
+#foreach($column in $subTable.columns)
+#if($column.columnType.startsWith('enum'))
+    #set($sIndex=$column.columnComment.indexOf("（"))
+    #set($eIndex=$column.columnComment.indexOf("）"))
+    #if($sIndex != -1 && $eIndex != -1)
+        #set($strs=($column.columnComment.substring($sIndex+1, $eIndex)))
+        #set($strArr = ${strs.split("[,]")})
+    #else
+        #set($sIndex=$column.columnType.indexOf("("))
+        #set($eIndex=$column.columnType.indexOf(")"))
+        #set($strs=($column.columnType.substring($sIndex+1, $eIndex)))
+        #set($strArr = ${strs.split("[,]")})
+    #end
+      ${column.javaField}SubDict: {
+      #foreach( $item in $strArr )
+          #set($cols = ${item.split("=")})
+          '${cols[0]}': '${cols[1]}',
+      #end
+      },
+#end
+#end
 #end
       // 弹出层标题
       title: "",
@@ -450,8 +551,28 @@ export default {
     #set( $reJsonOjb = '#set( $reJsonOjb = ' + $column.relationJson + ' )' )
     #evaluate ($reJsonOjb)
     #set($tmp = $relationTabMap.put($reJsonOjb.relationTable, $column.columnComment))
+##枚举类型
+#elseif($column.columnType.startsWith('enum'))
+    #set($sIndex=$column.columnComment.indexOf("（"))
+    #set($eIndex=$column.columnComment.indexOf("）"))
+    #if($sIndex != -1 && $eIndex != -1)
+        #set($strs=($column.columnComment.substring($sIndex+1, $eIndex)))
+        #set($strArr = ${strs.split("[,]")})
+    #else
+        #set($sIndex=$column.columnType.indexOf("("))
+        #set($eIndex=$column.columnType.indexOf(")"))
+        #set($strs=($column.columnType.substring($sIndex+1, $eIndex)))
+        #set($strArr = ${strs.split("[,]")})
+    #end
+      ${column.javaField}Dict: {
+        #foreach( $item in $strArr )
+        #set($cols = ${item.split("=")})
+        '${cols[0]}': '${cols[1]}',
+        #end
+      },
 #end
 #end
+
 ## 表关联字典表数据，去重后
 #foreach ($relationTable in $relationTabMap.entrySet())
       ${relationTable.key}: [], // $relationTable.value
@@ -645,6 +766,7 @@ export default {
         this.#[[$modal]]#.msgSuccess("删除成功");
       }).catch(() => {});
     },
+##-------------主子表-------------
 #if($table.sub)
 	/** ${subTable.functionName}序号 */
     row${subClassName}Index({ row, rowIndex }) {

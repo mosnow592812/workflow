@@ -13,6 +13,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.util.Strings;
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.Velocity;
@@ -257,8 +258,10 @@ public class GenTableServiceImpl implements IGenTableService
         if(type.equals("front")) {
             ignoreTmp = new String[]{"sql.vm"};
         }
+        log.info("type={}, ignoreTmp={}, tplCategory={}", type, ignoreTmp, table.getTplCategory());
         // 获取模板列表
         List<String> templates = VelocityUtils.getTemplateList(table.getTplCategory());
+        log.info("template={}", Strings.join(templates, ','));
         for (String template : templates)
         {
             if (!StringUtils.containsAny(template, ignoreTmp))
@@ -272,7 +275,7 @@ public class GenTableServiceImpl implements IGenTableService
                     String path = getGenPath(table, template);
                     File pFile = new File(path);
                     if((template.indexOf("serviceImplExt") > -1 || template.indexOf("controllerExt") > -1) && pFile.exists()) {
-                        return;
+                        continue;
                     }
                     FileUtils.writeStringToFile(pFile, sw.toString(), CharsetKit.UTF_8);
                 }

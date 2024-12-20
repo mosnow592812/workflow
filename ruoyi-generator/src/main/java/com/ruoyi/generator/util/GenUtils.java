@@ -37,7 +37,7 @@ public class GenUtils
     public static void initColumnField(GenTableColumn column, GenTable table)
     {
         // 字段comment过滤显示 :: 分割 前面为显示字段后面不要
-        column.setColumnComment(Optional.ofNullable(column.getColumnComment().split("::")[0]).orElse(null));
+//        column.setColumnComment(Optional.ofNullable(column.getColumnComment().split("::")[0]).orElse(null));
 
         String dataType = getDbType(column.getColumnType());
         String columnName = column.getColumnName();
