@@ -10,7 +10,7 @@ use `ry-vue`;
 #
 # Host: 127.0.0.1 (MySQL 5.7.44)
 # Database: ry-vue
-# Generation Time: 2024-12-20 11:00:08 +0000
+# Generation Time: 2024-12-23 06:13:37 +0000
 # ************************************************************
 
 
@@ -747,7 +747,8 @@ VALUES
     (15,'admin','127.0.0.1','内网IP','Chrome 13','Mac OS X','0','登录成功','2024-12-20 12:38:24'),
     (16,'admin','127.0.0.1','内网IP','Chrome 13','Mac OS X','1','验证码已失效','2024-12-20 13:59:19'),
     (17,'admin','127.0.0.1','内网IP','Chrome 13','Mac OS X','0','登录成功','2024-12-20 13:59:22'),
-    (18,'admin','127.0.0.1','内网IP','Chrome 13','Mac OS X','0','登录成功','2024-12-20 14:55:48');
+    (18,'admin','127.0.0.1','内网IP','Chrome 13','Mac OS X','0','登录成功','2024-12-20 14:55:48'),
+    (19,'admin','127.0.0.1','内网IP','Chrome 13','Mac OS X','0','登录成功','2024-12-20 19:02:27');
 
 /*!40000 ALTER TABLE `sys_logininfor` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -1398,16 +1399,17 @@ CREATE TABLE `sys_user` (
                             `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
                             `update_time` datetime DEFAULT NULL COMMENT '更新时间',
                             `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+                            `imei` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '设备号（图强绑定使用）',
                             PRIMARY KEY (`user_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户信息表';
 
 LOCK TABLES `sys_user` WRITE;
 /*!40000 ALTER TABLE `sys_user` DISABLE KEYS */;
 
-INSERT INTO `sys_user` (`user_id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`, `avatar`, `password`, `status`, `del_flag`, `login_ip`, `login_date`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+INSERT INTO `sys_user` (`user_id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`, `avatar`, `password`, `status`, `del_flag`, `login_ip`, `login_date`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`, `imei`)
 VALUES
-    (1,103,'admin','超级管理员','00','super-admin@163.com','13800001111','1','','$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2','0','0','127.0.0.1','2024-12-20 14:55:48','admin','2023-04-23 12:07:11','','2024-12-20 14:55:48','管理员'),
-    (2,105,'ry','若依','00','ry@qq.com','15666666666','1','','$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2','0','0','127.0.0.1','2023-04-23 12:07:11','admin','2023-04-23 12:07:11','',NULL,'测试员');
+    (1,103,'admin','超级管理员','00','super-admin@163.com','13800001111','1','','$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2','0','0','127.0.0.1','2024-12-20 19:02:27','admin','2023-04-23 12:07:11','','2024-12-20 19:02:26','管理员',NULL),
+    (2,105,'ry','若依','00','ry@qq.com','15666666666','1','','$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2','0','0','127.0.0.1','2023-04-23 12:07:11','admin','2023-04-23 12:07:11','',NULL,'测试员',NULL);
 
 /*!40000 ALTER TABLE `sys_user` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -1457,6 +1459,69 @@ VALUES
 
 /*!40000 ALTER TABLE `sys_user_role` ENABLE KEYS */;
 UNLOCK TABLES;
+
+
+# Dump of table wk_alarm
+# ------------------------------------------------------------
+
+DROP TABLE IF EXISTS `wk_alarm`;
+
+CREATE TABLE `wk_alarm` (
+                            `id` int(11) unsigned NOT NULL AUTO_INCREMENT COMMENT '序号',
+                            `imei` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '设备号',
+                            `device_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '设备名称',
+                            `alarm_addr` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '告警地址',
+                            `alarm_msg` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '告警消息',
+                            `alarm_type` varchar(11) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '告警类型',
+                            `latitude` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '经度',
+                            `longitude` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '纬度',
+                            `device_species` varchar(11) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '设备标识',
+                            `read_status` varchar(11) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '读取状态',
+                            `alarm_time` datetime DEFAULT NULL COMMENT '告警时间',
+                            `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                            `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+                            PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+# Dump of table wk_devices
+# ------------------------------------------------------------
+
+DROP TABLE IF EXISTS `wk_devices`;
+
+CREATE TABLE `wk_devices` (
+                              `id` int(11) unsigned NOT NULL AUTO_INCREMENT COMMENT '序号',
+                              `imei` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IMEI',
+                              `device_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '设备名称',
+                              `user_id` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '图强用户ID',
+                              `import_time` datetime DEFAULT NULL COMMENT '导入时间',
+                              `expiration_time` datetime DEFAULT NULL COMMENT '到期时间',
+                              `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                              `activation_time` datetime DEFAULT NULL COMMENT '激活时间',
+                              `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+                              PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='设备列表（图强）';
+
+
+
+# Dump of table wk_fence
+# ------------------------------------------------------------
+
+DROP TABLE IF EXISTS `wk_fence`;
+
+CREATE TABLE `wk_fence` (
+                            `id` int(11) unsigned NOT NULL AUTO_INCREMENT COMMENT '序号',
+                            `fence_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '围栏名称',
+                            `fence_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '围栏ID',
+                            `fence_json` varchar(800) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据',
+                            `shape` enum('circle','polygon') COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '类型（circle=圆形,polygon=多边形）',
+                            `user_id` varchar(11) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '用户ID',
+                            `valid_flag` varchar(11) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '验证类型',
+                            `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                            PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='围栏数据（图强）';
+
 
 
 # Dump of table wk_work
