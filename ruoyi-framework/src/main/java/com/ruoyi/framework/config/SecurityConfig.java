@@ -122,6 +122,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter
                 .antMatchers("/swagger-ui.html", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").permitAll()
                 // magic-api
                 .antMatchers("/magic/web/**").permitAll()
+
+                .antMatchers("/tuqiang/**").permitAll() // 图强数据
+
                 .antMatchers("/v2/api-docs/magic-api/swagger2.json").permitAll()
                 .antMatchers("/backend/**").permitAll()
                 // 除上面外的所有请求全部需要鉴权认证

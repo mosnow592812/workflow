@@ -1,4 +1,5 @@
 var commUserId = 3618609;
+var DATA_HOST = 'http://192.168.0.178:9001';
 function getCookie(cookieName) {
     var cookieString = document.cookie;
     var cookies = cookieString.split("; ");
@@ -25,7 +26,6 @@ function initAsyncDevice() {
 
     var token = getCookie('token');
     asyncBtn.click(function(){
-        alert(1);
         $.ajax({
             url: 'https://www.tuqiang.net/device/getDeviceList',
             contentType: 'application/x-www-form-urlencoded; charset=UTF-8', //'application/json',
@@ -39,7 +39,21 @@ function initAsyncDevice() {
                 pageSize: 100,
             },
             success: function(res) {
+                //
                 console.log(res);
+                var postJson = JSON.stringify({devices:res.data});
+                $.ajax({
+                    url: DATA_HOST + '/tuqiang/syncDevices',
+                    contentType: 'application/json; charset=UTF-8',
+                    type: 'POST',
+                    data: postJson,
+                    success: function(res) {
+                        alert('成功！')
+                    },
+                    error: function (err) {
+                        console.log(err);
+                    }
+                });
             },
             error: function (err) {
                 console.log(err);
@@ -57,7 +71,6 @@ function asyncFenceList() {
     asyncBtn.insertBefore(titlebar);
     var token = getCookie('token');
     asyncBtn.click(function(){
-        alert(1);
         $.ajax({
             url: 'https://www.tuqiang.net/config/getFenceList',
             contentType: 'application/x-www-form-urlencoded; charset=UTF-8', //'application/json',
@@ -69,7 +82,19 @@ function asyncFenceList() {
                 pageSize: 20, // 页面是 20 ，不要不一样。
             },
             success: function(res) {
-                console.log(res);
+                var postJson = JSON.stringify({fences:res.data});
+                $.ajax({
+                    url: DATA_HOST + '/tuqiang/syncFence',
+                    contentType: 'application/json; charset=UTF-8',
+                    type: 'POST',
+                    data: postJson,
+                    success: function(res) {
+                        alert('成功！')
+                    },
+                    error: function (err) {
+                        console.log(err);
+                    }
+                });
             },
             error: function (err) {
                 console.log(err);
