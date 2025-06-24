@@ -72,6 +72,17 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
+#elseif($column.htmlType == "timePicker")
+      <el-form-item label="${comment}">
+        <el-time-picker clearable
+                        v-model="queryParams.${column.javaField}"
+                        range-separator="至"
+                        value-format="HH:mm:ss"
+                        start-placeholder="开始时间"
+                        end-placeholder="结束时间"
+                        placeholder="请选择${comment}">
+        </el-time-picker>
+      </el-form-item>
 #end
 #end
 #end
