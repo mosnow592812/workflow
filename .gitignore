@@ -3,9 +3,8 @@
 #ruoyi
 # Build Tools
 
-ruoyi-admin/src/main/resources/static/backend
 
-ruoyi-ui/dist
+effi-ui/dist
 
 *.DS_Store
 .gradle
@@ -51,6 +50,6 @@ nbdist/
 !*/build/*.html
 !*/build/*.xml
 
-docker-ruoyi-ttj/data
+docker-effi-ttj/data
 
 logs

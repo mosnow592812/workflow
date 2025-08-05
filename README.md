@@ -1,12 +1,12 @@
-# ttj_workflow
+# ttj_work
 
 #### 介绍
-ttjie workflow
+ttjie work
 ##### chrome-extension 数据采集
-##### ruoyi-ui 管理后台UI
-##### ruoyi-workflow 工作任务模块
-##### docker-ruoyi-ttj docker环境
-##### ruoyi-uniapp 手持端APP
+##### effi-ui 管理后台UI
+##### effi-work 工作任务模块
+##### docker-effi-ttj docker环境
+##### effi-uniapp 手持端APP
 ##### sql 初始数据库
 
 #### 软件架构

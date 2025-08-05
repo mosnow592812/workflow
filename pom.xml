@@ -2,7 +2,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	
-    <groupId>com.ruoyi</groupId>
+    <groupId>com.ttjie</groupId>
     <artifactId>ruoyi</artifactId>
     <version>3.8.6</version>
 
@@ -136,43 +136,43 @@
 
             <!-- 定时任务-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-quartz</artifactId>
+                <groupId>com.ttjie</groupId>
+                <artifactId>effi-quartz</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
             <!-- 代码生成-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-generator</artifactId>
+                <groupId>com.ttjie</groupId>
+                <artifactId>effi-generator</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
             <!-- 核心模块-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-framework</artifactId>
+                <groupId>com.ttjie</groupId>
+                <artifactId>effi-framework</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
             <!-- 系统模块-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-system</artifactId>
+                <groupId>com.ttjie</groupId>
+                <artifactId>effi-system</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
             <!-- 通用工具-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-common</artifactId>
+                <groupId>com.ttjie</groupId>
+                <artifactId>effi-common</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
             <!-- 工作任务-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-workflow</artifactId>
+                <groupId>com.ttjie</groupId>
+                <artifactId>effi-work</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
@@ -189,33 +189,17 @@
                 <version>${lombok.version}</version>
             </dependency>
 
-            <dependency>
-                <groupId>org.ssssssss</groupId>
-                <artifactId>magic-api-spring-boot-starter</artifactId>
-                <version>${magic.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.ssssssss</groupId>
-                <artifactId>magic-api-plugin-task</artifactId>
-                <version>${magic.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.ssssssss</groupId>
-                <artifactId>magic-api-plugin-swagger</artifactId>
-                <version>${magic.version}</version>
-            </dependency>
-
         </dependencies>
     </dependencyManagement>
 
     <modules>
-        <module>ruoyi-admin</module>
-        <module>ruoyi-framework</module>
-        <module>ruoyi-system</module>
-        <module>ruoyi-quartz</module>
-        <module>ruoyi-generator</module>
-        <module>ruoyi-common</module>
-        <module>ruoyi-workflow</module>
+        <module>effi-admin</module>
+        <module>effi-framework</module>
+        <module>effi-system</module>
+        <module>effi-quartz</module>
+        <module>effi-generator</module>
+        <module>effi-common</module>
+        <module>effi-work</module>
     </modules>
     <packaging>pom</packaging>
 

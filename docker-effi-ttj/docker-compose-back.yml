@@ -1,0 +1,111 @@
+version: '3'
+services:
+  effi-mysql:
+    container_name: effi-mysql-container
+    image: mysql:5.7
+    restart: on-failure
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./data/mysql/conf:/etc/mysql/conf.d
+      - ./data/mysql/logs:/logs
+      - ./data/mysql/data:/var/lib/mysql
+      - /etc/localtime:/etc/localtime:ro
+      - ../sql:/docker-entrypoint-initdb.d
+    command:
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --explicit_defaults_for_timestamp=true
+      --lower_case_table_names=1
+      --max_allowed_packet=128M;
+      --default-time-zone=+8:00
+    cap_add:
+      - SYS_NICE
+    networks:
+      - effi-internal-net
+    environment:
+      MYSQL_DATABASE: 'ry-vue'
+      MYSQL_ROOT_PASSWORD: 12345678
+    healthcheck:
+      test: "mysql -uroot -p12345678 -e 'select 1'"
+      interval: 1s
+      retries: 120
+  effi-redis:
+    image: redis:5.0.14
+    container_name: effi-redis-container
+    restart: always
+    environment:
+      TZ: Asia/Shanghai
+    networks:
+      - effi-internal-net
+    ports:
+      - "6579:6379"
+  effi-admin-service:
+    image: effi-admin:latest
+    container_name: effi-admin-container
+    ports:
+      - 9001:9001
+    environment:
+      - MYSQL_HOST=effi-mysql-container
+      - MYSQL_PORT=3306
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=12345678
+      - REDIS_HOST=effi-redis-container
+      - REDIS_POST=6379
+    networks:
+      - effi-internal-net
+#      - effi-external-net
+    depends_on:
+      - effi-mysql
+      - effi-redis
+    build:
+      context: ../effi-admin
+      dockerfile: Dockerfile
+      
+  effi-ui_build:
+    build: ../effi-ui
+    container_name: "effi-ui_build"
+    volumes:
+      - effi-ui-dist:/usr/src/app/dist
+  effi-ui_web:
+    image: nginx
+    ports:
+      - 82:80
+    container_name: "effi-ui_web"
+    restart: unless-stopped
+    networks:
+      - effi-internal-net
+    depends_on:
+      - effi-admin-service
+    volumes:
+      - effi-ui-dist:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./data/nginx/logs:/var/log/nginx
+  effi-api-service:
+    image: effi-api:latest
+    container_name: effi-api-container
+    ports:
+      - 9002:9002
+    environment:
+      - MYSQL_HOST=effi-mysql-container
+      - MYSQL_PORT=3306
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=12345678
+    networks:
+      - effi-internal-net
+#      - effi-external-net
+    depends_on:
+      - effi-mysql
+    build:
+      context: ../magic-api-miniprogram
+      dockerfile: Dockerfile
+
+networks:
+#  effi-external-net:
+#    external: true
+  effi-internal-net:
+    driver: bridge
+
+volumes:
+  effi-ui-dist:
