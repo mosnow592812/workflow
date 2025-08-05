@@ -19,7 +19,7 @@ import com.ttjie.quartz.service.ISysJobLogService;
 /**
  * 抽象quartz调用
  *
- * @author ruoyi
+ * @author ttjie
  */
 public abstract class AbstractQuartzJob implements Job
 {

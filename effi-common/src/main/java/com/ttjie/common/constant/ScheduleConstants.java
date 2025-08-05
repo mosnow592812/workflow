@@ -3,7 +3,7 @@ package com.ttjie.common.constant;
 /**
  * 任务调度通用常量
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class ScheduleConstants
 {

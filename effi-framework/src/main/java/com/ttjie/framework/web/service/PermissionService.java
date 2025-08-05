@@ -10,9 +10,9 @@ import com.ttjie.common.utils.StringUtils;
 import com.ttjie.framework.security.context.PermissionContextHolder;
 
 /**
- * RuoYi首创 自定义权限实现，ss取自SpringSecurity首字母
+ * Ttjie首创 自定义权限实现，ss取自SpringSecurity首字母
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Service("ss")
 public class PermissionService

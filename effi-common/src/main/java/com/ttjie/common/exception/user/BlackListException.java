@@ -3,7 +3,7 @@ package com.ttjie.common.exception.user;
 /**
  * 黑名单IP异常类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class BlackListException extends UserException
 {

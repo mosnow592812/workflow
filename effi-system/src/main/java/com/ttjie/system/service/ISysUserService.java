@@ -6,7 +6,7 @@ import com.ttjie.common.core.domain.entity.SysUser;
 /**
  * 用户 业务层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface ISysUserService
 {

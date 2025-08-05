@@ -5,7 +5,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 路由显示信息
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class MetaVo
 {

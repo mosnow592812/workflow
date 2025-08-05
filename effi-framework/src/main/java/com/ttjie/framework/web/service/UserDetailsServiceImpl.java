@@ -17,7 +17,7 @@ import com.ttjie.system.service.ISysUserService;
 /**
  * 用户验证处理
  *
- * @author ruoyi
+ * @author ttjie
  */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService

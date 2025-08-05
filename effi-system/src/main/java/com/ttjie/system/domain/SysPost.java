@@ -12,7 +12,7 @@ import com.ttjie.common.core.domain.BaseEntity;
 /**
  * 岗位表 sys_post
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class SysPost extends BaseEntity
 {

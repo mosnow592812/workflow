@@ -23,7 +23,7 @@ import com.ttjie.system.service.ISysLogininforService;
 /**
  * 系统访问记录
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 @RequestMapping("/monitor/logininfor")

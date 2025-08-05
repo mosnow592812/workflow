@@ -3,7 +3,7 @@ package com.ttjie.common.utils.uuid;
 /**
  * ID生成器工具类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class IdUtils
 {

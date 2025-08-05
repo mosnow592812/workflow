@@ -6,7 +6,7 @@ import com.ttjie.common.core.domain.entity.SysRole;
 /**
  * 角色表 数据层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface SysRoleMapper
 {

@@ -20,7 +20,7 @@ import com.ttjie.system.service.ISysConfigService;
 /**
  * 参数配置 服务层实现
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Service
 public class SysConfigServiceImpl implements ISysConfigService

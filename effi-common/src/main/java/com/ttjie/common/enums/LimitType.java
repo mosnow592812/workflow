@@ -3,7 +3,7 @@ package com.ttjie.common.enums;
 /**
  * 限流类型
  *
- * @author ruoyi
+ * @author ttjie
  */
 
 public enum LimitType

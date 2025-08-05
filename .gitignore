@@ -1,9 +1,10 @@
 ######################################################################
 
-#ruoyi
+#ttjie
 # Build Tools
 
 
+.vscode
 effi-ui/dist
 
 *.DS_Store
@@ -33,7 +34,7 @@ target/
 
 ### JRebel ###
 rebel.xml
-ruoyi_ui_mp/unpackage/dist
+ttjie_ui_mp/unpackage/dist
 ### NetBeans ###
 nbproject/private/
 build/*

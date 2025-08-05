@@ -6,7 +6,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 基础异常
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class BaseException extends RuntimeException
 {

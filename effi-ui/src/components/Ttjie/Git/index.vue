@@ -6,7 +6,7 @@
 
 <script>
 export default {
-  name: 'RuoYiGit',
+  name: 'TtjieGit',
   data() {
     return {
       url: 'https://gitee.com/y_project/effi-Vue'

@@ -3,7 +3,7 @@ package com.ttjie.common.utils.file;
 /**
  * 媒体类型工具类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class MimeTypeUtils
 {

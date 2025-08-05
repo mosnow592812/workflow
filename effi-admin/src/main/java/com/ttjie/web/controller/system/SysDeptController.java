@@ -25,7 +25,7 @@ import com.ttjie.system.service.ISysDeptService;
 /**
  * 部门信息
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 @RequestMapping("/system/dept")

@@ -73,7 +73,7 @@ import com.ttjie.common.annotation.Excel;
 import com.ttjie.common.annotation.Excel.ColumnType;
 import com.ttjie.common.annotation.Excel.Type;
 import com.ttjie.common.annotation.Excels;
-import com.ttjie.common.config.RuoYiConfig;
+import com.ttjie.common.config.TtjieConfig;
 import com.ttjie.common.core.domain.AjaxResult;
 import com.ttjie.common.core.text.Convert;
 import com.ttjie.common.exception.UtilException;
@@ -88,7 +88,7 @@ import com.ttjie.common.utils.reflect.ReflectUtils;
 /**
  * Excel相关处理
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class ExcelUtil<T>
 {
@@ -1332,7 +1332,7 @@ public class ExcelUtil<T>
      */
     public String getAbsoluteFile(String filename)
     {
-        String downloadPath = RuoYiConfig.getDownloadPath() + filename;
+        String downloadPath = TtjieConfig.getDownloadPath() + filename;
         File desc = new File(downloadPath);
         if (!desc.getParentFile().exists())
         {

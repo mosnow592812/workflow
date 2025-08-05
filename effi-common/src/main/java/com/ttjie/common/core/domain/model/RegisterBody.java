@@ -3,7 +3,7 @@ package com.ttjie.common.core.domain.model;
 /**
  * 用户注册对象
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class RegisterBody extends LoginBody
 {

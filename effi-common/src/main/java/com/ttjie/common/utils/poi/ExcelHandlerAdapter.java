@@ -3,7 +3,7 @@ package com.ttjie.common.utils.poi;
 /**
  * Excel数据格式处理适配器
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface ExcelHandlerAdapter
 {

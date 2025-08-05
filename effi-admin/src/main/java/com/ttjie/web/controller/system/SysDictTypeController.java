@@ -25,7 +25,7 @@ import com.ttjie.system.service.ISysDictTypeService;
 /**
  * 数据字典信息
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 @RequestMapping("/system/dict/type")

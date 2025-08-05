@@ -20,7 +20,7 @@ import com.ttjie.framework.security.context.AuthenticationContextHolder;
 /**
  * 登录密码方法
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Component
 public class SysPasswordService

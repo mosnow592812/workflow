@@ -20,7 +20,7 @@ import com.ttjie.system.service.ISysMenuService;
 /**
  * 登录验证
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 public class SysLoginController

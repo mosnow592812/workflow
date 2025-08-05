@@ -6,7 +6,7 @@ import com.ttjie.quartz.domain.SysJob;
 /**
  * 定时任务处理（允许并发执行）
  * 
- * @author ruoyi
+ * @author ttjie
  *
  */
 public class QuartzJobExecution extends AbstractQuartzJob

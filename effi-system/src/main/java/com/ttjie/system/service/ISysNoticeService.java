@@ -6,7 +6,7 @@ import com.ttjie.system.domain.SysNotice;
 /**
  * 公告 服务层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface ISysNoticeService
 {

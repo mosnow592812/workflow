@@ -25,7 +25,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 通用http发送方法
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class HttpUtils
 {

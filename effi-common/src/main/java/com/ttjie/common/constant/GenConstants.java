@@ -3,7 +3,7 @@ package com.ttjie.common.constant;
 /**
  * 代码生成通用常量
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class GenConstants
 {

@@ -3,7 +3,7 @@ package com.ttjie.common.constant;
 /**
  * 用户常量信息
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class UserConstants
 {

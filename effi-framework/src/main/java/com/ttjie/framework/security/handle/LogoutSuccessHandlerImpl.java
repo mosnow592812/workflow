@@ -21,7 +21,7 @@ import com.ttjie.framework.web.service.TokenService;
 /**
  * 自定义退出处理类 返回成功
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Configuration
 public class LogoutSuccessHandlerImpl implements LogoutSuccessHandler

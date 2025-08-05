@@ -3,7 +3,7 @@ package com.ttjie.common.enums;
 /**
  * 数据源
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public enum DataSourceType
 {

@@ -21,7 +21,7 @@ import com.ttjie.system.service.ISysUserService;
 /**
  * 注册校验方法
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Component
 public class SysRegisterService

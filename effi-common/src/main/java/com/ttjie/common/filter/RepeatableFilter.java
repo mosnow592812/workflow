@@ -14,7 +14,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * Repeatable 过滤器
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class RepeatableFilter implements Filter
 {

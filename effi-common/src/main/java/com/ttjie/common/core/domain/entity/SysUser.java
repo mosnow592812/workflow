@@ -15,7 +15,7 @@ import com.ttjie.common.xss.Xss;
 /**
  * 用户对象 sys_user
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class SysUser extends BaseEntity
 {

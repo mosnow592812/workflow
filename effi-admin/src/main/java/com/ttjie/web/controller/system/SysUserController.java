@@ -35,7 +35,7 @@ import com.ttjie.system.service.ISysUserService;
 /**
  * 用户信息
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 @RequestMapping("/system/user")

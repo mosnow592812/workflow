@@ -3,15 +3,15 @@
 	<modelVersion>4.0.0</modelVersion>
 	
     <groupId>com.ttjie</groupId>
-    <artifactId>ruoyi</artifactId>
+    <artifactId>ttjie</artifactId>
     <version>3.8.6</version>
 
-    <name>ruoyi</name>
-    <url>http://www.ruoyi.vip</url>
-    <description>若依管理系统</description>
+    <name>ttjie</name>
+    <url>http://www.ttjie.vip</url>
+    <description>天天洁管理系统</description>
     
     <properties>
-        <ruoyi.version>3.8.6</ruoyi.version>
+        <ttjie.version>3.8.6</ttjie.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>1.8</java.version>
@@ -138,42 +138,42 @@
             <dependency>
                 <groupId>com.ttjie</groupId>
                 <artifactId>effi-quartz</artifactId>
-                <version>${ruoyi.version}</version>
+                <version>${ttjie.version}</version>
             </dependency>
 
             <!-- 代码生成-->
             <dependency>
                 <groupId>com.ttjie</groupId>
                 <artifactId>effi-generator</artifactId>
-                <version>${ruoyi.version}</version>
+                <version>${ttjie.version}</version>
             </dependency>
 
             <!-- 核心模块-->
             <dependency>
                 <groupId>com.ttjie</groupId>
                 <artifactId>effi-framework</artifactId>
-                <version>${ruoyi.version}</version>
+                <version>${ttjie.version}</version>
             </dependency>
 
             <!-- 系统模块-->
             <dependency>
                 <groupId>com.ttjie</groupId>
                 <artifactId>effi-system</artifactId>
-                <version>${ruoyi.version}</version>
+                <version>${ttjie.version}</version>
             </dependency>
 
             <!-- 通用工具-->
             <dependency>
                 <groupId>com.ttjie</groupId>
                 <artifactId>effi-common</artifactId>
-                <version>${ruoyi.version}</version>
+                <version>${ttjie.version}</version>
             </dependency>
 
             <!-- 工作任务-->
             <dependency>
                 <groupId>com.ttjie</groupId>
                 <artifactId>effi-work</artifactId>
-                <version>${ruoyi.version}</version>
+                <version>${ttjie.version}</version>
             </dependency>
 
             <!-- POI-word文件处理需要 -->

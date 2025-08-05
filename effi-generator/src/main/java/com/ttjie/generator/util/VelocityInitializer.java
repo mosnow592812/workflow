@@ -7,7 +7,7 @@ import com.ttjie.common.constant.Constants;
 /**
  * VelocityEngine工厂
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class VelocityInitializer
 {

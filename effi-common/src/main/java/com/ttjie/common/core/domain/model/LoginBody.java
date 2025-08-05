@@ -3,7 +3,7 @@ package com.ttjie.common.core.domain.model;
 /**
  * 用户登录对象
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class LoginBody
 {

@@ -7,7 +7,7 @@ import com.ttjie.common.utils.ServletUtils;
 /**
  * 服务相关配置
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Component
 public class ServerConfig

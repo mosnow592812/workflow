@@ -7,7 +7,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 代码生成业务字段表 gen_table_column
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class GenTableColumn extends BaseEntity
 {

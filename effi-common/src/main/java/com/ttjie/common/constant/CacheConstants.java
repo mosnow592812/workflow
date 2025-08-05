@@ -3,7 +3,7 @@ package com.ttjie.common.constant;
 /**
  * 缓存的key 常量
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class CacheConstants
 {

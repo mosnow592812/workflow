@@ -10,7 +10,7 @@ import com.ttjie.common.exception.ServiceException;
 /**
  * 安全服务工具类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class SecurityUtils
 {

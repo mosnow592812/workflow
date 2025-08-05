@@ -3,7 +3,7 @@ package com.ttjie.common.exception.user;
 /**
  * 用户不存在异常类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class UserNotExistsException extends UserException
 {

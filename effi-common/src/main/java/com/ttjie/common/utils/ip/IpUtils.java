@@ -9,7 +9,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 获取IP方法
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class IpUtils
 {

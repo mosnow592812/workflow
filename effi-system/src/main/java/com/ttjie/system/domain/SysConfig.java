@@ -11,7 +11,7 @@ import com.ttjie.common.core.domain.BaseEntity;
 /**
  * 参数配置表 sys_config
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class SysConfig extends BaseEntity
 {

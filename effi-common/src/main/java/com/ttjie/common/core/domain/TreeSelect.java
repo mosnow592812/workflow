@@ -10,7 +10,7 @@ import com.ttjie.common.core.domain.entity.SysMenu;
 /**
  * Treeselect树结构实体类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class TreeSelect implements Serializable
 {

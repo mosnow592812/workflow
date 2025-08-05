@@ -6,7 +6,7 @@ import com.ttjie.system.domain.SysConfig;
 /**
  * 参数配置 服务层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface ISysConfigService
 {

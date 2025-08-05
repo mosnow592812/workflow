@@ -5,7 +5,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 缓存信息
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class SysCache
 {

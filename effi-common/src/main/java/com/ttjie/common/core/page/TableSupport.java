@@ -6,7 +6,7 @@ import com.ttjie.common.utils.ServletUtils;
 /**
  * 表格数据处理
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class TableSupport
 {

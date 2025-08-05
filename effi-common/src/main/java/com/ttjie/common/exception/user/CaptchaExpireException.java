@@ -3,7 +3,7 @@ package com.ttjie.common.exception.user;
 /**
  * 验证码失效异常类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class CaptchaExpireException extends UserException
 {

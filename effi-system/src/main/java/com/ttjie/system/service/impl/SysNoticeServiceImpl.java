@@ -10,7 +10,7 @@ import com.ttjie.system.service.ISysNoticeService;
 /**
  * 公告 服务层实现
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Service
 public class SysNoticeServiceImpl implements ISysNoticeService

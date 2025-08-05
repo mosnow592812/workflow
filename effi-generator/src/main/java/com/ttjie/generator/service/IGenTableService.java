@@ -7,7 +7,7 @@ import com.ttjie.generator.domain.GenTable;
 /**
  * 业务 服务层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface IGenTableService
 {

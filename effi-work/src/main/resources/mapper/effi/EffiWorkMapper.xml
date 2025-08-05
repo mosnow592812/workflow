@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.eiif.mapper.EffiWorkMapper">
+    
+    <resultMap type="EffiWork" id="EffiWorkResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="typeId"    column="type_id"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="spaceId"    column="space_id"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectEffiWorkVo">
+        select id, title, type_id, device_id, space_id, start_time, end_time, remark, create_by, create_time, update_by, update_time
+        from effi_work
+    </sql>
+
+    <select id="selectEffiWorkList" parameterType="EffiWork" resultMap="EffiWorkResult">
+        <include refid="selectEffiWorkVo"/>
+        <where>  
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="typeId != null "> and type_id = #{typeId}</if>
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="spaceId != null "> and space_id = #{spaceId}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiWorkById" parameterType="Long" resultMap="EffiWorkResult">
+        <include refid="selectEffiWorkVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiWork" parameterType="EffiWork" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_work
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">title,</if>
+            <if test="typeId != null">type_id,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="spaceId != null">space_id,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="typeId != null">#{typeId},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="spaceId != null">#{spaceId},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiWork" parameterType="EffiWork">
+        update effi_work
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="spaceId != null">space_id = #{spaceId},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiWorkById" parameterType="Long">
+        delete from effi_work where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiWorkByIds" parameterType="String">
+        delete from effi_work where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

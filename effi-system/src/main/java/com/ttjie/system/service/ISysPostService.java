@@ -6,7 +6,7 @@ import com.ttjie.system.domain.SysPost;
 /**
  * 岗位信息 服务层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface ISysPostService
 {

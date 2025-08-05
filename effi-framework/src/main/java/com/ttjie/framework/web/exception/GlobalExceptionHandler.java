@@ -18,7 +18,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 全局异常处理器
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler

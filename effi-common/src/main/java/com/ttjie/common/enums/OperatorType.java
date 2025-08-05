@@ -3,7 +3,7 @@ package com.ttjie.common.enums;
 /**
  * 操作人类别
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public enum OperatorType
 {

@@ -13,7 +13,7 @@ import com.ttjie.system.service.ISysRoleService;
 /**
  * 用户权限处理
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Component
 public class SysPermissionService

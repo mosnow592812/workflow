@@ -1,8 +1,8 @@
 {
-  "name": "ruoyi",
+  "name": "ttjie",
   "version": "3.8.6",
   "description": "任务工作系统",
-  "author": "若依",
+  "author": "天天洁",
   "license": "MIT",
   "scripts": {
     "dev": "vue-cli-service serve",

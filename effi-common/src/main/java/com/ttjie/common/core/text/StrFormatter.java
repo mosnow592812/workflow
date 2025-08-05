@@ -5,7 +5,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 字符串格式化
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class StrFormatter
 {

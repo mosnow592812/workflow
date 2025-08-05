@@ -6,7 +6,7 @@ import com.ttjie.system.domain.SysConfig;
 /**
  * 参数配置 数据层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface SysConfigMapper
 {

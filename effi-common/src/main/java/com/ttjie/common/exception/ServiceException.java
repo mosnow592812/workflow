@@ -3,7 +3,7 @@ package com.ttjie.common.exception;
 /**
  * 业务异常
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public final class ServiceException extends RuntimeException
 {

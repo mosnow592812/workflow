@@ -7,7 +7,7 @@ import com.ttjie.system.domain.SysUserRole;
 /**
  * 用户与角色关联表 数据层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface SysUserRoleMapper
 {

@@ -5,7 +5,7 @@ import com.ttjie.common.utils.StringUtils;
 /**
  * 分页数据
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class PageDomain
 {

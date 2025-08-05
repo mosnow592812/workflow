@@ -3,7 +3,7 @@ package com.ttjie.common.enums;
 /**
  * 操作状态
  * 
- * @author ruoyi
+ * @author ttjie
  *
  */
 public enum BusinessStatus

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiTypeMapper">
+    
+    <resultMap type="EffiType" id="EffiTypeResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="job"    column="job"    />
+        <result property="effic"    column="effic"    />
+        <result property="efficRemark"    column="effic_remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectEffiTypeVo">
+        select id, title, job, effic, effic_remark, create_time, update_time
+        from effi_type
+    </sql>
+
+    <select id="selectEffiTypeList" parameterType="EffiType" resultMap="EffiTypeResult">
+        <include refid="selectEffiTypeVo"/>
+        <where>  
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="job != null  and job != ''"> and job = #{job}</if>
+            <if test="effic != null "> and effic = #{effic}</if>
+            <if test="efficRemark != null  and efficRemark != ''"> and effic_remark = #{efficRemark}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiTypeById" parameterType="Long" resultMap="EffiTypeResult">
+        <include refid="selectEffiTypeVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiType" parameterType="EffiType" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">title,</if>
+            <if test="job != null">job,</if>
+            <if test="effic != null">effic,</if>
+            <if test="efficRemark != null">effic_remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="job != null">#{job},</if>
+            <if test="effic != null">#{effic},</if>
+            <if test="efficRemark != null">#{efficRemark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiType" parameterType="EffiType">
+        update effi_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="job != null">job = #{job},</if>
+            <if test="effic != null">effic = #{effic},</if>
+            <if test="efficRemark != null">effic_remark = #{efficRemark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiTypeById" parameterType="Long">
+        delete from effi_type where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiTypeByIds" parameterType="String">
+        delete from effi_type where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

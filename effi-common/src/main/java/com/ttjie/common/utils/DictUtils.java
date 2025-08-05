@@ -11,7 +11,7 @@ import com.ttjie.common.utils.spring.SpringUtils;
 /**
  * 字典工具类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class DictUtils
 {

@@ -3,7 +3,7 @@ package com.ttjie.system.domain;
 /**
  * 当前在线会话
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class SysUserOnline
 {

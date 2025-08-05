@@ -6,7 +6,7 @@ import com.ttjie.common.constant.HttpStatus;
 /**
  * 响应信息主体
  *
- * @author ruoyi
+ * @author ttjie
  */
 public class R<T> implements Serializable
 {

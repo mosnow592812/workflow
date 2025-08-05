@@ -3,7 +3,7 @@ package com.ttjie.common.utils.sign;
 /**
  * Base64工具类
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public final class Base64
 {

@@ -14,7 +14,7 @@ import com.ttjie.system.service.ISysConfigService;
 /**
  * 注册验证
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 public class SysRegisterController extends BaseController

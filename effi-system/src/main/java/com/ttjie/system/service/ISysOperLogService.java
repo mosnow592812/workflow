@@ -6,7 +6,7 @@ import com.ttjie.system.domain.SysOperLog;
 /**
  * 操作日志 服务层
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public interface ISysOperLogService
 {

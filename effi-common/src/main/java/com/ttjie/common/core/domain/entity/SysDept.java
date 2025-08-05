@@ -13,7 +13,7 @@ import com.ttjie.common.core.domain.BaseEntity;
 /**
  * 部门表 sys_dept
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class SysDept extends BaseEntity
 {

@@ -25,7 +25,7 @@ import com.ttjie.system.service.ISysPostService;
 /**
  * 岗位信息操作处理
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 @RequestMapping("/system/post")

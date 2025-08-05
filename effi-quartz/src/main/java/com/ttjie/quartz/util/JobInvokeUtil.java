@@ -11,7 +11,7 @@ import com.ttjie.quartz.domain.SysJob;
 /**
  * 任务执行工具
  *
- * @author ruoyi
+ * @author ttjie
  */
 public class JobInvokeUtil
 {

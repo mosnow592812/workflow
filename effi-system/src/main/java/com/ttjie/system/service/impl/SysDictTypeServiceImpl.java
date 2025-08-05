@@ -21,7 +21,7 @@ import com.ttjie.system.service.ISysDictTypeService;
 /**
  * 字典 业务层处理
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @Service
 public class SysDictTypeServiceImpl implements ISysDictTypeService

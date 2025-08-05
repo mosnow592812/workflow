@@ -22,7 +22,7 @@ import com.ttjie.quartz.service.ISysJobLogService;
 /**
  * 调度日志操作处理
  * 
- * @author ruoyi
+ * @author ttjie
  */
 @RestController
 @RequestMapping("/monitor/jobLog")

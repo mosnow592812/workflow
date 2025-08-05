@@ -5,7 +5,7 @@ import com.ttjie.common.utils.Arith;
 /**
  * CPU相关信息
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class Cpu
 {

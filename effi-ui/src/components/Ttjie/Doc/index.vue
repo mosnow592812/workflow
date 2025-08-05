@@ -6,10 +6,10 @@
 
 <script>
 export default {
-  name: 'RuoYiDoc',
+  name: 'TtjieDoc',
   data() {
     return {
-      url: 'http://doc.ruoyi.vip/effi-vue'
+      url: 'http://doc.ttjie.vip/effi-vue'
     }
   },
   methods: {

@@ -1,4 +1,4 @@
-import { mergeRecursive } from "@/utils/ruoyi";
+import { mergeRecursive } from "@/utils/ttjie";
 import DictOptions from './DictOptions'
 
 /**

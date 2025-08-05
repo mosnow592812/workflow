@@ -3,7 +3,7 @@ package com.ttjie.common.exception;
 /**
  * 演示模式异常
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class DemoModeException extends RuntimeException
 {

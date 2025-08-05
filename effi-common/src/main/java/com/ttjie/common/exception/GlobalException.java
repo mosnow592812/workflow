@@ -3,7 +3,7 @@ package com.ttjie.common.exception;
 /**
  * 全局异常
  * 
- * @author ruoyi
+ * @author ttjie
  */
 public class GlobalException extends RuntimeException
 {
