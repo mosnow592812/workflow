@@ -18,7 +18,7 @@ ttjie:
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080
-  port: 9001
+  port: 9001 
   servlet:
     # 应用的访问路径
     context-path: /
@@ -32,6 +32,35 @@ server:
       max: 800
       # Tomcat启动初始化的线程数，默认值10
       min-spare: 100
+magic-api:
+  web: /magic/web
+  resource:
+    type: database # 配置存储在数据库中
+    tableName: magic_api_file # 数据库中的表名
+    prefix: /magic-api # key前缀
+  sql-column-case: camel #启用驼峰命名转换
+  show-sql: true #配置打印SQL
+  persistence-response-body: true #是否持久化保存ResponseBody
+  date-pattern: # 配置请求参数支持的日期格式
+    - yyyy-MM-dd
+    - yyyy-MM-dd HH:mm:ss
+    - yyyyMMddHHmmss
+    - yyyyMMdd
+  banner: true # 打印banner
+  backup: #备份相关配置
+    enable: true #是否启用
+    max-history: -1 #备份保留天数，-1为永久保留
+    table-name: magic_api_backup #使用数据库存储备份时的表名
+  security: # 安全配置
+    username: mcadmin # 登录用的用户名
+    password: mcadmin123456 # 登录用的密码
+  task: # --- 定时任务 ---
+    thread-name-prefix: magic-task- #线程池名字前缀
+    pool:
+      size: 8 #线程池大小，默认值为CPU核心数
+    shutdown:
+      awaitTermination: false #关闭时是否等待任务执行完毕，默认为false
+      awaitTerminationPeriod: 10s # 关闭时最多等待任务执行完毕的时间
 
 # 日志配置
 logging:
