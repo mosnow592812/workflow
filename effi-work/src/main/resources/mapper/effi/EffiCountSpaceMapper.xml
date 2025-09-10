@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiCountSpaceMapper">
+    
+    <resultMap type="EffiCountSpace" id="EffiCountSpaceResult">
+        <result property="id"    column="id"    />
+        <result property="workId"    column="work_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="typeId"    column="type_id"    />
+        <result property="spaceId"    column="space_id"    />
+        <result property="spaceArea"    column="space_area"    />
+        <result property="chargeArea"    column="charge_area"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectEffiCountSpaceVo">
+        select id, work_id, user_id, type_id, space_id, space_area, charge_area, create_by, create_time, update_by, update_time
+        from effi_count_space
+    </sql>
+
+    <select id="selectEffiCountSpaceList" parameterType="EffiCountSpace" resultMap="EffiCountSpaceResult">
+        <include refid="selectEffiCountSpaceVo"/>
+        <where>  
+            <if test="workId != null "> and work_id = #{workId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="typeId != null "> and type_id = #{typeId}</if>
+            <if test="spaceId != null "> and space_id = #{spaceId}</if>
+            <if test="spaceArea != null "> and space_area = #{spaceArea}</if>
+            <if test="chargeArea != null "> and charge_area = #{chargeArea}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiCountSpaceById" parameterType="Long" resultMap="EffiCountSpaceResult">
+        <include refid="selectEffiCountSpaceVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiCountSpace" parameterType="EffiCountSpace" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_count_space
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="workId != null">work_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="typeId != null">type_id,</if>
+            <if test="spaceId != null">space_id,</if>
+            <if test="spaceArea != null">space_area,</if>
+            <if test="chargeArea != null">charge_area,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="workId != null">#{workId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="typeId != null">#{typeId},</if>
+            <if test="spaceId != null">#{spaceId},</if>
+            <if test="spaceArea != null">#{spaceArea},</if>
+            <if test="chargeArea != null">#{chargeArea},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiCountSpace" parameterType="EffiCountSpace">
+        update effi_count_space
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="workId != null">work_id = #{workId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="spaceId != null">space_id = #{spaceId},</if>
+            <if test="spaceArea != null">space_area = #{spaceArea},</if>
+            <if test="chargeArea != null">charge_area = #{chargeArea},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiCountSpaceById" parameterType="Long">
+        delete from effi_count_space where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiCountSpaceByIds" parameterType="String">
+        delete from effi_count_space where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

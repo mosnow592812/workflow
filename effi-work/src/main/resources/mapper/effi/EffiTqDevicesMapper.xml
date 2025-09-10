@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiTqDevicesMapper">
+    
+    <resultMap type="EffiTqDevices" id="EffiTqDevicesResult">
+        <result property="id"    column="id"    />
+        <result property="imei"    column="imei"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="userId"    column="user_id"    />
+        <result property="importTime"    column="import_time"    />
+        <result property="expirationTime"    column="expiration_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="activationTime"    column="activation_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectEffiTqDevicesVo">
+        select id, imei, device_name, user_id, import_time, expiration_time, create_time, activation_time, update_time
+        from effi_tq_devices
+    </sql>
+
+    <select id="selectEffiTqDevicesList" parameterType="EffiTqDevices" resultMap="EffiTqDevicesResult">
+        <include refid="selectEffiTqDevicesVo"/>
+        <where>  
+            <if test="imei != null  and imei != ''"> and imei = #{imei}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="userId != null  and userId != ''"> and user_id = #{userId}</if>
+            <if test="importTime != null "> and import_time = #{importTime}</if>
+            <if test="expirationTime != null "> and expiration_time = #{expirationTime}</if>
+            <if test="activationTime != null "> and activation_time = #{activationTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiTqDevicesById" parameterType="Long" resultMap="EffiTqDevicesResult">
+        <include refid="selectEffiTqDevicesVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiTqDevices" parameterType="EffiTqDevices" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_tq_devices
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="imei != null">imei,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="importTime != null">import_time,</if>
+            <if test="expirationTime != null">expiration_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="activationTime != null">activation_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="imei != null">#{imei},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="importTime != null">#{importTime},</if>
+            <if test="expirationTime != null">#{expirationTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="activationTime != null">#{activationTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiTqDevices" parameterType="EffiTqDevices">
+        update effi_tq_devices
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="imei != null">imei = #{imei},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="importTime != null">import_time = #{importTime},</if>
+            <if test="expirationTime != null">expiration_time = #{expirationTime},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="activationTime != null">activation_time = #{activationTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiTqDevicesById" parameterType="Long">
+        delete from effi_tq_devices where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiTqDevicesByIds" parameterType="String">
+        delete from effi_tq_devices where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

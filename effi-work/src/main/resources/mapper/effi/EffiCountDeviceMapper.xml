@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiCountDeviceMapper">
+    
+    <resultMap type="EffiCountDevice" id="EffiCountDeviceResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="workId"    column="work_id"    />
+        <result property="workName"    column="work_name"    />
+        <result property="typeId"    column="type_id"    />
+        <result property="typeName"    column="type_name"    />
+        <result property="alarmId"    column="alarm_id"    />
+        <result property="targetDffi"    column="target_dffi"    />
+        <result property="workEffi"    column="work_effi"    />
+        <result property="workDiff"    column="work_diff"    />
+        <result property="sumRoute"    column="sum_route"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectEffiCountDeviceVo">
+        select id, user_id, user_name, work_id, work_name, type_id, type_name, alarm_id, target_dffi, work_effi, work_diff, sum_route, create_by, create_time, update_by, update_time
+        from effi_count_device
+    </sql>
+
+    <select id="selectEffiCountDeviceList" parameterType="EffiCountDevice" resultMap="EffiCountDeviceResult">
+        <include refid="selectEffiCountDeviceVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="workId != null "> and work_id = #{workId}</if>
+            <if test="workName != null  and workName != ''"> and work_name like concat('%', #{workName}, '%')</if>
+            <if test="typeId != null "> and type_id = #{typeId}</if>
+            <if test="typeName != null  and typeName != ''"> and type_name like concat('%', #{typeName}, '%')</if>
+            <if test="alarmId != null  and alarmId != ''"> and alarm_id = #{alarmId}</if>
+            <if test="targetDffi != null "> and target_dffi = #{targetDffi}</if>
+            <if test="workEffi != null "> and work_effi = #{workEffi}</if>
+            <if test="workDiff != null "> and work_diff = #{workDiff}</if>
+            <if test="sumRoute != null "> and sum_route = #{sumRoute}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiCountDeviceById" parameterType="Long" resultMap="EffiCountDeviceResult">
+        <include refid="selectEffiCountDeviceVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiCountDevice" parameterType="EffiCountDevice" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_count_device
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="workId != null">work_id,</if>
+            <if test="workName != null">work_name,</if>
+            <if test="typeId != null">type_id,</if>
+            <if test="typeName != null">type_name,</if>
+            <if test="alarmId != null">alarm_id,</if>
+            <if test="targetDffi != null">target_dffi,</if>
+            <if test="workEffi != null">work_effi,</if>
+            <if test="workDiff != null">work_diff,</if>
+            <if test="sumRoute != null">sum_route,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="workId != null">#{workId},</if>
+            <if test="workName != null">#{workName},</if>
+            <if test="typeId != null">#{typeId},</if>
+            <if test="typeName != null">#{typeName},</if>
+            <if test="alarmId != null">#{alarmId},</if>
+            <if test="targetDffi != null">#{targetDffi},</if>
+            <if test="workEffi != null">#{workEffi},</if>
+            <if test="workDiff != null">#{workDiff},</if>
+            <if test="sumRoute != null">#{sumRoute},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiCountDevice" parameterType="EffiCountDevice">
+        update effi_count_device
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="workId != null">work_id = #{workId},</if>
+            <if test="workName != null">work_name = #{workName},</if>
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="typeName != null">type_name = #{typeName},</if>
+            <if test="alarmId != null">alarm_id = #{alarmId},</if>
+            <if test="targetDffi != null">target_dffi = #{targetDffi},</if>
+            <if test="workEffi != null">work_effi = #{workEffi},</if>
+            <if test="workDiff != null">work_diff = #{workDiff},</if>
+            <if test="sumRoute != null">sum_route = #{sumRoute},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiCountDeviceById" parameterType="Long">
+        delete from effi_count_device where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiCountDeviceByIds" parameterType="String">
+        delete from effi_count_device where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
