@@ -1,14 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="员工ID" prop="userId">
-        <el-input
-          v-model="queryParams.userId"
-          placeholder="请输入员工ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="员工" prop="userName">
         <el-input
           v-model="queryParams.userName"
@@ -17,26 +9,10 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="工作ID" prop="workId">
-        <el-input
-          v-model="queryParams.workId"
-          placeholder="请输入工作ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="员工" prop="workName">
+      <el-form-item label="工作" prop="workName">
         <el-input
           v-model="queryParams.workName"
-          placeholder="请输入员工"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="工种ID" prop="typeId">
-        <el-input
-          v-model="queryParams.typeId"
-          placeholder="请输入工种ID"
+          placeholder="请输入工作"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -45,38 +21,6 @@
         <el-input
           v-model="queryParams.typeName"
           placeholder="请输入工种"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="目标时效" prop="targetDffi">
-        <el-input
-          v-model="queryParams.targetDffi"
-          placeholder="请输入目标时效"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="工作时效" prop="workEffi">
-        <el-input
-          v-model="queryParams.workEffi"
-          placeholder="请输入工作时效"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="工作时间差" prop="workDiff">
-        <el-input
-          v-model="queryParams.workDiff"
-          placeholder="请输入工作时间差"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="总行程" prop="sumRoute">
-        <el-input
-          v-model="queryParams.sumRoute"
-          placeholder="请输入总行程"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -136,11 +80,8 @@
     <el-table v-loading="loading" :data="count_deviceList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="ID" align="center" prop="id" />
-      <el-table-column label="员工ID" align="center" prop="userId" />
       <el-table-column label="员工" align="center" prop="userName" />
-      <el-table-column label="工作ID" align="center" prop="workId" />
-      <el-table-column label="员工" align="center" prop="workName" />
-      <el-table-column label="工种ID" align="center" prop="typeId" />
+      <el-table-column label="工作" align="center" prop="workName" />
       <el-table-column label="工种" align="center" prop="typeName" />
       <el-table-column label="围栏记录" align="center" prop="alarmId" />
       <el-table-column label="目标时效" align="center" prop="targetDffi" />
@@ -191,8 +132,8 @@
           <el-input v-model="form.workId" placeholder="请输入工作ID" />
         </el-form-item>
 
-        <el-form-item label="员工" prop="workName">
-          <el-input v-model="form.workName" placeholder="请输入员工" />
+        <el-form-item label="工作" prop="workName">
+          <el-input v-model="form.workName" placeholder="请输入工作" />
         </el-form-item>
 
         <el-form-item label="工种ID" prop="typeId">
@@ -260,17 +201,9 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        userId: null,
         userName: null,
-        workId: null,
         workName: null,
-        typeId: null,
         typeName: null,
-        alarmId: null,
-        targetDffi: null,
-        workEffi: null,
-        workDiff: null,
-        sumRoute: null,
       },
       // 表单参数
       form: {},

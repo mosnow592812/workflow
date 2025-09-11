@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询工作角度列表
+// 查询工作内容列表
 export function listWork(query) {
   return request({
     url: '/effi/work/list',
@@ -9,7 +9,7 @@ export function listWork(query) {
   })
 }
 
-// 查询工作角度详细
+// 查询工作内容详细
 export function getWork(id) {
   return request({
     url: '/effi/work/' + id,
@@ -17,7 +17,7 @@ export function getWork(id) {
   })
 }
 
-// 新增工作角度
+// 新增工作内容
 export function addWork(data) {
   return request({
     url: '/effi/work',
@@ -26,7 +26,7 @@ export function addWork(data) {
   })
 }
 
-// 修改工作角度
+// 修改工作内容
 export function updateWork(data) {
   return request({
     url: '/effi/work',
@@ -35,10 +35,31 @@ export function updateWork(data) {
   })
 }
 
-// 删除工作角度
+// 删除工作内容
 export function delWork(id) {
   return request({
     url: '/effi/work/' + id,
     method: 'delete'
+  })
+}
+      // 获取工种类型
+export function getWorkeffi_type() {
+  return request({
+    url: '/effi/work/effi_type/dict',
+    method: 'get'
+  })
+}
+// 获取工作人员
+export function getWorkeffi_tq_devices() {
+  return request({
+    url: '/effi/work/effi_tq_devices/dict',
+    method: 'get'
+  })
+}
+// 获取工作场地
+export function getWorkeffi_tq_fence() {
+  return request({
+    url: '/effi/work/effi_tq_fence/dict',
+    method: 'get'
   })
 }

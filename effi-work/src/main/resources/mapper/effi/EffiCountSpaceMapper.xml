@@ -12,13 +12,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="spaceId"    column="space_id"    />
         <result property="spaceArea"    column="space_area"    />
         <result property="chargeArea"    column="charge_area"    />
+        <result property="workArea"    column="work_area"    />
+        <result property="targetAging"    column="target_aging"    />
+        <result property="actualAging"    column="actual_aging"    />
+        <result property="responsibleArea"    column="responsible_area"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="stayCount"    column="stay_count"    />
+        <result property="warningCount"    column="warning_count"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
     </resultMap>
     <sql id="selectEffiCountSpaceVo">
-        select id, work_id, user_id, type_id, space_id, space_area, charge_area, create_by, create_time, update_by, update_time
+        select id, work_id, user_id, type_id, space_id, space_area, charge_area, work_area, target_aging, actual_aging, responsible_area, start_time, end_time, stay_count, warning_count, create_by, create_time, update_by, update_time
         from effi_count_space
     </sql>
 
@@ -28,9 +36,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="workId != null "> and work_id = #{workId}</if>
             <if test="userId != null "> and user_id = #{userId}</if>
             <if test="typeId != null "> and type_id = #{typeId}</if>
-            <if test="spaceId != null "> and space_id = #{spaceId}</if>
-            <if test="spaceArea != null "> and space_area = #{spaceArea}</if>
-            <if test="chargeArea != null "> and charge_area = #{chargeArea}</if>
         </where>
     </select>
     
@@ -48,6 +53,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="spaceId != null">space_id,</if>
             <if test="spaceArea != null">space_area,</if>
             <if test="chargeArea != null">charge_area,</if>
+            <if test="workArea != null">work_area,</if>
+            <if test="targetAging != null">target_aging,</if>
+            <if test="actualAging != null">actual_aging,</if>
+            <if test="responsibleArea != null">responsible_area,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="stayCount != null">stay_count,</if>
+            <if test="warningCount != null">warning_count,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -60,6 +73,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="spaceId != null">#{spaceId},</if>
             <if test="spaceArea != null">#{spaceArea},</if>
             <if test="chargeArea != null">#{chargeArea},</if>
+            <if test="workArea != null">#{workArea},</if>
+            <if test="targetAging != null">#{targetAging},</if>
+            <if test="actualAging != null">#{actualAging},</if>
+            <if test="responsibleArea != null">#{responsibleArea},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="stayCount != null">#{stayCount},</if>
+            <if test="warningCount != null">#{warningCount},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -76,6 +97,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="spaceId != null">space_id = #{spaceId},</if>
             <if test="spaceArea != null">space_area = #{spaceArea},</if>
             <if test="chargeArea != null">charge_area = #{chargeArea},</if>
+            <if test="workArea != null">work_area = #{workArea},</if>
+            <if test="targetAging != null">target_aging = #{targetAging},</if>
+            <if test="actualAging != null">actual_aging = #{actualAging},</if>
+            <if test="responsibleArea != null">responsible_area = #{responsibleArea},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="stayCount != null">stay_count = #{stayCount},</if>
+            <if test="warningCount != null">warning_count = #{warningCount},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

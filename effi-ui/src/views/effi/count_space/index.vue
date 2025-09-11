@@ -1,50 +1,26 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="work-id" prop="workId">
+      <el-form-item label="工作ID" prop="workId">
         <el-input
           v-model="queryParams.workId"
-          placeholder="请输入work-id"
+          placeholder="请输入工作ID"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="user-id" prop="userId">
+      <el-form-item label="用户ID" prop="userId">
         <el-input
           v-model="queryParams.userId"
-          placeholder="请输入user-id"
+          placeholder="请输入用户ID"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="type-id" prop="typeId">
+      <el-form-item label="工种ID" prop="typeId">
         <el-input
           v-model="queryParams.typeId"
-          placeholder="请输入type-id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="space-id" prop="spaceId">
-        <el-input
-          v-model="queryParams.spaceId"
-          placeholder="请输入space-id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="工作面积" prop="spaceArea">
-        <el-input
-          v-model="queryParams.spaceArea"
-          placeholder="请输入工作面积"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="负责面积" prop="chargeArea">
-        <el-input
-          v-model="queryParams.chargeArea"
-          placeholder="请输入负责面积"
+          placeholder="请输入工种ID"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -103,13 +79,29 @@
 
     <el-table v-loading="loading" :data="count_spaceList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="${comment}" align="center" prop="id" />
-      <el-table-column label="work-id" align="center" prop="workId" />
-      <el-table-column label="user-id" align="center" prop="userId" />
-      <el-table-column label="type-id" align="center" prop="typeId" />
-      <el-table-column label="space-id" align="center" prop="spaceId" />
+      <el-table-column label="ID" align="center" prop="id" />
+      <el-table-column label="工作ID" align="center" prop="workId" />
+      <el-table-column label="用户ID" align="center" prop="userId" />
+      <el-table-column label="工种ID" align="center" prop="typeId" />
+      <el-table-column label="场地ID" align="center" prop="spaceId" />
       <el-table-column label="工作面积" align="center" prop="spaceArea" />
       <el-table-column label="负责面积" align="center" prop="chargeArea" />
+      <el-table-column label="工作面积" align="center" prop="workArea" />
+      <el-table-column label="目标时效" align="center" prop="targetAging" />
+      <el-table-column label="实际时效" align="center" prop="actualAging" />
+      <el-table-column label="负责面积" align="center" prop="responsibleArea" />
+      <el-table-column label="开始时间" align="center" prop="startTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="结束时间" align="center" prop="endTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="停留次数" align="center" prop="stayCount" />
+      <el-table-column label="警告次数" align="center" prop="warningCount" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -142,20 +134,20 @@
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
 
-        <el-form-item label="work-id" prop="workId">
-          <el-input v-model="form.workId" placeholder="请输入work-id" />
+        <el-form-item label="工作ID" prop="workId">
+          <el-input v-model="form.workId" placeholder="请输入工作ID" />
         </el-form-item>
 
-        <el-form-item label="user-id" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入user-id" />
+        <el-form-item label="用户ID" prop="userId">
+          <el-input v-model="form.userId" placeholder="请输入用户ID" />
         </el-form-item>
 
-        <el-form-item label="type-id" prop="typeId">
-          <el-input v-model="form.typeId" placeholder="请输入type-id" />
+        <el-form-item label="工种ID" prop="typeId">
+          <el-input v-model="form.typeId" placeholder="请输入工种ID" />
         </el-form-item>
 
-        <el-form-item label="space-id" prop="spaceId">
-          <el-input v-model="form.spaceId" placeholder="请输入space-id" />
+        <el-form-item label="场地ID" prop="spaceId">
+          <el-input v-model="form.spaceId" placeholder="请输入场地ID" />
         </el-form-item>
 
         <el-form-item label="工作面积" prop="spaceArea">
@@ -164,6 +156,48 @@
 
         <el-form-item label="负责面积" prop="chargeArea">
           <el-input v-model="form.chargeArea" placeholder="请输入负责面积" />
+        </el-form-item>
+
+        <el-form-item label="工作面积" prop="workArea">
+          <el-input v-model="form.workArea" placeholder="请输入工作面积" />
+        </el-form-item>
+
+        <el-form-item label="目标时效" prop="targetAging">
+          <el-input v-model="form.targetAging" placeholder="请输入目标时效" />
+        </el-form-item>
+
+        <el-form-item label="实际时效" prop="actualAging">
+          <el-input v-model="form.actualAging" placeholder="请输入实际时效" />
+        </el-form-item>
+
+        <el-form-item label="负责面积" prop="responsibleArea">
+          <el-input v-model="form.responsibleArea" placeholder="请输入负责面积" />
+        </el-form-item>
+
+        <el-form-item label="开始时间" prop="startTime">
+          <el-date-picker clearable
+            v-model="form.startTime"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择开始时间">
+          </el-date-picker>
+        </el-form-item>
+
+        <el-form-item label="结束时间" prop="endTime">
+          <el-date-picker clearable
+            v-model="form.endTime"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择结束时间">
+          </el-date-picker>
+        </el-form-item>
+
+        <el-form-item label="停留次数" prop="stayCount">
+          <el-input v-model="form.stayCount" placeholder="请输入停留次数" />
+        </el-form-item>
+
+        <el-form-item label="警告次数" prop="warningCount">
+          <el-input v-model="form.warningCount" placeholder="请输入警告次数" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -206,9 +240,6 @@ export default {
         workId: null,
         userId: null,
         typeId: null,
-        spaceId: null,
-        spaceArea: null,
-        chargeArea: null,
       },
       // 表单参数
       form: {},
@@ -245,6 +276,14 @@ export default {
         spaceId: null,
         spaceArea: null,
         chargeArea: null,
+        workArea: null,
+        targetAging: null,
+        actualAging: null,
+        responsibleArea: null,
+        startTime: null,
+        endTime: null,
+        stayCount: null,
+        warningCount: null,
         createBy: null,
         createTime: null,
         updateBy: null,

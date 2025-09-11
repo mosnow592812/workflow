@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiTraStopMapper">
+    
+    <resultMap type="EffiTraStop" id="EffiTraStopResult">
+        <result property="id"    column="id"    />
+        <result property="tqId"    column="tq_id"    />
+        <result property="imei"    column="imei"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="stayTime"    column="stay_time"    />
+        <result property="address"    column="address"    />
+        <result property="latitude"    column="latitude"    />
+        <result property="longitude"    column="longitude"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="stopType"    column="stop_type"    />
+        <result property="stopMode"    column="stop_mode"    />
+    </resultMap>
+    <sql id="selectEffiTraStopVo">
+        select id, tq_id, imei, device_name, stay_time, address, latitude, longitude, start_time, end_time, stop_type, stop_mode
+        from effi_tra_stop
+    </sql>
+
+    <select id="selectEffiTraStopList" parameterType="EffiTraStop" resultMap="EffiTraStopResult">
+        <include refid="selectEffiTraStopVo"/>
+        <where>  
+            <if test="tqId != null  and tqId != ''"> and tq_id = #{tqId}</if>
+            <if test="imei != null  and imei != ''"> and imei = #{imei}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiTraStopById" parameterType="Long" resultMap="EffiTraStopResult">
+        <include refid="selectEffiTraStopVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiTraStop" parameterType="EffiTraStop" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_tra_stop
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="tqId != null">tq_id,</if>
+            <if test="imei != null">imei,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="stayTime != null">stay_time,</if>
+            <if test="address != null">address,</if>
+            <if test="latitude != null">latitude,</if>
+            <if test="longitude != null">longitude,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="stopType != null">stop_type,</if>
+            <if test="stopMode != null">stop_mode,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="tqId != null">#{tqId},</if>
+            <if test="imei != null">#{imei},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="stayTime != null">#{stayTime},</if>
+            <if test="address != null">#{address},</if>
+            <if test="latitude != null">#{latitude},</if>
+            <if test="longitude != null">#{longitude},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="stopType != null">#{stopType},</if>
+            <if test="stopMode != null">#{stopMode},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiTraStop" parameterType="EffiTraStop">
+        update effi_tra_stop
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="tqId != null">tq_id = #{tqId},</if>
+            <if test="imei != null">imei = #{imei},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="stayTime != null">stay_time = #{stayTime},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="stopType != null">stop_type = #{stopType},</if>
+            <if test="stopMode != null">stop_mode = #{stopMode},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiTraStopById" parameterType="Long">
+        delete from effi_tra_stop where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiTraStopByIds" parameterType="String">
+        delete from effi_tra_stop where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

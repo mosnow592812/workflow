@@ -1,0 +1,60 @@
+package com.ttjie.effi.mapper;
+
+import java.util.List;
+import com.ttjie.effi.domain.EffiTraData;
+
+/**
+ * 工牌轨迹数据Mapper接口
+ * 
+ * @author ttjie
+ */
+public interface EffiTraDataMapper 
+{
+    /**
+     * 查询工牌轨迹数据
+     * 
+     * @param id 工牌轨迹数据主键
+     * @return 工牌轨迹数据
+     */
+    public EffiTraData selectEffiTraDataById(Long id);
+
+    /**
+     * 查询工牌轨迹数据列表
+     * 
+     * @param effiTraData 工牌轨迹数据
+     * @return 工牌轨迹数据集合
+     */
+    public List<EffiTraData> selectEffiTraDataList(EffiTraData effiTraData);
+
+    /**
+     * 新增工牌轨迹数据
+     * 
+     * @param effiTraData 工牌轨迹数据
+     * @return 结果
+     */
+    public int insertEffiTraData(EffiTraData effiTraData);
+
+    /**
+     * 修改工牌轨迹数据
+     * 
+     * @param effiTraData 工牌轨迹数据
+     * @return 结果
+     */
+    public int updateEffiTraData(EffiTraData effiTraData);
+
+    /**
+     * 删除工牌轨迹数据
+     * 
+     * @param id 工牌轨迹数据主键
+     * @return 结果
+     */
+    public int deleteEffiTraDataById(Long id);
+
+    /**
+     * 批量删除工牌轨迹数据
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int deleteEffiTraDataByIds(Long[] ids);
+}

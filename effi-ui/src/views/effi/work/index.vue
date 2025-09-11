@@ -1,6 +1,60 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="工作标题" prop="title">
+        <el-input
+          v-model="queryParams.title"
+          placeholder="请输入工作标题"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="工种类型" prop="typeId">
+        <el-select v-model="queryParams.typeId" placeholder="请选择工种类型">
+          <el-option
+              v-for="dict in effi_type"
+              :key="dict.id"
+              :label="dict.title"
+              :value="dict.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="工作人员" prop="deviceId">
+        <el-select v-model="queryParams.deviceId" placeholder="请选择工作人员">
+          <el-option
+              v-for="dict in effi_tq_devices"
+              :key="dict.id"
+              :label="dict.device_name"
+              :value="dict.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="工作场地" prop="spaceId">
+        <el-select v-model="queryParams.spaceId" placeholder="请选择工作场地">
+          <el-option
+              v-for="dict in effi_tq_fence"
+              :key="dict.fence_id"
+              :label="dict.fence_name"
+              :value="dict.fence_id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="开始时间" prop="startTime">
+        <el-date-picker clearable
+          v-model="queryParams.startTime"
+          type="date"
+          value-format="yyyy-MM-dd"
+          placeholder="请选择开始时间">
+        </el-date-picker>
+      </el-form-item>
+      <el-form-item label="结束时间" prop="endTime">
+        <el-date-picker clearable
+          v-model="queryParams.endTime"
+          type="date"
+          value-format="yyyy-MM-dd"
+          placeholder="请选择结束时间">
+        </el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -55,7 +109,23 @@
 
     <el-table v-loading="loading" :data="workList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="${comment}" align="center" prop="id" />
+      <el-table-column label="ID" align="center" prop="id" />
+      <el-table-column label="工作标题" align="center" prop="title" />
+      <el-table-column label="工种名称" align="center" prop="jobTitle" />
+      <el-table-column label="工种职责" align="center" prop="job" />
+      <el-table-column label="设备名称" align="center" prop="deviceName" />
+      <el-table-column label="围栏名称" align="center" prop="fenceName" />
+      <el-table-column label="开始时间" align="center" prop="startTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="结束时间" align="center" prop="endTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -84,9 +154,68 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改工作角度对话框 -->
+    <!-- 添加或修改工作内容对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+
+        <el-form-item label="工作标题" prop="title">
+          <el-input v-model="form.title" placeholder="请输入工作标题" />
+        </el-form-item>
+
+        <el-form-item label="工种类型" prop="typeId">
+          <el-select v-model="form.typeId" placeholder="请选择工种类型" >
+            <el-option
+                v-for="dict in effi_type"
+                :key="dict.id"
+                :label="dict.title"
+                :value="dict.id"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="工作人员" prop="deviceId">
+          <el-select v-model="form.deviceId" placeholder="请选择工作人员" multiple>
+            <el-option
+                v-for="dict in effi_tq_devices"
+                :key="dict.id"
+                :label="dict.device_name"
+                :value="dict.id"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="工作场地" prop="spaceId">
+          <el-select v-model="form.spaceId" placeholder="请选择工作场地" >
+            <el-option
+                v-for="dict in effi_tq_fence"
+                :key="dict.fence_id"
+                :label="dict.fence_name"
+                :value="dict.fence_id"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="开始时间" prop="startTime">
+          <el-date-picker clearable
+            v-model="form.startTime"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择开始时间">
+          </el-date-picker>
+        </el-form-item>
+
+        <el-form-item label="结束时间" prop="endTime">
+          <el-date-picker clearable
+            v-model="form.endTime"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择结束时间">
+          </el-date-picker>
+        </el-form-item>
+
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -95,8 +224,8 @@
     </el-dialog>
   </div>
 </template>
-<script>
-import { listWork, getWork, delWork, addWork, updateWork  } from "@/api/effi/work";
+                        <script>
+import { listWork, getWork, delWork, addWork, updateWork, getWorkeffi_type, getWorkeffi_tq_devices, getWorkeffi_tq_fence  } from "@/api/effi/work";
 
 export default {
   name: "Work",
@@ -114,30 +243,54 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 工作角度表格数据
+      // 工作内容表格数据
       workList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
-
+            
+      effi_type: [], // 工种类型
+      effi_tq_devices: [], // 工作人员
+      effi_tq_fence: [], // 工作场地
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        title: null,
+        typeId: null,
+        deviceId: null,
+        spaceId: null,
+        startTime: null,
+        endTime: null,
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
+        title: [
+          { required: true, message: "工作标题不能为空", trigger: "blur" }
+        ],
+        typeId: [
+          { required: true, message: "工种类型不能为空", trigger: "change" }
+        ],
+        deviceId: [
+          { required: true, message: "工作人员不能为空", trigger: "change" }
+        ],
+        spaceId: [
+          { required: true, message: "工作场地不能为空", trigger: "change" }
+        ],
       }
     };
   },
   created() {
     this.getList();
+    this.geteffi_typeList();
+    this.geteffi_tq_devicesList();
+    this.geteffi_tq_fenceList();
   },
   methods: {
-    /** 查询工作角度列表 */
+    /** 查询工作内容列表 */
     getList() {
       this.loading = true;
       listWork(this.queryParams).then(response => {
@@ -155,6 +308,13 @@ export default {
     reset() {
       this.form = {
         id: null,
+        title: null,
+        typeId: null,
+        deviceId: null,
+        spaceId: null,
+        startTime: null,
+        endTime: null,
+        remark: null,
         createBy: null,
         createTime: null,
         updateBy: null,
@@ -182,7 +342,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加工作角度";
+      this.title = "添加工作内容";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -190,14 +350,33 @@ export default {
       const id = row.id || this.ids
       getWork(id).then(response => {
         this.form = response.data;
+        this.form.deviceId = this.form.deviceId?.split(",").map(function(inum){
+          return+inum;
+        });
         this.open = true;
-        this.title = "修改工作角度";
+        this.title = "修改工作内容";
+      });
+    },
+    geteffi_typeList() {
+      getWorkeffi_type().then(response => {
+        this.effi_type = response.data;
+      });
+    },
+    geteffi_tq_devicesList() {
+      getWorkeffi_tq_devices().then(response => {
+        this.effi_tq_devices = response.data;
+      });
+    },
+    geteffi_tq_fenceList() {
+      getWorkeffi_tq_fence().then(response => {
+        this.effi_tq_fence = response.data;
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.deviceId = this.form.deviceId?.join(",");
           if (this.form.id != null) {
             updateWork(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -217,7 +396,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除工作角度编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除工作内容编号为"' + ids + '"的数据项？').then(function() {
         return delWork(ids);
       }).then(() => {
         this.getList();

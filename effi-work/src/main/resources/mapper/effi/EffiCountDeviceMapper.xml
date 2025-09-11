@@ -30,17 +30,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectEffiCountDeviceList" parameterType="EffiCountDevice" resultMap="EffiCountDeviceResult">
         <include refid="selectEffiCountDeviceVo"/>
         <where>  
-            <if test="userId != null "> and user_id = #{userId}</if>
             <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
-            <if test="workId != null "> and work_id = #{workId}</if>
             <if test="workName != null  and workName != ''"> and work_name like concat('%', #{workName}, '%')</if>
-            <if test="typeId != null "> and type_id = #{typeId}</if>
             <if test="typeName != null  and typeName != ''"> and type_name like concat('%', #{typeName}, '%')</if>
-            <if test="alarmId != null  and alarmId != ''"> and alarm_id = #{alarmId}</if>
-            <if test="targetDffi != null "> and target_dffi = #{targetDffi}</if>
-            <if test="workEffi != null "> and work_effi = #{workEffi}</if>
-            <if test="workDiff != null "> and work_diff = #{workDiff}</if>
-            <if test="sumRoute != null "> and sum_route = #{sumRoute}</if>
         </where>
     </select>
     

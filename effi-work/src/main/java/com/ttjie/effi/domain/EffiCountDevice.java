@@ -18,19 +18,16 @@ public class EffiCountDevice extends BaseEntity
     /** ID */
     private Long id;
     /** 员工ID */
-    @Excel(name = "员工ID")
     private Long userId;
     /** 员工 */
     @Excel(name = "员工")
     private String userName;
     /** 工作ID */
-    @Excel(name = "工作ID")
     private Long workId;
-    /** 员工 */
-    @Excel(name = "员工")
+    /** 工作 */
+    @Excel(name = "工作")
     private String workName;
     /** 工种ID */
-    @Excel(name = "工种ID")
     private Long typeId;
     /** 工种 */
     @Excel(name = "工种")

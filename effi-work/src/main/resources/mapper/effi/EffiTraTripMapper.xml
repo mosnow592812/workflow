@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiTraTripMapper">
+    
+    <resultMap type="EffiTraTrip" id="EffiTraTripResult">
+        <result property="id"    column="id"    />
+        <result property="tqId"    column="tq_id"    />
+        <result property="imei"    column="imei"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="startAddr"    column="start_addr"    />
+        <result property="endAddr"    column="end_addr"    />
+        <result property="startLatitude"    column="start_latitude"    />
+        <result property="startLongitude"    column="start_longitude"    />
+        <result property="endLatitude"    column="end_latitude"    />
+        <result property="endLongitude"    column="end_longitude"    />
+        <result property="highestSpeed"    column="highest_speed"    />
+        <result property="averageSpeed"    column="average_speed"    />
+        <result property="mileage"    column="mileage"    />
+        <result property="totalTime"    column="total_time"    />
+        <result property="totalLocNum"    column="total_loc_num"    />
+        <result property="type"    column="type"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectEffiTraTripVo">
+        select id, tq_id, imei, device_name, create_time, start_time, end_time, start_addr, end_addr, start_latitude, start_longitude, end_latitude, end_longitude, highest_speed, average_speed, mileage, total_time, total_loc_num, type, update_time
+        from effi_tra_trip
+    </sql>
+
+    <select id="selectEffiTraTripList" parameterType="EffiTraTrip" resultMap="EffiTraTripResult">
+        <include refid="selectEffiTraTripVo"/>
+        <where>  
+            <if test="imei != null  and imei != ''"> and imei = #{imei}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiTraTripById" parameterType="Long" resultMap="EffiTraTripResult">
+        <include refid="selectEffiTraTripVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiTraTrip" parameterType="EffiTraTrip">
+        insert into effi_tra_trip
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="tqId != null">tq_id,</if>
+            <if test="imei != null">imei,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="startAddr != null">start_addr,</if>
+            <if test="endAddr != null">end_addr,</if>
+            <if test="startLatitude != null">start_latitude,</if>
+            <if test="startLongitude != null">start_longitude,</if>
+            <if test="endLatitude != null">end_latitude,</if>
+            <if test="endLongitude != null">end_longitude,</if>
+            <if test="highestSpeed != null">highest_speed,</if>
+            <if test="averageSpeed != null">average_speed,</if>
+            <if test="mileage != null">mileage,</if>
+            <if test="totalTime != null">total_time,</if>
+            <if test="totalLocNum != null">total_loc_num,</if>
+            <if test="type != null">type,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="tqId != null">#{tqId},</if>
+            <if test="imei != null">#{imei},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="startAddr != null">#{startAddr},</if>
+            <if test="endAddr != null">#{endAddr},</if>
+            <if test="startLatitude != null">#{startLatitude},</if>
+            <if test="startLongitude != null">#{startLongitude},</if>
+            <if test="endLatitude != null">#{endLatitude},</if>
+            <if test="endLongitude != null">#{endLongitude},</if>
+            <if test="highestSpeed != null">#{highestSpeed},</if>
+            <if test="averageSpeed != null">#{averageSpeed},</if>
+            <if test="mileage != null">#{mileage},</if>
+            <if test="totalTime != null">#{totalTime},</if>
+            <if test="totalLocNum != null">#{totalLocNum},</if>
+            <if test="type != null">#{type},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiTraTrip" parameterType="EffiTraTrip">
+        update effi_tra_trip
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="tqId != null">tq_id = #{tqId},</if>
+            <if test="imei != null">imei = #{imei},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="startAddr != null">start_addr = #{startAddr},</if>
+            <if test="endAddr != null">end_addr = #{endAddr},</if>
+            <if test="startLatitude != null">start_latitude = #{startLatitude},</if>
+            <if test="startLongitude != null">start_longitude = #{startLongitude},</if>
+            <if test="endLatitude != null">end_latitude = #{endLatitude},</if>
+            <if test="endLongitude != null">end_longitude = #{endLongitude},</if>
+            <if test="highestSpeed != null">highest_speed = #{highestSpeed},</if>
+            <if test="averageSpeed != null">average_speed = #{averageSpeed},</if>
+            <if test="mileage != null">mileage = #{mileage},</if>
+            <if test="totalTime != null">total_time = #{totalTime},</if>
+            <if test="totalLocNum != null">total_loc_num = #{totalLocNum},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiTraTripById" parameterType="Long">
+        delete from effi_tra_trip where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiTraTripByIds" parameterType="String">
+        delete from effi_tra_trip where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,5 +1,8 @@
 package com.ttjie.effi.domain;
 
+import java.math.BigDecimal;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ttjie.common.annotation.Excel;
@@ -14,19 +17,19 @@ public class EffiCountSpace extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** $column.columnComment */
+    /** ID */
     private Long id;
-    /** work-id */
-    @Excel(name = "work-id")
+    /** 工作ID */
+    @Excel(name = "工作ID")
     private Long workId;
-    /** user-id */
-    @Excel(name = "user-id")
+    /** 用户ID */
+    @Excel(name = "用户ID")
     private Long userId;
-    /** type-id */
-    @Excel(name = "type-id")
+    /** 工种ID */
+    @Excel(name = "工种ID")
     private Long typeId;
-    /** space-id */
-    @Excel(name = "space-id")
+    /** 场地ID */
+    @Excel(name = "场地ID")
     private Long spaceId;
     /** 工作面积 */
     @Excel(name = "工作面积")
@@ -34,6 +37,32 @@ public class EffiCountSpace extends BaseEntity
     /** 负责面积 */
     @Excel(name = "负责面积")
     private Long chargeArea;
+    /** 工作面积 */
+    @Excel(name = "工作面积")
+    private BigDecimal workArea;
+    /** 目标时效（单位：分钟） */
+    @Excel(name = "目标时效", readConverterExp = "单=位：分钟")
+    private Long targetAging;
+    /** 实际时效（单位：分钟） */
+    @Excel(name = "实际时效", readConverterExp = "单=位：分钟")
+    private Long actualAging;
+    /** 负责面积 */
+    @Excel(name = "负责面积")
+    private BigDecimal responsibleArea;
+    /** 开始时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date startTime;
+    /** 结束时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date endTime;
+    /** 停留次数 */
+    @Excel(name = "停留次数")
+    private Long stayCount;
+    /** 警告次数 */
+    @Excel(name = "警告次数")
+    private Long warningCount;
     public void setId(Long id)
     {
         this.id = id;
@@ -97,6 +126,78 @@ public class EffiCountSpace extends BaseEntity
     {
         return chargeArea;
     }
+    public void setWorkArea(BigDecimal workArea)
+    {
+        this.workArea = workArea;
+    }
+
+    public BigDecimal getWorkArea()
+    {
+        return workArea;
+    }
+    public void setTargetAging(Long targetAging)
+    {
+        this.targetAging = targetAging;
+    }
+
+    public Long getTargetAging()
+    {
+        return targetAging;
+    }
+    public void setActualAging(Long actualAging)
+    {
+        this.actualAging = actualAging;
+    }
+
+    public Long getActualAging()
+    {
+        return actualAging;
+    }
+    public void setResponsibleArea(BigDecimal responsibleArea)
+    {
+        this.responsibleArea = responsibleArea;
+    }
+
+    public BigDecimal getResponsibleArea()
+    {
+        return responsibleArea;
+    }
+    public void setStartTime(Date startTime)
+    {
+        this.startTime = startTime;
+    }
+
+    public Date getStartTime()
+    {
+        return startTime;
+    }
+    public void setEndTime(Date endTime)
+    {
+        this.endTime = endTime;
+    }
+
+    public Date getEndTime()
+    {
+        return endTime;
+    }
+    public void setStayCount(Long stayCount)
+    {
+        this.stayCount = stayCount;
+    }
+
+    public Long getStayCount()
+    {
+        return stayCount;
+    }
+    public void setWarningCount(Long warningCount)
+    {
+        this.warningCount = warningCount;
+    }
+
+    public Long getWarningCount()
+    {
+        return warningCount;
+    }
 
     @Override
     public String toString() {
@@ -108,6 +209,14 @@ public class EffiCountSpace extends BaseEntity
             .append("spaceId", getSpaceId())
             .append("spaceArea", getSpaceArea())
             .append("chargeArea", getChargeArea())
+            .append("workArea", getWorkArea())
+            .append("targetAging", getTargetAging())
+            .append("actualAging", getActualAging())
+            .append("responsibleArea", getResponsibleArea())
+            .append("startTime", getStartTime())
+            .append("endTime", getEndTime())
+            .append("stayCount", getStayCount())
+            .append("warningCount", getWarningCount())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())

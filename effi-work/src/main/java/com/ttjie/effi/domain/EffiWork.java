@@ -30,16 +30,14 @@ public class EffiWork extends BaseEntity
     private String job;
     /** 工作人员 */
     @Excel(name = "工作人员")
-    private Long deviceId;
+    private String deviceId;
     /** 设备名称 */
     private String deviceName;
     /** 工作场地 */
     @Excel(name = "工作场地")
-    private Long spaceId;
+    private String spaceId;
     /** 围栏名称 */
     private String fenceName;
-    /** 数据 */
-    private String fenceJson;
     /** 开始时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd")
@@ -83,12 +81,12 @@ public class EffiWork extends BaseEntity
     public String getJob() {
         return job;
     }
-    public void setDeviceId(Long deviceId)
+    public void setDeviceId(String deviceId)
     {
         this.deviceId = deviceId;
     }
 
-    public Long getDeviceId()
+    public String getDeviceId()
     {
         return deviceId;
     }
@@ -96,22 +94,18 @@ public class EffiWork extends BaseEntity
     public String getDeviceName() {
         return deviceName;
     }
-    public void setSpaceId(Long spaceId)
+    public void setSpaceId(String spaceId)
     {
         this.spaceId = spaceId;
     }
 
-    public Long getSpaceId()
+    public String getSpaceId()
     {
         return spaceId;
     }
     /** 围栏名称 */
     public String getFenceName() {
         return fenceName;
-    }
-    /** 数据 */
-    public String getFenceJson() {
-        return fenceJson;
     }
     public void setStartTime(Date startTime)
     {

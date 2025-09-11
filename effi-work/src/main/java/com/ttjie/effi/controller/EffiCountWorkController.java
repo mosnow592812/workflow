@@ -26,7 +26,7 @@ import com.ttjie.common.core.page.TableDataInfo;
  * 
  * @author ttjie
  */
-@RequestMapping("/effi/work")
+@RequestMapping("/effi/count_work")
 public class EffiCountWorkController extends BaseController
 {
     @Autowired
@@ -35,7 +35,7 @@ public class EffiCountWorkController extends BaseController
     /**
      * 查询工作角度列表
      */
-    @PreAuthorize("@ss.hasPermi('effi:work:list')")
+    @PreAuthorize("@ss.hasPermi('effi:count_work:list')")
     @GetMapping("/list")
     public TableDataInfo list(EffiCountWork effiCountWork)
     {
@@ -47,7 +47,7 @@ public class EffiCountWorkController extends BaseController
     /**
      * 导出工作角度列表
      */
-    @PreAuthorize("@ss.hasPermi('effi:work:export')")
+    @PreAuthorize("@ss.hasPermi('effi:count_work:export')")
     @Log(title = "工作角度", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, EffiCountWork effiCountWork)
@@ -60,7 +60,7 @@ public class EffiCountWorkController extends BaseController
     /**
      * 获取工作角度详细信息
      */
-    @PreAuthorize("@ss.hasPermi('effi:work:query')")
+    @PreAuthorize("@ss.hasPermi('effi:count_work:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -70,7 +70,7 @@ public class EffiCountWorkController extends BaseController
     /**
      * 新增工作角度
      */
-    @PreAuthorize("@ss.hasPermi('effi:work:add')")
+    @PreAuthorize("@ss.hasPermi('effi:count_work:add')")
     @Log(title = "工作角度", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody EffiCountWork effiCountWork)
@@ -81,7 +81,7 @@ public class EffiCountWorkController extends BaseController
     /**
      * 修改工作角度
      */
-    @PreAuthorize("@ss.hasPermi('effi:work:edit')")
+    @PreAuthorize("@ss.hasPermi('effi:count_work:edit')")
     @Log(title = "工作角度", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody EffiCountWork effiCountWork)
@@ -92,7 +92,7 @@ public class EffiCountWorkController extends BaseController
     /**
      * 删除工作角度
      */
-    @PreAuthorize("@ss.hasPermi('effi:work:remove')")
+    @PreAuthorize("@ss.hasPermi('effi:count_work:remove')")
     @Log(title = "工作角度", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
