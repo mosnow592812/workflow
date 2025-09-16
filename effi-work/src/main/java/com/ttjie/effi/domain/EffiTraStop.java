@@ -40,12 +40,12 @@ public class EffiTraStop extends BaseEntity
     @Excel(name = "纬度")
     private String longitude;
     /** 停留开始时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "停留开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "停留开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
     /** 停留结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "停留结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "停留结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
     /** 停留类型 */
     @Excel(name = "停留类型")

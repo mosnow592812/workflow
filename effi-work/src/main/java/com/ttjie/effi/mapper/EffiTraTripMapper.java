@@ -2,12 +2,14 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTraTrip;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 工牌行程数据Mapper接口
  * 
  * @author ttjie
  */
+@Mapper
 public interface EffiTraTripMapper 
 {
     /**

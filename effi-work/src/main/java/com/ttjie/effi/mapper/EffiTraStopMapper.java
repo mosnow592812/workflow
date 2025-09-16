@@ -2,12 +2,14 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTraStop;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 工牌轨迹停留数据Mapper接口
  * 
  * @author ttjie
  */
+@Mapper
 public interface EffiTraStopMapper 
 {
     /**

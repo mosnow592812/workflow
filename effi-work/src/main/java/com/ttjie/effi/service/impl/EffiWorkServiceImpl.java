@@ -1,28 +1,36 @@
 package com.ttjie.effi.service.impl;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import com.ttjie.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import com.ttjie.effi.mapper.EffiWorkMapper;
 import com.ttjie.effi.domain.EffiWork;
+import com.ttjie.effi.mapper.EffiWorkMapper;
 import com.ttjie.effi.service.IEffiWorkService;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 /**
- * 工作内容Service业务层处理
- * 
+ * 工作内容（员工/工种/围栏）Service业务层处理
+ *
  * @author ttjie
+ */
+/**
+ *
  */
 public class EffiWorkServiceImpl implements IEffiWorkService
 {
+    private static final int WORK_TIME = 8;
+
     @Autowired
     protected EffiWorkMapper effiWorkMapper;
 
     /**
-     * 查询工作内容
-     * 
-     * @param id 工作内容主键
-     * @return 工作内容
+     * 查询工作内容（员工/工种/围栏）
+     *
+     * @param id 工作内容（员工/工种/围栏）主键
+     * @return 工作内容（员工/工种/围栏）
      */
     @Override
     public EffiWork selectEffiWorkById(Long id)
@@ -31,21 +39,30 @@ public class EffiWorkServiceImpl implements IEffiWorkService
     }
 
     /**
-     * 查询工作内容列表
-     * 
-     * @param effiWork 工作内容
-     * @return 工作内容
+     * 查询工作内容（员工/工种/围栏）列表
+     *
+     * @param effiWork 工作内容（员工/工种/围栏）
+     * @return 工作内容（员工/工种/围栏）
      */
     @Override
     public List<EffiWork> selectEffiWorkList(EffiWork effiWork)
     {
-        return effiWorkMapper.selectEffiWorkList(effiWork);
+        List<EffiWork> workList = effiWorkMapper.selectEffiWorkList(effiWork);
+        workList.forEach(work->{
+            String[] split = work.getDeviceId().split("\\,");
+            BigDecimal fenceArea = new BigDecimal(String.valueOf(work.getFenceArea())); // 围栏面积
+            BigDecimal workernum = new BigDecimal(String.valueOf(split.length)); // 员工数
+            BigDecimal workTime = new BigDecimal(String.valueOf(WORK_TIME)); // 工时
+            BigDecimal workEffic = new BigDecimal(String.valueOf(work.getEffic())); // 工种效率
+            work.setProjectedTime(fenceArea.divide(workernum.multiply(workTime).multiply(workEffic), 0,RoundingMode.HALF_UP));
+        });
+        return workList;
     }
 
     /**
-     * 新增工作内容
-     * 
-     * @param effiWork 工作内容
+     * 新增工作内容（员工/工种/围栏）
+     *
+     * @param effiWork 工作内容（员工/工种/围栏）
      * @return 结果
      */
     @Override
@@ -56,9 +73,9 @@ public class EffiWorkServiceImpl implements IEffiWorkService
     }
 
     /**
-     * 修改工作内容
-     * 
-     * @param effiWork 工作内容
+     * 修改工作内容（员工/工种/围栏）
+     *
+     * @param effiWork 工作内容（员工/工种/围栏）
      * @return 结果
      */
     @Override
@@ -69,9 +86,9 @@ public class EffiWorkServiceImpl implements IEffiWorkService
     }
 
     /**
-     * 批量删除工作内容
-     * 
-     * @param ids 需要删除的工作内容主键
+     * 批量删除工作内容（员工/工种/围栏）
+     *
+     * @param ids 需要删除的工作内容（员工/工种/围栏）主键
      * @return 结果
      */
     @Override
@@ -81,9 +98,9 @@ public class EffiWorkServiceImpl implements IEffiWorkService
     }
 
     /**
-     * 删除工作内容信息
-     * 
-     * @param id 工作内容主键
+     * 删除工作内容（员工/工种/围栏）信息
+     *
+     * @param id 工作内容（员工/工种/围栏）主键
      * @return 结果
      */
     @Override
@@ -92,12 +109,12 @@ public class EffiWorkServiceImpl implements IEffiWorkService
         return effiWorkMapper.deleteEffiWorkById(id);
     }
 
-                        
+
     /**
-    * 获取字典
-    * @param table 表名
-    * @return
-    */
+     * 获取字典
+     * @param table 表名
+     * @return
+     */
     public java.util.List<java.util.Map<String, Object>> fetchDict(String table, Object ...args) {
         if(table.equals("effi_type")) {
             return effiWorkMapper.fetcheffi_typeDict();

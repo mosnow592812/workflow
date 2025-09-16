@@ -23,7 +23,7 @@ import com.ttjie.common.core.page.TableDataInfo;
 
 /**
  * 工种类型Controller
- * 
+ *
  * @author ttjie
  */
 @RequestMapping("/eiif/effi_type")
@@ -94,7 +94,7 @@ public class EffiTypeController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('eiif:effi_type:remove')")
     @Log(title = "工种类型", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(effiTypeService.deleteEffiTypeByIds(ids));

@@ -18,9 +18,6 @@ public class EffiTraData extends BaseEntity
 
     /** $column.columnComment */
     private Long id;
-    /** 途强ID */
-    @Excel(name = "途强ID")
-    private String tqId;
     /** 途强设备码 */
     @Excel(name = "途强设备码")
     private String imei;
@@ -59,15 +56,7 @@ public class EffiTraData extends BaseEntity
     {
         return id;
     }
-    public void setTqId(String tqId)
-    {
-        this.tqId = tqId;
-    }
 
-    public String getTqId()
-    {
-        return tqId;
-    }
     public void setImei(String imei)
     {
         this.imei = imei;
@@ -154,7 +143,6 @@ public class EffiTraData extends BaseEntity
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
-            .append("tqId", getTqId())
             .append("imei", getImei())
             .append("deviceName", getDeviceName())
             .append("createTime", getCreateTime())

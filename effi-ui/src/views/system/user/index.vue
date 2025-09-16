@@ -142,7 +142,15 @@
           <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
           <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
           <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
-          <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
+          <el-table-column label="工牌名称" align="center" key="deviceName" prop="deviceName" v-if="columns[4].visible" width="120">
+            <template slot-scope="scope">
+              <el-tooltip class="item" v-if="scope.row.deviceName != null"
+                          :content="scope.row.deviceName
+						" effect="dark"placement="top">
+                <el-tag type="success" size="mini" hit>{{scope.row.deviceName}}</el-tag>
+              </el-tooltip>
+            </template>
+          </el-table-column>
           <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
             <template slot-scope="scope">
               <el-switch
@@ -183,9 +191,11 @@
                 <el-button size="mini" type="text" icon="el-icon-d-arrow-right">更多</el-button>
                 <el-dropdown-menu slot="dropdown">
                   <el-dropdown-item command="handleResetPwd" icon="el-icon-key"
-                    v-hasPermi="['system:user:resetPwd']">重置密码</el-dropdown-item>
+                                    v-hasPermi="['system:user:resetPwd']">重置密码</el-dropdown-item>
                   <el-dropdown-item command="handleAuthRole" icon="el-icon-circle-check"
-                    v-hasPermi="['system:user:edit']">分配角色</el-dropdown-item>
+                                    v-hasPermi="['system:user:edit']">分配角色</el-dropdown-item>
+                  <el-dropdown-item command="handleIdCard" icon="el-icon-chicken"
+                                    v-hasPermi="['system:user:edit']">分配工牌</el-dropdown-item>
                 </el-dropdown-menu>
               </el-dropdown>
             </template>
@@ -554,6 +564,9 @@ export default {
         case "handleAuthRole":
           this.handleAuthRole(row);
           break;
+        case "handleIdCard":
+          this.handleIdCard(row);
+          break;
         default:
           break;
       }
@@ -593,15 +606,20 @@ export default {
         inputPattern: /^.{5,20}$/,
         inputErrorMessage: "用户密码长度必须介于 5 和 20 之间"
       }).then(({ value }) => {
-          resetUserPwd(row.userId, value).then(response => {
-            this.$modal.msgSuccess("修改成功，新密码是：" + value);
-          });
-        }).catch(() => {});
+        resetUserPwd(row.userId, value).then(response => {
+          this.$modal.msgSuccess("修改成功，新密码是：" + value);
+        });
+      }).catch(() => {});
     },
     /** 分配角色操作 */
     handleAuthRole: function(row) {
       const userId = row.userId;
       this.$router.push("/system/user-auth/role/" + userId);
+    },
+    /** 分配工牌操作 */
+    handleIdCard: function(row) {
+      const userId = row.userId;
+      this.$router.push("/system/user-auth/card/" + userId);
     },
     /** 提交按钮 */
     submitForm: function() {

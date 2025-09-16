@@ -6,7 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <resultMap type="EffiTraData" id="EffiTraDataResult">
         <result property="id"    column="id"    />
-        <result property="tqId"    column="tq_id"    />
+<!--        <result property="tqId"    column="tq_id"    />-->
         <result property="imei"    column="imei"    />
         <result property="deviceName"    column="device_name"    />
         <result property="createTime"    column="create_time"    />
@@ -19,14 +19,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="locType"    column="loc_type"    />
     </resultMap>
     <sql id="selectEffiTraDataVo">
-        select id, tq_id, imei, device_name, create_time, gps_time, gate_time, speed, direction, longitude, latitude, loc_type
+        select id,  imei, device_name, create_time, gps_time, gate_time, speed, direction, longitude, latitude, loc_type
         from effi_tra_data
     </sql>
 
     <select id="selectEffiTraDataList" parameterType="EffiTraData" resultMap="EffiTraDataResult">
         <include refid="selectEffiTraDataVo"/>
-        <where>  
-            <if test="tqId != null  and tqId != ''"> and tq_id = #{tqId}</if>
+        <where>
             <if test="imei != null  and imei != ''"> and imei = #{imei}</if>
             <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
             <if test="gpsTime != null "> and gps_time = #{gpsTime}</if>
@@ -42,7 +41,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertEffiTraData" parameterType="EffiTraData" useGeneratedKeys="true" keyProperty="id">
         insert into effi_tra_data
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="tqId != null">tq_id,</if>
             <if test="imei != null">imei,</if>
             <if test="deviceName != null">device_name,</if>
             <if test="createTime != null">create_time,</if>
@@ -55,7 +53,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="locType != null">loc_type,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="tqId != null">#{tqId},</if>
             <if test="imei != null">#{imei},</if>
             <if test="deviceName != null">#{deviceName},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -69,10 +66,42 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
     </insert>
 
+    <insert id="batchInsert" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_tra_data (
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="imei != null">imei,</if>
+                <if test="deviceName != null">device_name,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="gpsTime != null">gps_time,</if>
+                <if test="gateTime != null">gate_time,</if>
+                <if test="speed != null">speed,</if>
+                <if test="direction != null">direction,</if>
+                <if test="longitude != null">longitude,</if>
+                <if test="latitude != null">latitude,</if>
+                <if test="locType != null">loc_type,</if>
+            </trim>
+            )
+        values (
+        <foreach collection="effiTraData" item="item" index="index" separator=",">
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="imei != null">#{imei},</if>
+                <if test="deviceName != null">#{deviceName},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="gpsTime != null">#{gpsTime},</if>
+                <if test="gateTime != null">#{gateTime},</if>
+                <if test="speed != null">#{speed},</if>
+                <if test="direction != null">#{direction},</if>
+                <if test="longitude != null">#{longitude},</if>
+                <if test="latitude != null">#{latitude},</if>
+                <if test="locType != null">#{locType},</if>
+            </trim>
+        </foreach>
+        )
+    </insert>
+
     <update id="updateEffiTraData" parameterType="EffiTraData">
         update effi_tra_data
         <trim prefix="SET" suffixOverrides=",">
-            <if test="tqId != null">tq_id = #{tqId},</if>
             <if test="imei != null">imei = #{imei},</if>
             <if test="deviceName != null">device_name = #{deviceName},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -97,4 +126,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+
 </mapper>

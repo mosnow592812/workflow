@@ -2,12 +2,14 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTqFence;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 围栏数据Mapper接口
  * 
  * @author ttjie
  */
+@Mapper
 public interface EffiTqFenceMapper 
 {
     /**

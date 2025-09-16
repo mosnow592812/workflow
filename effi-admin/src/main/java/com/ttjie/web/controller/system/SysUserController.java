@@ -1,5 +1,6 @@
 package com.ttjie.web.controller.system;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
@@ -27,6 +28,8 @@ import com.ttjie.common.enums.BusinessType;
 import com.ttjie.common.utils.SecurityUtils;
 import com.ttjie.common.utils.StringUtils;
 import com.ttjie.common.utils.poi.ExcelUtil;
+import com.ttjie.effi.domain.EffiTqDevices;
+import com.ttjie.effi.service.IEffiTqDevicesService;
 import com.ttjie.system.service.ISysDeptService;
 import com.ttjie.system.service.ISysPostService;
 import com.ttjie.system.service.ISysRoleService;
@@ -34,7 +37,7 @@ import com.ttjie.system.service.ISysUserService;
 
 /**
  * 用户信息
- * 
+ *
  * @author ttjie
  */
 @RestController
@@ -52,6 +55,9 @@ public class SysUserController extends BaseController
 
     @Autowired
     private ISysPostService postService;
+
+    @Autowired
+    protected IEffiTqDevicesService effiTqDevicesService;
 
     /**
      * 获取用户列表
@@ -223,6 +229,30 @@ public class SysUserController extends BaseController
         List<SysRole> roles = roleService.selectRolesByUserId(userId);
         ajax.put("user", user);
         ajax.put("roles", SysUser.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
+        return ajax;
+    }
+
+    /**
+     * 根据用户编号获取授权工牌
+     */
+    @PreAuthorize("@ss.hasPermi('system:user:query')")
+    @GetMapping("/authCard/{userId}")
+    public AjaxResult authDevices(@PathVariable("userId") Long userId)
+    {
+        AjaxResult ajax = AjaxResult.success();
+        SysUser user = userService.selectUserById(userId);
+        EffiTqDevices effiTqDevices = new EffiTqDevices();
+        List<EffiTqDevices> list = new ArrayList<EffiTqDevices>();
+        if(StringUtils.isNotNull(user.getImei())) { // 用户已经绑定设备
+            effiTqDevices.setImei(user.getImei());
+            // 查询当前绑定设备及未绑定设备
+            list = effiTqDevicesService.selectUnallocatedDevicesList(effiTqDevices);
+        }else {
+            effiTqDevices.setImei(null);
+            list = effiTqDevicesService.selectUnallocatedDevicesList(effiTqDevices); // 查询所有设备
+        }
+        ajax.put("user", user);
+        ajax.put("devices", list);
         return ajax;
     }
 

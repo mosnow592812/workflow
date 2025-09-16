@@ -16,14 +16,14 @@ import com.ttjie.common.annotation.Log;
 import com.ttjie.common.core.controller.BaseController;
 import com.ttjie.common.core.domain.AjaxResult;
 import com.ttjie.common.enums.BusinessType;
+import com.ttjie.common.utils.poi.ExcelUtil;
 import com.ttjie.effi.domain.EffiWork;
 import com.ttjie.effi.service.IEffiWorkService;
-import com.ttjie.common.utils.poi.ExcelUtil;
 import com.ttjie.common.core.page.TableDataInfo;
 
 /**
- * 工作内容Controller
- * 
+ * 工作内容（员工/工种/围栏）Controller
+ *
  * @author ttjie
  */
 @RequestMapping("/effi/work")
@@ -33,7 +33,7 @@ public class EffiWorkController extends BaseController
     protected IEffiWorkService effiWorkService;
 
     /**
-     * 查询工作内容列表
+     * 查询工作内容（员工/工种/围栏）列表
      */
     @PreAuthorize("@ss.hasPermi('effi:work:list')")
     @GetMapping("/list")
@@ -45,20 +45,20 @@ public class EffiWorkController extends BaseController
     }
 
     /**
-     * 导出工作内容列表
+     * 导出工作内容（员工/工种/围栏）列表
      */
     @PreAuthorize("@ss.hasPermi('effi:work:export')")
-    @Log(title = "工作内容", businessType = BusinessType.EXPORT)
+    @Log(title = "工作内容（员工/工种/围栏）", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, EffiWork effiWork)
     {
         List<EffiWork> list = effiWorkService.selectEffiWorkList(effiWork);
         ExcelUtil<EffiWork> util = new ExcelUtil<EffiWork>(EffiWork.class);
-        util.exportExcel(response, list, "工作内容数据");
+        util.exportExcel(response, list, "工作内容（员工/工种/围栏）数据");
     }
 
     /**
-     * 获取工作内容详细信息
+     * 获取工作内容（员工/工种/围栏）详细信息
      */
     @PreAuthorize("@ss.hasPermi('effi:work:query')")
     @GetMapping(value = "/{id}")
@@ -68,10 +68,10 @@ public class EffiWorkController extends BaseController
     }
 
     /**
-     * 新增工作内容
+     * 新增工作内容（员工/工种/围栏）
      */
     @PreAuthorize("@ss.hasPermi('effi:work:add')")
-    @Log(title = "工作内容", businessType = BusinessType.INSERT)
+    @Log(title = "工作内容（员工/工种/围栏）", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody EffiWork effiWork)
     {
@@ -79,10 +79,10 @@ public class EffiWorkController extends BaseController
     }
 
     /**
-     * 修改工作内容
+     * 修改工作内容（员工/工种/围栏）
      */
     @PreAuthorize("@ss.hasPermi('effi:work:edit')")
-    @Log(title = "工作内容", businessType = BusinessType.UPDATE)
+    @Log(title = "工作内容（员工/工种/围栏）", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody EffiWork effiWork)
     {
@@ -90,16 +90,16 @@ public class EffiWorkController extends BaseController
     }
 
     /**
-     * 删除工作内容
+     * 删除工作内容（员工/工种/围栏）
      */
     @PreAuthorize("@ss.hasPermi('effi:work:remove')")
-    @Log(title = "工作内容", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @Log(title = "工作内容（员工/工种/围栏）", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(effiWorkService.deleteEffiWorkByIds(ids));
     }
-                        
+
     /**
      * 获取字典,公用
      */

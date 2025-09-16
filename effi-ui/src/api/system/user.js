@@ -117,6 +117,14 @@ export function getAuthRole(userId) {
   })
 }
 
+// 查询授权工牌
+export function getAuthCard(userId) {
+  return request({
+    url: '/system/user/authCard/' + userId,
+    method: 'get'
+  })
+}
+
 // 保存授权角色
 export function updateAuthRole(data) {
   return request({

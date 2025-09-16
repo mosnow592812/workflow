@@ -2,12 +2,14 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiCountDevice;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 员工角度Mapper接口
  * 
  * @author ttjie
  */
+@Mapper
 public interface EffiCountDeviceMapper 
 {
     /**

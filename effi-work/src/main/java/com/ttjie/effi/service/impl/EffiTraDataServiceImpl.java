@@ -1,5 +1,6 @@
 package com.ttjie.effi.service.impl;
 
+import java.util.Collection;
 import java.util.List;
 import com.ttjie.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.ttjie.effi.mapper.EffiTraDataMapper;
 import com.ttjie.effi.domain.EffiTraData;
 import com.ttjie.effi.service.IEffiTraDataService;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 /**
  * 工牌轨迹数据Service业务层处理
@@ -91,6 +94,20 @@ public class EffiTraDataServiceImpl implements IEffiTraDataService
         return effiTraDataMapper.deleteEffiTraDataById(id);
     }
 
+    /**
+     * 批量插入工牌轨迹数据
+     *
+     * @param effiTraData 批量插入工牌轨迹数据
+     * @return 结果
+     */
+//    @Override
+//    @Transactional
+//    public int batchInsert(List<EffiTraData> effiTraData) {
+//        if(CollectionUtils.isEmpty(effiTraData)){
+//            return 0;
+//        }
+//        return effiTraDataMapper.batchInsert(effiTraData);
+//    }
 
 
 }

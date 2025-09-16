@@ -2,12 +2,14 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiSpace;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 工作场地Mapper接口
  * 
  * @author ttjie
  */
+@Mapper
 public interface EffiSpaceMapper 
 {
     /**

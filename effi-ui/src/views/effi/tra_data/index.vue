@@ -1,44 +1,28 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="途强ID" prop="tqId">
-        <el-input
-          v-model="queryParams.tqId"
-          placeholder="请输入途强ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="途强设备码" prop="imei">
+      <el-form-item label="设备码" prop="imei">
         <el-input
           v-model="queryParams.imei"
-          placeholder="请输入途强设备码"
+          placeholder="请输入设备码"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="途强设备名称(自设置)" prop="deviceName">
+      <el-form-item label="设备名称" prop="deviceName">
         <el-input
           v-model="queryParams.deviceName"
-          placeholder="请输入途强设备名称(自设置)"
+          placeholder="请输入设备名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="定位时间" prop="gpsTime">
         <el-date-picker clearable
-          v-model="queryParams.gpsTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择定位时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="网关时间" prop="gateTime">
-        <el-date-picker clearable
-          v-model="queryParams.gateTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择网关时间">
+                        v-model="queryParams.gpsTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择定位时间">
         </el-date-picker>
       </el-form-item>
       <el-form-item>
@@ -55,7 +39,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['effi:tra_data:add']"
+          v-hasPermi="['effi:traData:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -66,7 +50,7 @@
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['effi:tra_data:edit']"
+          v-hasPermi="['effi:traData:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -77,7 +61,7 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['effi:tra_data:remove']"
+          v-hasPermi="['effi:traData:remove']"
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -87,18 +71,18 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['effi:tra_data:export']"
+          v-hasPermi="['effi:traData:export']"
         >导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="tra_dataList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="traDataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="${comment}" align="center" prop="id" />
+      <el-table-column label="编号" align="center" prop="id" />
       <el-table-column label="途强ID" align="center" prop="tqId" />
-      <el-table-column label="途强设备码" align="center" prop="imei" />
-      <el-table-column label="途强设备名称(自设置)" align="center" prop="deviceName" />
+      <el-table-column label="设备码" align="center" prop="imei" />
+      <el-table-column label="设备名称" align="center" prop="deviceName" />
       <el-table-column label="定位时间" align="center" prop="gpsTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.gpsTime, '{y}-{m}-{d}') }}</span>
@@ -110,10 +94,10 @@
         </template>
       </el-table-column>
       <el-table-column label="平均速度" align="center" prop="speed" />
-      <el-table-column label="方向(0°- 360°北-&gt;东-&gt;南-&gt;西-&gt;北)" align="center" prop="direction" />
+      <el-table-column label="方向" align="center" prop="direction" />
       <el-table-column label="经度" align="center" prop="longitude" />
       <el-table-column label="纬度" align="center" prop="latitude" />
-      <el-table-column label="定位模式(0-卫星；1-WiFi；2-基站；)" align="center" prop="locType" />
+      <el-table-column label="定位模式" align="center" prop="locType" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -121,19 +105,19 @@
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['effi:tra_data:edit']"
+            v-hasPermi="['effi:traData:edit']"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['effi:tra_data:remove']"
+            v-hasPermi="['effi:traData:remove']"
           >删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -154,25 +138,25 @@
           <el-input v-model="form.imei" placeholder="请输入途强设备码" />
         </el-form-item>
 
-        <el-form-item label="途强设备名称(自设置)" prop="deviceName">
-          <el-input v-model="form.deviceName" placeholder="请输入途强设备名称(自设置)" />
+        <el-form-item label="途强设备名称" prop="deviceName">
+          <el-input v-model="form.deviceName" placeholder="请输入途强设备名称" />
         </el-form-item>
 
         <el-form-item label="定位时间" prop="gpsTime">
           <el-date-picker clearable
-            v-model="form.gpsTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择定位时间">
+                          v-model="form.gpsTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择定位时间">
           </el-date-picker>
         </el-form-item>
 
         <el-form-item label="网关时间" prop="gateTime">
           <el-date-picker clearable
-            v-model="form.gateTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择网关时间">
+                          v-model="form.gateTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择网关时间">
           </el-date-picker>
         </el-form-item>
 
@@ -180,8 +164,8 @@
           <el-input v-model="form.speed" placeholder="请输入平均速度" />
         </el-form-item>
 
-        <el-form-item label="方向(0°- 360°北-&gt;东-&gt;南-&gt;西-&gt;北)" prop="direction">
-          <el-input v-model="form.direction" placeholder="请输入方向(0°- 360°北-&gt;东-&gt;南-&gt;西-&gt;北)" />
+        <el-form-item label="方向" prop="direction">
+          <el-input v-model="form.direction" placeholder="请输入方向" />
         </el-form-item>
 
         <el-form-item label="经度" prop="longitude">
@@ -192,6 +176,44 @@
           <el-input v-model="form.latitude" placeholder="请输入纬度" />
         </el-form-item>
 
+        <el-divider content-position="center">用户列（图强）信息</el-divider>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddEffiTqDevices">添加</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteEffiTqDevices">删除</el-button>
+          </el-col>
+        </el-row>
+        <el-table :data="effiTqDevicesList" :row-class-name="rowEffiTqDevicesIndex" @selection-change="handleEffiTqDevicesSelectionChange" ref="effiTqDevices">
+          <el-table-column type="selection" width="50" align="center" />
+          <el-table-column label="序号" align="center" prop="index" width="50"/>
+          <el-table-column label="设备名称" prop="deviceName" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.deviceName" placeholder="请输入设备名称" />
+            </template>
+          </el-table-column>
+          <el-table-column label="图强用户ID" prop="userId" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.userId" placeholder="请输入图强用户ID" />
+            </template>
+          </el-table-column>
+          <el-table-column label="导入时间" prop="importTime" width="240">
+            <template slot-scope="scope">
+              <el-date-picker clearable v-model="scope.row.importTime" type="date" value-format="yyyy-MM-dd" placeholder="请选择导入时间" />
+            </template>
+          </el-table-column>
+          <el-table-column label="到期时间" prop="expirationTime" width="240">
+            <template slot-scope="scope">
+              <el-date-picker clearable v-model="scope.row.expirationTime" type="date" value-format="yyyy-MM-dd" placeholder="请选择到期时间" />
+            </template>
+          </el-table-column>
+          <el-table-column label="激活时间" prop="activationTime" width="240">
+            <template slot-scope="scope">
+              <el-date-picker clearable v-model="scope.row.activationTime" type="date" value-format="yyyy-MM-dd" placeholder="请选择激活时间" />
+            </template>
+          </el-table-column>
+        </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -211,6 +233,8 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      // 子表选中数据
+      checkedEffiTqDevices: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -220,7 +244,9 @@ export default {
       // 总条数
       total: 0,
       // 工牌轨迹数据表格数据
-      tra_dataList: [],
+      traDataList: [],
+      // 用户列（图强）表格数据
+      effiTqDevicesList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -235,6 +261,11 @@ export default {
         deviceName: null,
         gpsTime: null,
         gateTime: null,
+        speed: null,
+        direction: null,
+        longitude: null,
+        latitude: null,
+        locType: null
       },
       // 表单参数
       form: {},
@@ -251,7 +282,7 @@ export default {
     getList() {
       this.loading = true;
       listTra_data(this.queryParams).then(response => {
-        this.tra_dataList = response.rows;
+        this.traDataList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
@@ -277,6 +308,7 @@ export default {
         latitude: null,
         locType: null
       };
+      this.effiTqDevicesList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -307,6 +339,7 @@ export default {
       const id = row.id || this.ids
       getTra_data(id).then(response => {
         this.form = response.data;
+        this.effiTqDevicesList = response.data.effiTqDevicesList;
         this.open = true;
         this.title = "修改工牌轨迹数据";
       });
@@ -315,6 +348,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.effiTqDevicesList = this.effiTqDevicesList;
           if (this.form.id != null) {
             updateTra_data(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -341,11 +375,41 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
+    /** 用户列（图强）序号 */
+    rowEffiTqDevicesIndex({ row, rowIndex }) {
+      row.index = rowIndex + 1;
+    },
+    /** 用户列（图强）添加按钮操作 */
+    handleAddEffiTqDevices() {
+      let obj = {};
+      obj.deviceName = "";
+      obj.userId = "";
+      obj.importTime = "";
+      obj.expirationTime = "";
+      obj.activationTime = "";
+      this.effiTqDevicesList.push(obj);
+    },
+    /** 用户列（图强）删除按钮操作 */
+    handleDeleteEffiTqDevices() {
+      if (this.checkedEffiTqDevices.length == 0) {
+        this.$modal.msgError("请先选择要删除的用户列（图强）数据");
+      } else {
+        const effiTqDevicesList = this.effiTqDevicesList;
+        const checkedEffiTqDevices = this.checkedEffiTqDevices;
+        this.effiTqDevicesList = effiTqDevicesList.filter(function(item) {
+          return checkedEffiTqDevices.indexOf(item.index) == -1
+        });
+      }
+    },
+    /** 复选框选中数据 */
+    handleEffiTqDevicesSelectionChange(selection) {
+      this.checkedEffiTqDevices = selection.map(item => item.index)
+    },
     /** 导出按钮操作 */
     handleExport() {
       this.download('effi/tra_data/export', {
         ...this.queryParams
-      }, `tra_data_${new Date().getTime()}.xlsx`)
+      }, `traData_${new Date().getTime()}.xlsx`)
     }
   }
 };

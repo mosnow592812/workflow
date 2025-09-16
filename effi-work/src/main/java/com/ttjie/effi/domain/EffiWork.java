@@ -1,5 +1,6 @@
 package com.ttjie.effi.domain;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -8,7 +9,7 @@ import com.ttjie.common.annotation.Excel;
 import com.ttjie.common.core.domain.BaseEntity;
 
 /**
- * 工作内容对象 effi_work
+ * 工作内容（员工/工种/围栏）对象 effi_work
  *
  * @author ttjie
  */
@@ -28,6 +29,8 @@ public class EffiWork extends BaseEntity
     private String jobTitle;
     /** 工种职责 */
     private String job;
+    /** 工种时效*/
+    private BigDecimal effic;
     /** 工作人员 */
     @Excel(name = "工作人员")
     private String deviceId;
@@ -38,6 +41,10 @@ public class EffiWork extends BaseEntity
     private String spaceId;
     /** 围栏名称 */
     private String fenceName;
+    /** 数据 */
+    private String fenceJson;
+    /** 围栏面积 */
+    private double fenceArea;
     /** 开始时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd")
@@ -46,6 +53,9 @@ public class EffiWork extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date endTime;
+    /** 预计时间 */
+    private BigDecimal projectedTime;
+
     public void setId(Long id)
     {
         this.id = id;
@@ -81,6 +91,23 @@ public class EffiWork extends BaseEntity
     public String getJob() {
         return job;
     }
+
+    public BigDecimal getProjectedTime() {
+        return projectedTime;
+    }
+
+    public void setProjectedTime(BigDecimal projectedTime) {
+        this.projectedTime = projectedTime;
+    }
+
+    public BigDecimal getEffic() {
+        return effic;
+    }
+
+    public void setEffic(BigDecimal effic) {
+        this.effic = effic;
+    }
+
     public void setDeviceId(String deviceId)
     {
         this.deviceId = deviceId;
@@ -107,6 +134,19 @@ public class EffiWork extends BaseEntity
     public String getFenceName() {
         return fenceName;
     }
+    /** 数据 */
+    public String getFenceJson() {
+        return fenceJson;
+    }
+    /** 面积 */
+    public double getFenceArea() {
+        return fenceArea;
+    }
+
+    public void setFenceArea(double fenceArea) {
+        this.fenceArea = fenceArea;
+    }
+
     public void setStartTime(Date startTime)
     {
         this.startTime = startTime;
@@ -129,18 +169,18 @@ public class EffiWork extends BaseEntity
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("title", getTitle())
-            .append("typeId", getTypeId())
-            .append("deviceId", getDeviceId())
-            .append("spaceId", getSpaceId())
-            .append("startTime", getStartTime())
-            .append("endTime", getEndTime())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("title", getTitle())
+                .append("typeId", getTypeId())
+                .append("deviceId", getDeviceId())
+                .append("spaceId", getSpaceId())
+                .append("startTime", getStartTime())
+                .append("endTime", getEndTime())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

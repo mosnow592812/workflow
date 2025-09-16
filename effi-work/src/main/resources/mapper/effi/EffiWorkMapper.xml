@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ttjie.effi.mapper.EffiWorkMapper">
-    
+
     <resultMap type="EffiWork" id="EffiWorkResult">
         <result property="id"    column="id"    />
         <result property="title"    column="title"    />
@@ -20,49 +20,58 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
     <sql id="selectEffiWorkVo">
         select id, title, type_id, device_id, space_id, start_time, end_time, remark, create_by, create_time, update_by, update_time
-        , (select
- title  from effi_type tab
-        where
- tab.id=effi_work.type_id         ) jobTitle
-        , (select
- job  from effi_type tab
-        where
- tab.id=effi_work.type_id         ) job
-        , (select
- group_concat(device_name)  from effi_tq_devices tab
-        where
- find_in_set(tab.id, effi_work.device_id)         ) deviceName
-        , (select
- fence_name  from effi_tq_fence tab
-        where
- tab.fence_id=effi_work.space_id         ) fenceName
+             , (select
+                    title  from effi_type tab
+                where
+                    tab.id=effi_work.type_id         ) jobTitle
+             , (select
+                    job  from effi_type tab
+                where
+                    tab.id=effi_work.type_id         ) job
+             , (select effic from effi_type tab where tab.id=effi_work.type_id ) effic
+             , (select
+                    group_concat(device_name)  from effi_tq_devices tab
+                where
+                    find_in_set(tab.id, effi_work.device_id)         ) deviceName
+             , (select
+                    fence_name  from effi_tq_fence tab
+                where
+                    tab.fence_id=effi_work.space_id         ) fenceName
+             , (select
+                    fence_json  from effi_tq_fence tab
+                where
+                    tab.fence_id=effi_work.space_id         ) fenceJson
+             , (select
+                    fence_area from effi_tq_fence tab
+                where
+                    tab.fence_id=effi_work.space_id		 ) fenceArea
         from effi_work
     </sql>
 
     <select id="selectEffiWorkList" parameterType="EffiWork" resultMap="EffiWorkResult">
         <include refid="selectEffiWorkVo"/>
-        <where>  
+        <where>
             <if test="title != null  and title != ''"> and title = #{title}</if>
             <if test="typeId != null "> and type_id = #{typeId}</if>
-            <if test="deviceId != null  and deviceId != ''"> and device_id = #{deviceId}</if>
-            <if test="spaceId != null  and spaceId != ''"> and space_id = #{spaceId}</if>
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="spaceId != null "> and space_id = #{spaceId}</if>
             <if test="startTime != null "> and start_time = #{startTime}</if>
             <if test="endTime != null "> and end_time = #{endTime}</if>
         </where>
     </select>
-    
+
     <select id="selectEffiWorkById" parameterType="Long" resultMap="EffiWorkResult">
         <include refid="selectEffiWorkVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertEffiWork" parameterType="EffiWork" useGeneratedKeys="true" keyProperty="id">
         insert into effi_work
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="title != null and title != ''">title,</if>
             <if test="typeId != null">type_id,</if>
-            <if test="deviceId != null and deviceId != ''">device_id,</if>
-            <if test="spaceId != null and spaceId != ''">space_id,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="spaceId != null">space_id,</if>
             <if test="startTime != null">start_time,</if>
             <if test="endTime != null">end_time,</if>
             <if test="remark != null">remark,</if>
@@ -70,12 +79,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="title != null and title != ''">#{title},</if>
             <if test="typeId != null">#{typeId},</if>
-            <if test="deviceId != null and deviceId != ''">#{deviceId},</if>
-            <if test="spaceId != null and spaceId != ''">#{spaceId},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="spaceId != null">#{spaceId},</if>
             <if test="startTime != null">#{startTime},</if>
             <if test="endTime != null">#{endTime},</if>
             <if test="remark != null">#{remark},</if>
@@ -83,7 +92,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateEffiWork" parameterType="EffiWork">
@@ -91,8 +100,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="title != null and title != ''">title = #{title},</if>
             <if test="typeId != null">type_id = #{typeId},</if>
-            <if test="deviceId != null and deviceId != ''">device_id = #{deviceId},</if>
-            <if test="spaceId != null and spaceId != ''">space_id = #{spaceId},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="spaceId != null">space_id = #{spaceId},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
             <if test="endTime != null">end_time = #{endTime},</if>
             <if test="remark != null">remark = #{remark},</if>
@@ -109,7 +118,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteEffiWorkByIds" parameterType="String">
-        delete from effi_work where id in 
+        delete from effi_work where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

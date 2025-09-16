@@ -2,12 +2,14 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTraData;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 工牌轨迹数据Mapper接口
  * 
  * @author ttjie
  */
+@Mapper
 public interface EffiTraDataMapper 
 {
     /**
@@ -57,4 +59,12 @@ public interface EffiTraDataMapper
      * @return 结果
      */
     public int deleteEffiTraDataByIds(Long[] ids);
+
+    /**
+     * 批量插入工牌轨迹数据
+     *
+     * @param effiTraData 批量插入工牌轨迹数据
+     * @return 结果
+     */
+//    public int batchInsert(List<EffiTraData> effiTraData);
 }

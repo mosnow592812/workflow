@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ttjie.effi.mapper.EffiTqDevicesMapper">
-    
+
     <resultMap type="EffiTqDevices" id="EffiTqDevicesResult">
         <result property="id"    column="id"    />
         <result property="imei"    column="imei"    />
@@ -22,7 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectEffiTqDevicesList" parameterType="EffiTqDevices" resultMap="EffiTqDevicesResult">
         <include refid="selectEffiTqDevicesVo"/>
-        <where>  
+        <where>
             <if test="imei != null  and imei != ''"> and imei = #{imei}</if>
             <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
             <if test="userId != null  and userId != ''"> and user_id = #{userId}</if>
@@ -31,12 +31,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="activationTime != null "> and activation_time = #{activationTime}</if>
         </where>
     </select>
-    
+
     <select id="selectEffiTqDevicesById" parameterType="Long" resultMap="EffiTqDevicesResult">
         <include refid="selectEffiTqDevicesVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertEffiTqDevices" parameterType="EffiTqDevices" useGeneratedKeys="true" keyProperty="id">
         insert into effi_tq_devices
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -48,7 +48,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="activationTime != null">activation_time,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="imei != null">#{imei},</if>
             <if test="deviceName != null">#{deviceName},</if>
@@ -58,7 +58,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="activationTime != null">#{activationTime},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateEffiTqDevices" parameterType="EffiTqDevices">
@@ -81,9 +81,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteEffiTqDevicesByIds" parameterType="String">
-        delete from effi_tq_devices where id in 
+        delete from effi_tq_devices where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
+
+    <select id="selectUnallocatedDevicesList" parameterType="EffiTqDevices" resultMap="EffiTqDevicesResult">
+        <include refid="selectEffiTqDevicesVo"/>
+        <where> imei not in (
+            <if test="imei != null  and imei != ''"> select imei from sys_user where imei != #{imei}</if>
+            <if test="imei == null  or imei == ''">select imei from sys_user where imei is not null</if>
+            )
+        </where>
+    </select>
+
 </mapper>

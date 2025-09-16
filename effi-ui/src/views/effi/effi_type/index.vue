@@ -9,7 +9,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="单位时效" prop="effic">
+      <el-form-item label="单位时效(m/h)" prop="effic">
         <el-input
           v-model="queryParams.effic"
           placeholder="请输入单位时效"
@@ -74,7 +74,7 @@
       <el-table-column label="ID" align="center" prop="id" />
       <el-table-column label="工种名称" align="center" prop="title" />
       <el-table-column label="工种职责" align="center" prop="job" />
-      <el-table-column label="单位时效" align="center" prop="effic" />
+      <el-table-column label="单位时效(㎡/h)" align="center" prop="effic" />
       <el-table-column label="时效说明" align="center" prop="efficRemark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -95,7 +95,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -105,7 +105,7 @@
     />
 
     <!-- 添加或修改工种类型对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
 
         <el-form-item label="工种名称" prop="title">
@@ -116,8 +116,8 @@
           <el-input v-model="form.job" type="textarea" placeholder="请输入内容" />
         </el-form-item>
 
-        <el-form-item label="单位时效" prop="effic">
-          <el-input v-model="form.effic" placeholder="请输入单位时效" />
+        <el-form-item label="单位时效(m³/h)" prop="effic">
+          <el-input  v-model="form.effic" placeholder="请输入单位时效" />
         </el-form-item>
 
         <el-form-item label="时效说明" prop="efficRemark">

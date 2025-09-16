@@ -2,12 +2,14 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTqAlarm;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 告警信息Mapper接口
  * 
  * @author ttjie
  */
+@Mapper
 public interface EffiTqAlarmMapper 
 {
     /**

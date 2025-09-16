@@ -28,7 +28,7 @@ public interface IEffiTraDataService
 
     /**
      * 新增工牌轨迹数据
-     * 
+     *
      * @param effiTraData 工牌轨迹数据
      * @return 结果
      */
@@ -58,6 +58,12 @@ public interface IEffiTraDataService
      */
     public int deleteEffiTraDataById(Long id);
 
-
+    /**
+     * 批量插入工牌轨迹数据
+     *
+     * @param effiTraData 批量插入工牌轨迹数据
+     * @return 结果
+     */
+//    public int batchInsert(List<EffiTraData> effiTraData);
 
 }

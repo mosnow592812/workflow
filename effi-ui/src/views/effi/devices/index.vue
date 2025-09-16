@@ -27,26 +27,26 @@
       </el-form-item>
       <el-form-item label="导入时间" prop="importTime">
         <el-date-picker clearable
-          v-model="queryParams.importTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择导入时间">
+                        v-model="queryParams.importTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择导入时间">
         </el-date-picker>
       </el-form-item>
       <el-form-item label="到期时间" prop="expirationTime">
         <el-date-picker clearable
-          v-model="queryParams.expirationTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择到期时间">
+                        v-model="queryParams.expirationTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择到期时间">
         </el-date-picker>
       </el-form-item>
       <el-form-item label="激活时间" prop="activationTime">
         <el-date-picker clearable
-          v-model="queryParams.activationTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择激活时间">
+                        v-model="queryParams.activationTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择激活时间">
         </el-date-picker>
       </el-form-item>
       <el-form-item>
@@ -141,7 +141,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -150,7 +150,7 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改用户列表对话框 -->
+    <!-- 添加或修改用户列（图强）对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
 
@@ -168,28 +168,28 @@
 
         <el-form-item label="导入时间" prop="importTime">
           <el-date-picker clearable
-            v-model="form.importTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择导入时间">
+                          v-model="form.importTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择导入时间">
           </el-date-picker>
         </el-form-item>
 
         <el-form-item label="到期时间" prop="expirationTime">
           <el-date-picker clearable
-            v-model="form.expirationTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择到期时间">
+                          v-model="form.expirationTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择到期时间">
           </el-date-picker>
         </el-form-item>
 
         <el-form-item label="激活时间" prop="activationTime">
           <el-date-picker clearable
-            v-model="form.activationTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择激活时间">
+                          v-model="form.activationTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择激活时间">
           </el-date-picker>
         </el-form-item>
       </el-form>
@@ -219,7 +219,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 用户列表表格数据
+      // 用户列（图强）表格数据
       devicesList: [],
       // 弹出层标题
       title: "",
@@ -248,7 +248,7 @@ export default {
     this.getList();
   },
   methods: {
-    /** 查询用户列表列表 */
+    /** 查询用户列（图强）列表 */
     getList() {
       this.loading = true;
       listDevices(this.queryParams).then(response => {
@@ -297,7 +297,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加用户列表";
+      this.title = "添加用户列（图强）";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -306,7 +306,7 @@ export default {
       getDevices(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改用户列表";
+        this.title = "修改用户列（图强）";
       });
     },
     /** 提交按钮 */
@@ -332,7 +332,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除用户列表编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除用户列（图强）编号为"' + ids + '"的数据项？').then(function() {
         return delDevices(ids);
       }).then(() => {
         this.getList();

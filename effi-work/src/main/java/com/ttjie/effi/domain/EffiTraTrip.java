@@ -29,12 +29,12 @@ public class EffiTraTrip extends BaseEntity
     @Excel(name = "途强设备名称(自设置)")
     private String deviceName;
     /** 行程开始时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "行程开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "行程开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
     /** 行程结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "行程结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "行程结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
     /** 开始地址 */
     @Excel(name = "开始地址")
