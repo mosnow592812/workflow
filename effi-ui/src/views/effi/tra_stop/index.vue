@@ -17,29 +17,44 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="停留开始时间" prop="startTime">
+      <el-form-item label="开始时间" prop="startTime">
         <el-date-picker clearable
                         v-model="queryParams.startTime"
                         type="date"
-                        value-format="yyyy-MM-dd"
+                        value-format="yyyy-MM-dd hh:mm:ss"
                         placeholder="请选择停留开始时间">
         </el-date-picker>
       </el-form-item>
-      <el-form-item label="停留结束时间" prop="endTime">
+      <el-form-item label="结束时间" prop="endTime">
         <el-date-picker clearable
                         v-model="queryParams.endTime"
                         type="date"
-                        value-format="yyyy-MM-dd"
+                        value-format="yyyy-MM-dd hh:mm:ss"
                         placeholder="请选择停留结束时间">
         </el-date-picker>
       </el-form-item>
-      <el-form-item>
+      <!-- <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
+      </el-form-item> -->
     </el-form>
 
     <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+        >搜索</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
+      </el-col>
       <el-col :span="1.5">
         <el-button
           type="danger"
@@ -49,28 +64,6 @@
           v-hasPermi="['effi:traStop:add']"
         >同步</el-button>
       </el-col>
-      <!-- <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['effi:traStop:edit']"
-        >修改</el-button>
-      </el-col> -->
-      <!-- <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['effi:traStop:remove']"
-        >删除</el-button>
-      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -86,10 +79,10 @@
 
     <el-table v-loading="loading" :data="traStopList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="编号" align="center" width="55" prop="id" />
 <!--      <el-table-column label="途强ID" align="center" prop="tqId" />-->
-      <el-table-column label="设备码" align="center" prop="imei" />
-      <el-table-column label="设备名称" align="center" prop="deviceName" >
+      <el-table-column label="设备码" align="center" prop="imei" width="180"/>
+      <el-table-column label="设备名称" align="center" prop="deviceName" width="180">
         <template slot-scope="scope">
           <el-tooltip class="item" effect="dark" :content="scope.row.deviceName" placement="right-end">
             <el-tag type="success" size="mini"
@@ -97,15 +90,15 @@
           </el-tooltip>
         </template>
       </el-table-column>
-      <el-table-column label="停留时间" align="center" prop="stayTime" />
-      <el-table-column label="停留地址" align="center" prop="address" width="280"/>
+      <el-table-column label="停留时间" align="center" prop="stayTime" width="100"/>
+      <el-table-column label="停留地址" align="center" prop="address" />
 <!--      <el-table-column label="经度" align="center" prop="latitude" />-->
 <!--      <el-table-column label="纬度" align="center" prop="longitude" />-->
-      <el-table-column label="停留开始时间" align="center" prop="startTime" width="100" />
-      <el-table-column label="停留结束时间" align="center" prop="endTime" width="100" />
+      <el-table-column label="停留开始时间" align="center" prop="startTime" width="100"/>
+      <el-table-column label="停留结束时间" align="center" prop="endTime" width="100"/>
 <!--      <el-table-column label="停留类型" align="center" prop="stopType" />-->
 <!--      <el-table-column label="停留模型" align="center" prop="stopMode" />-->
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -122,7 +115,7 @@
             v-hasPermi="['effi:traStop:remove']"
           >删除</el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
     </el-table>
 
     <pagination
@@ -132,105 +125,6 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
-
-    <!-- 添加或修改工牌轨迹停留数据对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-
-        <el-form-item label="途强ID" prop="tqId">
-          <el-input v-model="form.tqId" placeholder="请输入途强ID" />
-        </el-form-item>
-
-        <el-form-item label="途强设备码" prop="imei">
-          <el-input v-model="form.imei" placeholder="请输入途强设备码" />
-        </el-form-item>
-
-        <el-form-item label="途强设备名称(自设置)" prop="deviceName">
-          <el-input v-model="form.deviceName" placeholder="请输入途强设备名称(自设置)" />
-        </el-form-item>
-
-        <el-form-item label="停留时间(s)" prop="stayTime">
-          <el-input v-model="form.stayTime" placeholder="请输入停留时间(s)" />
-        </el-form-item>
-
-        <el-form-item label="停留地址" prop="address">
-          <el-input v-model="form.address" placeholder="请输入停留地址" />
-        </el-form-item>
-
-        <el-form-item label="经度" prop="latitude">
-          <el-input v-model="form.latitude" placeholder="请输入经度" />
-        </el-form-item>
-
-        <el-form-item label="纬度" prop="longitude">
-          <el-input v-model="form.longitude" placeholder="请输入纬度" />
-        </el-form-item>
-
-        <el-form-item label="停留开始时间" prop="startTime">
-          <el-date-picker clearable
-                          v-model="form.startTime"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择停留开始时间">
-          </el-date-picker>
-        </el-form-item>
-
-        <el-form-item label="停留结束时间" prop="endTime">
-          <el-date-picker clearable
-                          v-model="form.endTime"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择停留结束时间">
-          </el-date-picker>
-        </el-form-item>
-
-
-        <el-form-item label="停留模型" prop="stopMode">
-          <el-input v-model="form.stopMode" placeholder="请输入停留模型" />
-        </el-form-item>
-        <el-divider content-position="center">用户列（图强）信息</el-divider>
-        <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddEffiTqDevices">添加</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteEffiTqDevices">删除</el-button>
-          </el-col>
-        </el-row>
-        <el-table :data="effiTqDevicesList" :row-class-name="rowEffiTqDevicesIndex" @selection-change="handleEffiTqDevicesSelectionChange" ref="effiTqDevices">
-          <el-table-column type="selection" width="50" align="center" />
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="设备名称" prop="deviceName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.deviceName" placeholder="请输入设备名称" />
-            </template>
-          </el-table-column>
-          <el-table-column label="图强用户ID" prop="userId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.userId" placeholder="请输入图强用户ID" />
-            </template>
-          </el-table-column>
-          <el-table-column label="导入时间" prop="importTime" width="240">
-            <template slot-scope="scope">
-              <el-date-picker clearable v-model="scope.row.importTime" type="date" value-format="yyyy-MM-dd" placeholder="请选择导入时间" />
-            </template>
-          </el-table-column>
-          <el-table-column label="到期时间" prop="expirationTime" width="240">
-            <template slot-scope="scope">
-              <el-date-picker clearable v-model="scope.row.expirationTime" type="date" value-format="yyyy-MM-dd" placeholder="请选择到期时间" />
-            </template>
-          </el-table-column>
-          <el-table-column label="激活时间" prop="activationTime" width="240">
-            <template slot-scope="scope">
-              <el-date-picker clearable v-model="scope.row.activationTime" type="date" value-format="yyyy-MM-dd" placeholder="请选择激活时间" />
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 <script>

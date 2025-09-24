@@ -36,7 +36,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="longitude != null  and longitude != ''"> and longitude = #{longitude}</if>
             <if test="deviceSpecies != null  and deviceSpecies != ''"> and device_species = #{deviceSpecies}</if>
             <if test="readStatus != null  and readStatus != ''"> and read_status = #{readStatus}</if>
-            <if test="alarmTime != null "> and alarm_time = #{alarmTime}</if>
+            <if test="alarmTime != null "> and alarm_time > #{alarmTime}</if>
         </where>
     </select>
     

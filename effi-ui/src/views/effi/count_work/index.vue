@@ -69,30 +69,74 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="count_workList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="count_workList"
+      @selection-change="handleSelectionChange" :span-method="arraySpanMethod">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="ID" align="center" prop="id" />
-      <el-table-column label="员工ID" align="center" prop="userId" />
-      <el-table-column label="员工" align="center" prop="userName" />
-      <el-table-column label="工作ID" align="center" prop="workId" />
       <el-table-column label="工作" align="center" prop="workName" />
-      <el-table-column label="工作面积" align="center" prop="workArea" />
-      <el-table-column label="目标时效" align="center" prop="targetAging" />
-      <el-table-column label="实际时效" align="center" prop="actualAging" />
-      <el-table-column label="负责面积" align="center" prop="responsibleArea" />
-      <el-table-column label="开始时间" align="center" prop="startTime" width="180">
+      <el-table-column label="工作面积(㎡)" align="center" prop="workArea" />
+      <el-table-column label="开始时间" align="center" prop="startTime" >
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="结束时间" align="center" prop="endTime" width="180">
+      <el-table-column label="结束时间" align="center" prop="endTime" >
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="停留次数" align="center" prop="stayCount" />
-      <el-table-column label="警告次数" align="center" prop="warningCount" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="员工" align="center" prop="deviceDTOList">
+         <template slot-scope="scope">
+           <div v-for="device in scope.row.deviceDTOList">
+             <el-tag type="success" size="mini"
+                     hit>{{device.deviceName}}</el-tag>
+           </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="目标时效(㎡/h)" align="center" prop="targetAging">
+        <template slot-scope="scope">
+            <div v-for="device in scope.row.deviceDTOList">
+              <el-tag type="success" size="mini"
+                      hit>{{device.targetEfficiency}}</el-tag>
+            </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="实际时效(㎡/h)" align="center" prop="actualAging">
+        <template slot-scope="scope">
+          <div v-for="device in scope.row.deviceDTOList">
+            <el-tag type="success" size="mini"
+                    hit>{{device.realEfficiency}}</el-tag>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="负责面积(㎡)" align="center" prop="responsibleArea" >
+        <template slot-scope="scope">
+            <div v-for="device in scope.row.deviceDTOList">
+              <el-tag type="success" size="mini"hit>
+                {{device.personalArea}}
+              </el-tag>
+            </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="停留次数" align="center" prop="stayCount">
+        <template slot-scope="scope">
+          <div v-for="device in scope.row.deviceDTOList">
+            <el-tag :type="device.stopCount > 0 ? 'danger' : 'success'" size="mini"hit>
+              {{device.stopCount}}
+            </el-tag>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="警告次数" align="center" prop="warningCount" >
+        <template slot-scope="scope">
+          <div v-for="device in scope.row.deviceDTOList">
+            <el-tag :type="device.alarmCount > 0 ? 'danger' : 'success'" size="mini"hit>
+               {{device.alarmCount}}
+            </el-tag>
+          </div>
+        </template>
+      </el-table-column>
+     <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -109,9 +153,9 @@
             v-hasPermi="['effi:count_work:remove']"
           >删除</el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -190,7 +234,7 @@
   </div>
 </template>
 <script>
-import { listCount_work, getCount_work, delCount_work, addCount_work, updateCount_work  } from "@/api/effi/count_work";
+import { listCount_work,queryCount_work, getCount_work, delCount_work, addCount_work, updateCount_work  } from "@/api/effi/count_work";
 
 export default {
   name: "Count_work",
@@ -236,11 +280,17 @@ export default {
     /** 查询工作角度列表 */
     getList() {
       this.loading = true;
-      listCount_work(this.queryParams).then(response => {
-        this.count_workList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+      queryCount_work(this.queryParams).then(res=>{
+          console.log(res.rows)
+          this.count_workList = res.rows;
+          this.total = res.rows.length;
+          this.loading = false
+      })
+      // listCount_work(this.queryParams).then(response => {
+      //   this.count_workList = response.rows;
+      //   this.total = response.total;
+      //   this.loading = false;
+      // });
     },
     // 取消按钮
     cancel() {
@@ -337,6 +387,12 @@ export default {
       this.download('effi/count_work/export', {
         ...this.queryParams
       }, `count_work_${new Date().getTime()}.xlsx`)
+    },
+    /** 合并单元格 */
+    arraySpanMethod({ row, column, rowIndex, columnIndex }){
+      // console.log(rowIndex+'--'+columnIndex)
+      // 合并 0 1 2 3 4 5
+
     }
   }
 };

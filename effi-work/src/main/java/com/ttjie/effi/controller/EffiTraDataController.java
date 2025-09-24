@@ -100,13 +100,5 @@ public class EffiTraDataController extends BaseController
         return toAjax(effiTraDataService.deleteEffiTraDataByIds(ids));
     }
 
-    /**
-     * 批量插入工牌轨迹数据
-     */
-//    @Log(title = "批量插入工牌轨迹数据")
-//    @PostMapping
-//    public AjaxResult batchInsert(@RequestBody List<EffiTraData> effiTraData)
-//    {
-//        return toAjax(effiTraDataService.batchInsert(effiTraData));
-//    }
+
 }

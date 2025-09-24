@@ -30,6 +30,13 @@ public interface EffiTqDevicesMapper
     public List<EffiTqDevices> selectEffiTqDevicesList(EffiTqDevices effiTqDevices);
 
     /**
+     * ids查询设备列表
+     * @param ids
+     * @return
+     */
+    public List<EffiTqDevices> selectListByIds(String ids);
+
+    /**
      * 新增用户列（图强）
      *
      * @param effiTqDevices 用户列（图强）

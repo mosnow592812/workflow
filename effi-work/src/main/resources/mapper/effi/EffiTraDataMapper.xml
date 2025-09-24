@@ -66,37 +66,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
     </insert>
 
-    <insert id="batchInsert" useGeneratedKeys="true" keyProperty="id">
+    <insert id="batchInsert" useGeneratedKeys="true" keyProperty="id" parameterType="java.util.List">
         insert into effi_tra_data (
-            <trim prefix="(" suffix=")" suffixOverrides=",">
-                <if test="imei != null">imei,</if>
-                <if test="deviceName != null">device_name,</if>
-                <if test="createTime != null">create_time,</if>
-                <if test="gpsTime != null">gps_time,</if>
-                <if test="gateTime != null">gate_time,</if>
-                <if test="speed != null">speed,</if>
-                <if test="direction != null">direction,</if>
-                <if test="longitude != null">longitude,</if>
-                <if test="latitude != null">latitude,</if>
-                <if test="locType != null">loc_type,</if>
-            </trim>
+            imei,create_time,gps_time,gate_time,speed,direction,longitude,latitude,loc_type
             )
-        values (
-        <foreach collection="effiTraData" item="item" index="index" separator=",">
-            <trim prefix="values (" suffix=")" suffixOverrides=",">
-                <if test="imei != null">#{imei},</if>
-                <if test="deviceName != null">#{deviceName},</if>
-                <if test="createTime != null">#{createTime},</if>
-                <if test="gpsTime != null">#{gpsTime},</if>
-                <if test="gateTime != null">#{gateTime},</if>
-                <if test="speed != null">#{speed},</if>
-                <if test="direction != null">#{direction},</if>
-                <if test="longitude != null">#{longitude},</if>
-                <if test="latitude != null">#{latitude},</if>
-                <if test="locType != null">#{locType},</if>
-            </trim>
+        values
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+             #{item.imei},
+             #{item.createTime},
+             #{item.gpsTime},
+             #{item.gateTime},
+             #{item.speed},
+             #{item.direction},
+             #{item.longitude},
+             #{item.latitude},
+             #{item.locType}
+            )
         </foreach>
-        )
+
     </insert>
 
     <update id="updateEffiTraData" parameterType="EffiTraData">

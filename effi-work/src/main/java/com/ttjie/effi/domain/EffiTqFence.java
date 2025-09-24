@@ -23,10 +23,13 @@ public class EffiTqFence extends BaseEntity
     @Excel(name = "围栏ID")
     private String fenceId;
     /** 数据 */
+    @Excel(name = "数据")
     private String fenceJson;
     /** 类型（circle=圆形,polygon=多边形） */
     @Excel(name = "类型", readConverterExp = "c=ircle=圆形,polygon=多边形")
     private String shape;
+    @Excel(name = "围栏面积")
+    private double fenceArea;
     /** 用户ID */
     @Excel(name = "用户ID")
     private String userId;
@@ -97,17 +100,25 @@ public class EffiTqFence extends BaseEntity
         return validFlag;
     }
 
+    public double getFenceArea() {
+        return fenceArea;
+    }
+    public void setFenceArea(double fenceArea) {
+        this.fenceArea = fenceArea;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("fenceName", getFenceName())
-            .append("fenceId", getFenceId())
-            .append("fenceJson", getFenceJson())
-            .append("shape", getShape())
-            .append("userId", getUserId())
-            .append("validFlag", getValidFlag())
-            .append("createTime", getCreateTime())
-            .toString();
+                .append("id", getId())
+                .append("fenceName", getFenceName())
+                .append("fenceId", getFenceId())
+                .append("fenceJson", getFenceJson())
+                .append("fenceArea", getFenceArea())
+                .append("shape", getShape())
+                .append("userId", getUserId())
+                .append("validFlag", getValidFlag())
+                .append("createTime", getCreateTime())
+                .toString();
     }
 }

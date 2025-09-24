@@ -12,17 +12,17 @@
       <el-form-item label="类型" prop="shape">
         <el-select v-model="queryParams.shape" placeholder="请选择类型">
           <el-option
-            v-for="(value, key, index) in shapeDict"
-            :key="key"
-            :label="value"
-            :value="key"
+              v-for="(value, key, index) in shapeDict"
+              :key="key"
+              :label="value"
+              :value="key"
           />
         </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-        <el-button type="danger" icon="el-icon-plus" @click="goSync" size="mini">去同步</el-button>
+		<el-button type="danger" icon="el-icon-plus" @click="goSync" size="mini">去同步</el-button>
       </el-form-item>
     </el-form>
 
@@ -82,26 +82,16 @@
       <el-table-column label="数据" align="center" prop="fenceJson">
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="handleUpdate(scope.row)"
-                     v-hasPermi="['workflow:fence:edit']">查看</el-button>
+            v-hasPermi="['workflow:fence:edit']">查看</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="面积(㎡)" align="center" prop="fenceArea">
-        <template slot-scope="scope">
-          <el-tag  :disable-transitions="true">
-            {{scope.row.fenceArea}}平米
-          </el-tag>
-          <!-- <el-input
-            class="input-new-tag"
-            v-if="inputVisible"
-            v-model="inputValue"
-            ref="saveTagInput"
-            size="small"
-            @keyup.enter.native="handleInputConfirm"
-          >
-          </el-input>
-          <el-button v-else class="button-new-tag" size="small" @click="showInput">填写</el-button> -->
-        </template>
-      </el-table-column>
+	  <el-table-column label="面积(㎡)" align="center" prop="fenceArea">
+		  <template slot-scope="scope">
+			  <el-tag  :disable-transitions="true">
+			    {{scope.row.fenceArea}}平米
+			  </el-tag>
+		  </template>
+	  </el-table-column>
       <el-table-column label="类型" align="center" prop="shape" width="180">
         <template slot-scope="scope">
           <span>{{ shapeDict[''+scope.row.shape] }}</span>
@@ -152,40 +142,40 @@
         <el-form-item label="数据" prop="fenceJson">
           <!-- <el-input v-model="form.fenceJson" type="textarea" placeholder="请输入内容" /> -->
           <!-- <template slot-scope="scope"> -->
-          <baidu-map :center="mapCenter" style="width: 480px;height: 360px;"
-                     :zoom="mapParams.zoom" @ready="mapReady"
-                     :scroll-wheel-zoom="mapParams.scrollWheelZoom"
-                     class="bm-view">
-            <bm-polygon
-              :path="form.fenceJson"
-              :stroke-color="mapParams.strokeColor"
-              :fill-color="mapParams.fillColor"
-              :stroke-weight="2"
-            />
-            <bm-navigation :anchor="mapParams.anchor"></bm-navigation>
-          </baidu-map>
+            <baidu-map :center="mapCenter" style="width: 480px;height: 360px;"
+                  :zoom="mapParams.zoom" @ready="mapReady"
+        		  :scroll-wheel-zoom="mapParams.scrollWheelZoom"
+                   class="bm-view">
+                  <bm-polygon
+                    :path="form.fenceJson"
+                    :stroke-color="mapParams.strokeColor"
+                    :fill-color="mapParams.fillColor"
+                    :stroke-weight="2"
+                  />
+        			<bm-navigation :anchor="mapParams.anchor"></bm-navigation>
+                </baidu-map>
           <!-- </template> -->
         </el-form-item>
-        <!--
-                <el-form-item label="类型" prop="shape">
-                    <el-select v-model="form.shape" placeholder="请选择类型">
-                      <el-option
-                          v-for="(value, key, index) in shapeDict"
-                          :key="key"
-                          :label="value"
-                          :value="key"
-                      />
-                    </el-select>
-                </el-form-item>
+<!--
+        <el-form-item label="类型" prop="shape">
+            <el-select v-model="form.shape" placeholder="请选择类型">
+              <el-option
+                  v-for="(value, key, index) in shapeDict"
+                  :key="key"
+                  :label="value"
+                  :value="key"
+              />
+            </el-select>
+        </el-form-item>
 
 
-                <el-form-item label="用户ID" prop="userId">
-                  <el-input v-model="form.userId" placeholder="请输入用户ID" />
-                </el-form-item>
+        <el-form-item label="用户ID" prop="userId">
+          <el-input v-model="form.userId" placeholder="请输入用户ID" />
+        </el-form-item>
 
-                <el-form-item label="验证类型" prop="validFlag">
-                  <el-input v-model="form.validFlag" placeholder="请输入验证类型" />
-                </el-form-item> -->
+        <el-form-item label="验证类型" prop="validFlag">
+          <el-input v-model="form.validFlag" placeholder="请输入验证类型" />
+        </el-form-item> -->
       </el-form>
       <!-- <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -201,19 +191,19 @@ export default {
   name: "Fence",
   data() {
     return {
-      mapCenter: {
-        lng: 116.404,
-        lat: 39.915
-      }, // 初始中心点
-      mapParams: {
-        zoom: 16,
-        strokeColor: '#ff0000',
-        fillColor: '#FFC0CB',
-        scrollWheelZoom: true, // 允许鼠标滚动缩放
-        anchor:"BMAP_ANCHOR_TOP_RIGHT", // 缩放工具
-      },
-      inputVisible: false,
-      inputValue: '',
+		mapCenter: {
+		  lng: 116.404,
+		  lat: 39.915
+		}, // 初始中心点
+		mapParams: {
+			zoom: 16,
+			strokeColor: '#ff0000',
+			fillColor: '#FFC0CB',
+			scrollWheelZoom: true, // 允许鼠标滚动缩放
+			anchor:"BMAP_ANCHOR_TOP_RIGHT", // 缩放工具
+		},
+	  inputVisible: false,
+	  inputValue: '',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -259,27 +249,10 @@ export default {
     this.getList();
   },
   methods: {
-    handleClose(tag) {
-      console.log(tag)
-    },
-    showInput() {
-      this.inputVisible = true;
-      // this.$nextTick(_ => {
-      //   this.$refs.saveTagInput.$refs.input.focus();
-      // });
-    },
-    handleInputConfirm() {
-      let inputValue = this.inputValue;
-      if (inputValue) {
-
-      }
-      this.inputVisible = false;
-      this.inputValue = '';
-    },
-    /** 同步围栏数据*/
-    goSync(){
-      window.open("https://www.tuqiang.net/index.html","_blank");
-    },
+	/** 同步围栏数据*/
+	goSync(){
+		window.open("https://www.tuqiang.net/index.html","_blank");
+	},
     /** 查询围栏数据（图强）列表 */
     getList() {
       this.loading = true;
@@ -343,14 +316,15 @@ export default {
         this.form = {...response.data,fenceJson: fenceArray};
         this.mapCenter = { lat : fenceArray[0].lat,lng : fenceArray[0].lng }
 
-        // this.form = response.data;
+          // this.form = response.data;
         // this.form.fenceJson = JSON.parse(response.data.fenceJson)
         console.log(this.form)
         console.log(this.mapCenter)
         this.open = true;
         this.title = "围栏数据（图强）";
+        this.adjustViewport();
       });
-      this.adjustViewport();
+
     },
     /** 提交按钮 */
     submitForm() {
@@ -388,10 +362,7 @@ export default {
         ...this.queryParams
       }, `fence_${new Date().getTime()}.xlsx`)
     },
-    mapReady({
-               BMap,
-               map
-             }) {
+    mapReady({ BMap, map }) {
       this.BMap = BMap;
       this.map = map;
     },
@@ -411,19 +382,19 @@ export default {
 };
 </script>
 <style scoped>
-.el-tag + .el-tag {
-  margin-left: 10px;
-}
-.button-new-tag {
-  margin-left: 10px;
-  height: 32px;
-  line-height: 30px;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-.input-new-tag {
-  width: 90px;
-  margin-left: 10px;
-  vertical-align: bottom;
-}
+	.el-tag + .el-tag {
+	    margin-left: 10px;
+	  }
+	  .button-new-tag {
+	    margin-left: 10px;
+	    height: 32px;
+	    line-height: 30px;
+	    padding-top: 0;
+	    padding-bottom: 0;
+	  }
+	  .input-new-tag {
+	    width: 90px;
+	    margin-left: 10px;
+	    vertical-align: bottom;
+	  }
 </style>

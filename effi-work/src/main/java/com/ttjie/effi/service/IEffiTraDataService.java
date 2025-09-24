@@ -61,9 +61,9 @@ public interface IEffiTraDataService
     /**
      * 批量插入工牌轨迹数据
      *
-     * @param effiTraData 批量插入工牌轨迹数据
+     * @param effiTraDataList 批量插入工牌轨迹数据
      * @return 结果
      */
-//    public int batchInsert(List<EffiTraData> effiTraData);
+    public int batchInsert(List<EffiTraData> effiTraDataList);
 
 }

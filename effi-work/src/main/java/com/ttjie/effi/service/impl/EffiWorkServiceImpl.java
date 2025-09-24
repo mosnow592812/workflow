@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import com.ttjie.common.utils.DateUtils;
+import com.ttjie.effi.domain.EffiTqDevices;
 import com.ttjie.effi.domain.EffiWork;
+import com.ttjie.effi.mapper.EffiTqDevicesMapper;
 import com.ttjie.effi.mapper.EffiWorkMapper;
 import com.ttjie.effi.service.IEffiWorkService;
 
@@ -25,6 +27,9 @@ public class EffiWorkServiceImpl implements IEffiWorkService
 
     @Autowired
     protected EffiWorkMapper effiWorkMapper;
+
+    @Autowired
+    protected EffiTqDevicesMapper effiTqDevicesMapper;
 
     /**
      * 查询工作内容（员工/工种/围栏）
@@ -51,10 +56,13 @@ public class EffiWorkServiceImpl implements IEffiWorkService
         workList.forEach(work->{
             String[] split = work.getDeviceId().split("\\,");
             BigDecimal fenceArea = new BigDecimal(String.valueOf(work.getFenceArea())); // 围栏面积
-            BigDecimal workernum = new BigDecimal(String.valueOf(split.length)); // 员工数
-            BigDecimal workTime = new BigDecimal(String.valueOf(WORK_TIME)); // 工时
+            BigDecimal workerNum = new BigDecimal(String.valueOf(split.length)); // 员工数
+            BigDecimal workTime = new BigDecimal(String.valueOf(WORK_TIME)); // 每日工作时间
             BigDecimal workEffic = new BigDecimal(String.valueOf(work.getEffic())); // 工种效率
-            work.setProjectedTime(fenceArea.divide(workernum.multiply(workTime).multiply(workEffic), 0,RoundingMode.HALF_UP));
+            List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
+            System.out.println("devicesList=>"+devicesList.size());
+            work.setDeviceList(devicesList); // 查询设备列表
+            work.setProjectedTime(fenceArea.divide(workerNum.multiply(workTime).multiply(workEffic), 0,RoundingMode.HALF_UP));
         });
         return workList;
     }

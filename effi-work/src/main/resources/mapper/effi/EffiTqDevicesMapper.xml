@@ -32,6 +32,11 @@
         </where>
     </select>
 
+    <select id="selectListByIds" parameterType="String" resultMap="EffiTqDevicesResult">
+        <include refid="selectEffiTqDevicesVo"/>
+        where id in (${id})
+    </select>
+
     <select id="selectEffiTqDevicesById" parameterType="Long" resultMap="EffiTqDevicesResult">
         <include refid="selectEffiTqDevicesVo"/>
         where id = #{id}

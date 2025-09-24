@@ -134,6 +134,7 @@
           </el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="计划天数" align="center" prop="workDays"/>
       <!-- <el-table-column label="数据" align="center" prop="fenceJson" /> -->
       <el-table-column label="开始时间" align="center" prop="startTime" width="180">
         <template slot-scope="scope">
@@ -146,8 +147,9 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
+      <el-table-column label="工作分析" align="center" class-name="small-padding fixed-width">
+        <span></span>
+        <!-- <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
@@ -162,7 +164,7 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['effi:work:remove']"
           >删除</el-button>
-        </template>
+        </template> -->
       </el-table-column>
     </el-table>
 

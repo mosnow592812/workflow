@@ -9,6 +9,15 @@ export function listCount_work(query) {
   })
 }
 
+// 查询工作角度列表
+export function queryCount_work(query) {
+  return request({
+    url: '/effi/count_work/queryList',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询工作角度详细
 export function getCount_work(id) {
   return request({

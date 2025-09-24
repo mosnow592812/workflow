@@ -3,56 +3,63 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ttjie.effi.mapper.EffiTqFenceMapper">
-    
+
     <resultMap type="EffiTqFence" id="EffiTqFenceResult">
         <result property="id"    column="id"    />
         <result property="fenceName"    column="fence_name"    />
         <result property="fenceId"    column="fence_id"    />
         <result property="fenceJson"    column="fence_json"    />
+        <result property="fenceArea"  column="fence_area" />
         <result property="shape"    column="shape"    />
         <result property="userId"    column="user_id"    />
         <result property="validFlag"    column="valid_flag"    />
         <result property="createTime"    column="create_time"    />
     </resultMap>
     <sql id="selectEffiTqFenceVo">
-        select id, fence_name, fence_id, fence_json, shape, user_id, valid_flag, create_time
+        select id, fence_name, fence_id, fence_json, fence_area, shape, user_id, valid_flag, create_time
         from effi_tq_fence
     </sql>
 
     <select id="selectEffiTqFenceList" parameterType="EffiTqFence" resultMap="EffiTqFenceResult">
         <include refid="selectEffiTqFenceVo"/>
-        <where>  
+        <where>
             <if test="fenceName != null  and fenceName != ''"> and fence_name like concat('%', #{fenceName}, '%')</if>
+            <if test="fenceId != null  and fenceId != ''"> and fence_id = #{fenceId}</if>
+            <if test="fenceJson != null  and fenceJson != ''"> and fence_json = #{fenceJson}</if>
+            <if test="fenceArea != null and fenceArea !=''"> and fence_area = #{fenceArea}</if>
             <if test="shape != null  and shape != ''"> and shape = #{shape}</if>
             <if test="userId != null  and userId != ''"> and user_id = #{userId}</if>
+            <if test="validFlag != null  and validFlag != ''"> and valid_flag = #{validFlag}</if>
         </where>
     </select>
-    
+
     <select id="selectEffiTqFenceById" parameterType="Long" resultMap="EffiTqFenceResult">
         <include refid="selectEffiTqFenceVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertEffiTqFence" parameterType="EffiTqFence" useGeneratedKeys="true" keyProperty="id">
         insert into effi_tq_fence
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="fenceName != null">fence_name,</if>
             <if test="fenceId != null">fence_id,</if>
             <if test="fenceJson != null">fence_json,</if>
+            <if test="fenceArea != null">fence_area,</if>
             <if test="shape != null">shape,</if>
             <if test="userId != null">user_id,</if>
             <if test="validFlag != null">valid_flag,</if>
             <if test="createTime != null">create_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="fenceName != null">#{fenceName},</if>
             <if test="fenceId != null">#{fenceId},</if>
             <if test="fenceJson != null">#{fenceJson},</if>
+            <if test="fenceArea != null">#{fenceArea},</if>
             <if test="shape != null">#{shape},</if>
             <if test="userId != null">#{userId},</if>
             <if test="validFlag != null">#{validFlag},</if>
             <if test="createTime != null">#{createTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateEffiTqFence" parameterType="EffiTqFence">
@@ -61,6 +68,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="fenceName != null">fence_name = #{fenceName},</if>
             <if test="fenceId != null">fence_id = #{fenceId},</if>
             <if test="fenceJson != null">fence_json = #{fenceJson},</if>
+            <if test="fenceArea != null">fence_area = #{fenceArea},</if>
             <if test="shape != null">shape = #{shape},</if>
             <if test="userId != null">user_id = #{userId},</if>
             <if test="validFlag != null">valid_flag = #{validFlag},</if>
@@ -74,9 +82,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteEffiTqFenceByIds" parameterType="String">
-        delete from effi_tq_fence where id in 
+        delete from effi_tq_fence where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
+
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into effi_tq_fence(fence_id,fence_name,fence_json,share,valid_flag,create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{fenceId},#{fenceName},#{fenceJson},#{share},#{validFlag},#{createTime})
+        </foreach>
+    </insert>
 </mapper>

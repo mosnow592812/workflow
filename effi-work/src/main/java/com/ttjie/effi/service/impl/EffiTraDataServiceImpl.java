@@ -97,17 +97,18 @@ public class EffiTraDataServiceImpl implements IEffiTraDataService
     /**
      * 批量插入工牌轨迹数据
      *
-     * @param effiTraData 批量插入工牌轨迹数据
+     * @param effiTraDataList 批量插入工牌轨迹数据
      * @return 结果
      */
-//    @Override
-//    @Transactional
-//    public int batchInsert(List<EffiTraData> effiTraData) {
-//        if(CollectionUtils.isEmpty(effiTraData)){
-//            return 0;
+    @Override
+    @Transactional
+    public int batchInsert(List<EffiTraData> effiTraDataList) {
+//        for (int i = 0; i < effiTraDataList.size(); i++) {
+//            EffiTraData data=  effiTraDataList.get(i);
+//            System.out.println("imei---->"+data.getImei());
 //        }
-//        return effiTraDataMapper.batchInsert(effiTraData);
-//    }
+        return effiTraDataMapper.batchInsert(effiTraDataList);
+    }
 
 
 }

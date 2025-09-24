@@ -2,6 +2,8 @@ package com.ttjie.effi.domain;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -55,6 +57,14 @@ public class EffiWork extends BaseEntity
     private Date endTime;
     /** 预计时间 */
     private BigDecimal projectedTime;
+
+    private List<EffiTqDevices> deviceList;
+
+    public List<EffiTqDevices> getDeviceList() { return deviceList;  }
+
+    public void setDeviceList(List<EffiTqDevices> deviceList) {
+        this.deviceList = deviceList;
+    }
 
     public void setId(Long id)
     {
