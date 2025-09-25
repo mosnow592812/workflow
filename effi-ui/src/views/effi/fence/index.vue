@@ -10,7 +10,7 @@
         />
       </el-form-item>
       <el-form-item label="类型" prop="shape">
-        <el-select v-model="queryParams.shape" placeholder="请选择类型">
+        <el-select v-model="queryParams.shape" filterable placeholder="请选择类型">
           <el-option
               v-for="(value, key, index) in shapeDict"
               :key="key"

@@ -55,12 +55,18 @@ public class EffiWork extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date endTime;
+    @Excel(name = "完成状态", readConverterExp = "0=未完成,1=已完成")
+    private String status;
     /** 预计时间 */
     private BigDecimal projectedTime;
 
     private List<EffiTqDevices> deviceList;
 
     public List<EffiTqDevices> getDeviceList() { return deviceList;  }
+
+    public String getStatus() { return status;  }
+
+    public void setStatus(String status) { this.status = status; }
 
     public void setDeviceList(List<EffiTqDevices> deviceList) {
         this.deviceList = deviceList;

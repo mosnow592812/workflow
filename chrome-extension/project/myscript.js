@@ -1,11 +1,16 @@
 var commUserId = 3618609;
-var DATA_HOST = 'http://192.168.0.178:9001';
+var token = 'eyJhbGciOiJIUzUxMiJ9.eyJsb2dpbl91c2VyX2tleSI6ImFmN2MzMDBmLTI5NDMtNDAyNC1iOWNkLTE4ZGM0NGE5M2UzYiJ9.Myaj1Nc1r2VqXutwsJO6hy72EQd3rhZBF9t9K0paWioa6d-yM3eFp4_gIRQBY7atUKhzse1jo0ApJaCg9nVmaQ';
+var DATA_HOST = 'http://192.168.2.185:9001';
+var startTime = '2024-10-31 23:59:59';
+var endTime = '2025-03-28 23:59:59';
+var imei = ['868755131228918','868755131225328','868755131229130'];
+
 function getCookie(cookieName) {
     var cookieString = document.cookie;
     var cookies = cookieString.split("; ");
-    for(var i = 0; i < cookies.length; i++) {
+    for (var i = 0; i < cookies.length; i++) {
         var cookie = cookies[i].split("=");
-        if(cookie[0] === cookieName) {
+        if (cookie[0] === cookieName) {
             return cookie[1];
         }
     }
@@ -13,19 +18,259 @@ function getCookie(cookieName) {
 }
 
 function initAsyncDevice() {
-    var mainIframe = $('#mainIframe').contents();
-
-    var seachDeviceBtn = mainIframe.find('.form-row #seachDeviceListBtn');
-    if(!seachDeviceBtn) {
+    var seachDeviceBtn = $('#mainIframe').contents().find('.rc-virtual-list-holder').contents();
+    console.log(seachDeviceBtn)
+    if (!seachDeviceBtn) {
         return;
     }
-    seachDeviceBtn.parent('div').css({minWidth: '250px', marginLeft: '20px', marginRight: '20px'});
 
-    var asyncBtn = $('<button id="asyncDeviceList" class="btn btn-danger btn-sm" style="margin-right: 10px;">同步数据</button>');
-    asyncBtn.insertBefore(seachDeviceBtn);
+    var asyncDeviceBtn = $('<button id="asyncDeviceList" class="btn btn-danger btn-sm" style="margin-right: 10px;">1111111111111111数据</button>');
+    asyncDeviceBtn.insertBefore(seachDeviceBtn);
 
     var token = getCookie('token');
-    asyncBtn.click(function(){
+    asyncDeviceBtn.click(async function() {
+        var num = 10;// 页码
+        for (var i = 1; i <= num; i++) {
+            console.log('q------------' + i)
+            const data = await queryDevices();
+            if(data.length == 0){
+                break;
+            }else{
+                for(let j=0;j<data.length;j++){
+                    $.ajax({
+                        url: DATA_HOST + '/tuqiang/syncDevices',
+                        contentType: 'application/json; charset=UTF-8',
+                        type: 'POST',
+                        data: {
+                            imei : data[j].imei,
+                            deviceName: data[j].deviceName,
+                            userId: data[j].userId,
+                            createTime: data[j].createTime
+                        },
+                        success: function(res) {
+                            alert('成功！')
+                        },
+                        error: function(err) {
+                            console.log(err);
+                        }
+                    });
+                }
+            }
+        }
+    });
+}
+
+function asyncFenceList() {
+    var that = this;
+    var mainIframe = $('#mainIframe').contents();
+    var titlebar = mainIframe.find('.lefttempmain .titlebar');
+    console.log(titlebar)
+    var asyncFenceBtn = $('<button id="asyncFenceList" class="btn btn-danger btn-sm" style="margin-right: 10px;margin-top:10px;">同步围栏</button></br>');
+    var asyncDeviceBtn = $('<button id="asyncDeviceList" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步设备</button></br>');
+
+    // 同步行程advanced_search
+    var targetWrap = mainIframe.find("#advanced_search").contents().find('.ant-row');
+
+    console.log(targetWrap)
+    var asyncTraTripBtn = $('<button id="asyncTraTrip" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步行程</button></br>');
+
+    // 同步轨迹
+    var traDataWrap = $("#root").contents();
+    var targetClzss = traDataWrap.find('.position-relative .w-transition');
+    var asyncTraDataBtn = $('<button id="asyncTraData" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步轨迹</button></br>');
+    // 停留数据
+    var asyncStopDataBtn = $('<button id="asyncTraData" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步停留</button></br>');
+
+
+    asyncFenceBtn.insertBefore(titlebar);// 围栏
+    asyncDeviceBtn.insertAfter(titlebar);// 设备
+    asyncTraTripBtn.insertAfter(titlebar);// 行程
+    asyncTraDataBtn.insertAfter(titlebar);// 轨迹数据
+    asyncStopDataBtn.insertAfter(titlebar);// 停留数据
+
+    asyncStopDataBtn.click(()=>{
+        console.log('停留数据')
+        var token = getCookie('token');
+        return new Promise(resolve=>{
+            $.ajax({
+                url: 'https://www.tutuiot.com/es/getStopSegment',
+                header: {
+                    contentType: 'multipart/form-data; boundary=----WebKitFormBoundaryXaI5hOvedEKQS93R', //'application/json',
+                },
+                type: 'POST',
+                data: {
+                    userId: commUserId,
+                    token: token,
+                    endTime: endTime,
+                    startTime: startTime,
+                    page: 1,
+                    pageSize: 100,
+                },
+                success: function(res) {
+                    console.log(res)
+                    that.batchInsertData(res.data,
+                        ['id','imei','deviceName','stayTime','startTime','endtime','address','longitude','latitude','stopType','stopMode']
+                        ,'/traTrip/asyncStopData')
+                },
+                error: function(err) {
+                    console.log(err);
+                }
+            });
+        })
+    })
+
+    asyncTraDataBtn.click(function(){
+        console.log('轨迹数据')
+        var token = getCookie('token');
+        this.imei.map(i=>{
+            $.ajax({
+                url: 'https://www.tutuiot.com/cassandra/getGpsHis?token='
+                    +token+'&pageSize=10000&startTime='+startTime+'&endTime='+endTime+'&imei='
+                    +i+'&locTypes=0',
+                header: {
+                    contentType: 'multipart/form-data; boundary=----WebKitFormBoundaryXaI5hOvedEKQS93R', //'application/json',
+                },
+                type: 'POST',
+                success: async function(res) {
+                    console.log(res)
+                    var size = 500; // 单次上传数量
+                    const list = res.data;
+                    var totalChunk = Math.ceil(list.length / size); // 总批次
+                    var successCount = 0;
+                    var failCount = 0;
+                    const failMessages = [];
+                    console.log(list.length+'---'+totalChunk)
+                    if(list.length > 0){
+                        console.log(111)
+                        for (var i = 0; i < totalChunk; i++) {
+                            const start = i * size;
+                            const end = start + size;
+                            const curList = list.slice(start, end);
+                            console.log(JSON.stringify(curList))
+                            try {
+                                await that.batchAddData(curList);
+                                successCount += curList.length;
+                            } catch (error) {
+                                failCount += curList.length;
+                                failMessages.push(`第 ${i+1} 批处理失败: ${error.message}`);
+                                console.error(`第 ${i+1} 批处理失败:`, error);
+                                break
+                            }
+
+                        }
+                    }
+
+                    // that.batchInsertData(res.data,
+                    // ['imei','deviceName','createTime','gpsTime','speed','direction','longitude','latitude','locType','delFlag']
+                    // ,'/traTrip/syncTraData')
+                },
+                error: function(err) {
+                    console.log(err);
+                }
+            });
+        })
+
+    })
+
+
+    asyncTraTripBtn.click(function(){
+        var token = getCookie('token');
+            $.ajax({
+                url: 'https://www.tutuiot.com/es/getTrackSegment',
+                header: {
+                    contentType: 'multipart/form-data; boundary=----WebKitFormBoundaryXaI5hOvedEKQS93R', //'application/json',
+                },
+                type: 'POST',
+                data: {
+                    userId: commUserId,
+                    token: token,
+                    endTime: endTime,
+                    startTime: startTime,
+                    page: 1,
+                    pageSize: 100,
+                },
+                success: function(res) {
+                    console.log(res)
+                    if(res.data.length > 0){
+                        that.batchInsertData(res.data,
+                        ['id','imei','deviceName','createTime','startTime','endTime','startAddr','endAddr'
+                            ,'startLatitude','startLongitude','endLatitude','endLongitude','highestSpeed'
+                            ,'averageSpeed','mileage','totalTime','type','updateTime']
+                        ,'/traTrip/syncTripData')
+                    }
+                },
+                error: function(err) {
+                    console.log(err);
+                }
+            });
+    })
+
+
+    // 同步围栏
+    asyncFenceBtn.click(async function() {
+        console.log('围栏')
+        var num = 10;// 页码
+        for (var i = 1; i <= num; i++) {
+            console.log('q------------' + i)
+            const fenceData = await queryFences(i);
+            if(fenceData.length == 0){
+                break;
+            }else{
+                for(let j=0;j<fenceData.length;j++){
+                    $.ajax({
+                        url: DATA_HOST + '/tuqiang/syncFence',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8', //'application/json',
+                        type: 'POST',
+                        data: {
+                            fenceId : fenceData[j].fenceId,
+                            fenceName: fenceData[j].fenceName,
+                            fenceJson: fenceData[j].fenceJson,
+                            shape: fenceData[j].shape,
+                            userId: fenceData[j].userId,
+                            validFlag: fenceData[j].validFlag,
+                            createTime: fenceData[j].createTime
+                        },
+                        success: function(res) {
+                            console.log(res)
+                        },
+                        error: function(err) {
+                            console.log(err);
+                        }
+                    });
+                }
+                console.log('同步中。。。。当前页---'+i)
+            }
+        }
+    });
+    // 同步设备
+    asyncDeviceBtn.click(async function() {
+        console.log('设备')
+        const deviceData = await queryDevices();
+        console.log(deviceData)
+        for(let k=0;k<deviceData.length;k++){
+            $.ajax({
+                url: DATA_HOST + '/tuqiang/syncDevices',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                type: 'POST',
+                data: {
+                    imei : deviceData[k].imei,
+                    deviceName: deviceData[k].deviceName,
+                    userId: deviceData[k].userId,
+                    createTime: deviceData[k].createTime
+                },
+                success: function(res) {
+                    console.log(res)
+                },
+                error: function(err) {
+                    console.log(err);
+                }
+            });
+        }
+    });
+}
+function queryDevices(){
+    var token = getCookie('token');
+    return new Promise(resolve=>{
         $.ajax({
             url: 'https://www.tuqiang.net/device/getDeviceList',
             contentType: 'application/x-www-form-urlencoded; charset=UTF-8', //'application/json',
@@ -33,44 +278,22 @@ function initAsyncDevice() {
             data: {
                 userId: commUserId,
                 token: token,
-                page: 1,
                 childFlag: 0,
                 filter: 0,
                 pageSize: 100,
             },
             success: function(res) {
-                //
-                console.log(res);
-                var postJson = JSON.stringify({devices:res.data});
-                $.ajax({
-                    url: DATA_HOST + '/tuqiang/syncDevices',
-                    contentType: 'application/json; charset=UTF-8',
-                    type: 'POST',
-                    data: postJson,
-                    success: function(res) {
-                        alert('成功！')
-                    },
-                    error: function (err) {
-                        console.log(err);
-                    }
-                });
+                resolve(res.data)
             },
-            error: function (err) {
+            error: function(err) {
                 console.log(err);
             }
         });
-    });
+    })
 }
-
-function asyncFenceList() {
-    var mainIframe = $('#mainIframe').contents();
-
-    var titlebar = mainIframe.find('.lefttempmain .titlebar');
-
-    var asyncBtn = $('<button id="asyncDeviceList" class="btn btn-danger btn-sm" style="margin-right: 10px;">同步围栏</button>');
-    asyncBtn.insertBefore(titlebar);
+function queryFences(page) {
     var token = getCookie('token');
-    asyncBtn.click(function(){
+    return new Promise(resolve=>{
         $.ajax({
             url: 'https://www.tuqiang.net/config/getFenceList',
             contentType: 'application/x-www-form-urlencoded; charset=UTF-8', //'application/json',
@@ -78,41 +301,82 @@ function asyncFenceList() {
             data: {
                 userId: commUserId,
                 token: token,
-                page: 1,
+                page: page,
                 pageSize: 20, // 页面是 20 ，不要不一样。
             },
             success: function(res) {
-                var postJson = JSON.stringify({fences:res.data});
-                $.ajax({
-                    url: DATA_HOST + '/tuqiang/syncFence',
-                    contentType: 'application/json; charset=UTF-8',
-                    type: 'POST',
-                    data: postJson,
-                    success: function(res) {
-                        alert('成功！')
-                    },
-                    error: function (err) {
-                        console.log(err);
-                    }
-                });
+                resolve(res.data)
             },
-            error: function (err) {
+            error: function(err) {
                 console.log(err);
             }
         });
-    });
+    })
+}
 
+function batchAddData(list){
+    $.ajax({
+        url: 'http://192.168.2.185:9001/effi/tra_data/batchAdd',
+        headers: {
+            'content-type': 'application/json',
+            'Authorization': 'Bearer ' + token
+        },
+        type: 'POST',
+        data: JSON.stringify(list),
+        success: function(res) {
+            console.log(res)
+        },
+        error: function(err) {
+            console.log(err);
+        }
+    });
+}
+
+function batchInsertData(list,data,url){
+    console.log(url + '---总条数：' + list.length)
+    var count = 0;
+    list.forEach(d=>{
+        let obj = {}
+        data.forEach(i=>{
+            if(i == 'endtime'){
+                obj['endTime'] = d[i]
+            }else{
+                obj[i] = d[i]
+            }
+        })
+        console.log(obj)
+        $.ajax({
+            url: 'http://192.168.2.185:9001' + url,
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            type: 'POST',
+            data: obj,
+            success: function(res) {
+                console.log(res)
+            },
+            error: function(err) {
+                console.log(err);
+            }
+        });
+        count++
+    })
+    console.log(url + '---执行条数：' + count)
 }
 
 // 插件页面初始化
 function init() {
 
-    initAsyncDevice(); // 同步设备地址
+    // initAsyncDevice(); // 同步设备地址
+    let toDay = new Date();
+    let noToday = new Date(toDay.getTime() - 24 * 60 * 60 * 1000 * 30);
+    this.startTime = noToday.getFullYear() + '-' + (noToday.getMonth()+1) + '-' + noToday.getDate()
+        + ' ' + noToday.getHours() + ':' + noToday.getMinutes() + ':' + noToday.getSeconds();
+    this.endTime = toDay.getFullYear() + '-' + (toDay.getMonth()+1) + '-' + toDay.getDate()
+            + ' ' + toDay.getHours() + ':' + toDay.getMinutes() + ':' + toDay.getSeconds();
 
     asyncFenceList(); // 同步围栏
 
 }
-setTimeout(function (){
+setTimeout(function() {
     init();
     var cookie = getCookie('token');
     console.log(cookie, 'cookie------');

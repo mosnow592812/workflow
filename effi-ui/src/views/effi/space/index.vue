@@ -10,7 +10,7 @@
         />
       </el-form-item>
       <el-form-item label="围栏ID" prop="fenceId">
-        <el-select v-model="queryParams.fenceId" placeholder="请选择围栏ID">
+        <el-select v-model="queryParams.fenceId" filterable placeholder="请选择围栏ID">
           <el-option
               v-for="dict in effi_tq_fence"
               :key="dict.id"
@@ -96,7 +96,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -160,7 +160,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-    
+
       effi_tq_fence: [], // 围栏ID
       // 查询参数
       queryParams: {

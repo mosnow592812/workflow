@@ -37,6 +37,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="imei != null  and imei != ''"> and imei = #{imei}</if>
             <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
         </where>
+        order by start_time desc
     </select>
     
     <select id="selectEffiTraTripById" parameterType="Long" resultMap="EffiTraTripResult">

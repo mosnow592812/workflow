@@ -32,6 +32,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="address != null  and address != ''"> and address like concat('%', #{address}, '%')</if>
             <if test="stayTime != null "> and stay_time between #{startTime} and #{endTime}</if>
         </where>
+        order by start_time desc
     </select>
     
     <select id="selectEffiTraStopById" parameterType="Long" resultMap="EffiTraStopResult">

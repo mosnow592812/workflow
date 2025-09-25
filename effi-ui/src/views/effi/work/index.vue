@@ -10,7 +10,7 @@
         />
       </el-form-item>
       <el-form-item label="工种类型" prop="typeId">
-        <el-select v-model="queryParams.typeId" placeholder="请选择工种类型">
+        <el-select v-model="queryParams.typeId" filterable placeholder="请选择工种类型">
           <el-option
             v-for="dict in effi_type"
             :key="dict.id"
@@ -20,7 +20,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="工作人员" prop="deviceId">
-        <el-select v-model="queryParams.deviceId" placeholder="请选择工作人员">
+        <el-select v-model="queryParams.deviceId" filterable placeholder="请选择工作人员">
           <el-option
             v-for="dict in effi_tq_devices"
             :key="dict.id"
@@ -30,7 +30,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="工作场地" prop="spaceId">
-        <el-select v-model="queryParams.spaceId" placeholder="请选择工作场地">
+        <el-select v-model="queryParams.spaceId" filterable placeholder="请选择工作场地">
           <el-option
             v-for="dict in effi_tq_fence"
             :key="dict.fence_id"
@@ -111,12 +111,12 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="ID" align="center" prop="id" />
       <el-table-column label="工作标题" align="center" prop="title" />
-      <el-table-column label="工种名称" align="center" prop="jobTitle"  width="120" >
+      <el-table-column label="工种名称" align="center" prop="jobTitle"  width="100" >
         <template slot-scope="scope">
           <el-tag type="danger" size="medium" hit>{{scope.row.jobTitle}}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="工种职责" align="center" prop="job"/>
+      <!-- <el-table-column label="工种职责" align="center" prop="job"/> -->
       <el-table-column label="设备名称" align="center" prop="deviceName" width="130">
         <template slot-scope="scope">
           <el-tooltip class="item" effect="dark" :content="dd"
@@ -127,23 +127,35 @@
         </template>
       </el-table-column>
       <el-table-column label="围栏名称" align="center" prop="fenceName" />
-      <el-table-column label="预计天数" align="center" width="130">
+      <el-table-column label="预计天数" align="center" width="100">
         <template slot-scope="scope">
           <el-tag  :disable-transitions="true">
             {{scope.row.projectedTime}}天
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="计划天数" align="center" prop="workDays"/>
+      <!-- <el-table-column label="计划天数" align="center" prop="workDays"/> -->
       <!-- <el-table-column label="数据" align="center" prop="fenceJson" /> -->
-      <el-table-column label="开始时间" align="center" prop="startTime" width="180">
+      <el-table-column label="开始时间" align="center" prop="startTime" width="130">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="结束时间" align="center" prop="endTime" width="180">
+      <el-table-column label="结束时间" align="center" prop="endTime" width="130">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" align="center" key="status" width="150">
+        <template slot-scope="scope">
+          <el-switch
+            v-model="scope.row.status"
+            active-value="0"
+            inactive-value="1"
+            active-text="已完成"
+            inactive-text="未完成"
+            @change="handleStatusChange(scope.row)"
+          ></el-switch>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
@@ -185,7 +197,7 @@
         </el-form-item>
 
         <el-form-item label="工种类型" prop="typeId">
-          <el-select v-model="form.typeId" placeholder="请选择工种类型" >
+          <el-select v-model="form.typeId" filterable placeholder="请选择工种类型" >
             <el-option
               v-for="dict in effi_type"
               :key="dict.id"
@@ -196,7 +208,7 @@
         </el-form-item>
 
         <el-form-item label="工作人员" prop="deviceId">
-          <el-select v-model="form.deviceId" placeholder="请选择工作人员" multiple>
+          <el-select v-model="form.deviceId" filterable placeholder="请选择工作人员" multiple>
             <el-option
               v-for="dict in effi_tq_devices"
               :key="dict.id"
@@ -207,7 +219,7 @@
         </el-form-item>
 
         <el-form-item label="工作场地" prop="spaceId">
-          <el-select v-model="form.spaceId" placeholder="请选择工作场地" >
+          <el-select v-model="form.spaceId" filterable placeholder="请选择工作场地" >
             <el-option
               v-for="dict in effi_tq_fence"
               :key="dict.fence_id"
@@ -435,7 +447,20 @@ export default {
       this.download('effi/work/export', {
         ...this.queryParams
       }, `work_${new Date().getTime()}.xlsx`)
-    }
+    },
+    // 用户状态修改
+    handleStatusChange(row) {
+      console.log(row.status)
+      let text = row.status === "0" ? "完成" : "重启";
+      this.$modal.confirm('确认要"' + text + '"工作吗？').then(function() {
+        // return changeUserStatus(row.userId, row.status);
+        return updateWork({id:row.id,status: row.status});
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+      }).catch(function() {
+        row.status = row.status === "0" ? "1" : "0";
+      });
+    },
   }
 };
 </script>
