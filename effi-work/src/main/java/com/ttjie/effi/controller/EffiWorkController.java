@@ -75,6 +75,8 @@ public class EffiWorkController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestBody EffiWork effiWork)
     {
+
+
         return toAjax(effiWorkService.insertEffiWork(effiWork));
     }
 

@@ -17,61 +17,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="告警地址" prop="alarmAddr">
-        <el-input
-          v-model="queryParams.alarmAddr"
-          placeholder="请输入告警地址"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="告警消息" prop="alarmMsg">
-        <el-input
-          v-model="queryParams.alarmMsg"
-          placeholder="请输入告警消息"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="经度" prop="latitude">
-        <el-input
-          v-model="queryParams.latitude"
-          placeholder="请输入经度"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="纬度" prop="longitude">
-        <el-input
-          v-model="queryParams.longitude"
-          placeholder="请输入纬度"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="设备标识" prop="deviceSpecies">
-        <el-input
-          v-model="queryParams.deviceSpecies"
-          placeholder="请输入设备标识"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="告警时间" prop="alarmTime">
-        <el-date-picker clearable
-          v-model="queryParams.alarmTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择告警时间">
-        </el-date-picker>
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="danger" v-hasPermi="['eiif:fence:add']" icon="el-icon-plus" @click="goSync" size="mini">去同步</el-button>
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <!-- <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -115,26 +68,17 @@
         >导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+    </el-row> -->
 
     <el-table v-loading="loading" :data="tq_alarmList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="序号" align="center" prop="id" />
-      <el-table-column label="设备号" align="center" prop="imei" />
-      <el-table-column label="设备名称" align="center" prop="deviceName" />
+      <el-table-column label="序号" align="center" prop="id" width="50" />
+      <el-table-column label="设备号" align="center" prop="imei" width="150" />
+      <el-table-column label="设备名称" align="center" prop="deviceName" width="130" />
       <el-table-column label="告警地址" align="center" prop="alarmAddr" />
-      <el-table-column label="告警消息" align="center" prop="alarmMsg" />
-      <el-table-column label="告警类型" align="center" prop="alarmType" />
-      <el-table-column label="经度" align="center" prop="latitude" />
-      <el-table-column label="纬度" align="center" prop="longitude" />
-      <el-table-column label="设备标识" align="center" prop="deviceSpecies" />
-      <el-table-column label="读取状态" align="center" prop="readStatus" />
-      <el-table-column label="告警时间" align="center" prop="alarmTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.alarmTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="告警消息" align="center" prop="alarmMsg" width="200" />
+      <el-table-column label="告警时间" align="center" prop="alarmTime" width="180" />
+      <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -151,9 +95,9 @@
             v-hasPermi="['effi:tq_alarm:remove']"
           >删除</el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -364,6 +308,10 @@ export default {
       this.download('effi/tq_alarm/export', {
         ...this.queryParams
       }, `tq_alarm_${new Date().getTime()}.xlsx`)
+    },
+    /** 同步围栏数据*/
+    goSync(){
+    	window.open("https://www.tuqiang.net/index.html","_blank");
     }
   }
 };

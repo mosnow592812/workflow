@@ -31,7 +31,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="gpsTime != null "> and gps_time = #{gpsTime}</if>
             <if test="gateTime != null "> and gate_time = #{gateTime}</if>
         </where>
-        order by
+        order by gps_time desc
     </select>
     
     <select id="selectEffiTraDataById" parameterType="Long" resultMap="EffiTraDataResult">

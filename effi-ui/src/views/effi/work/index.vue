@@ -146,7 +146,7 @@
           <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" key="status" width="150">
+      <!-- <el-table-column label="状态" align="center" key="status" width="150">
         <template slot-scope="scope">
           <el-switch
             v-model="scope.row.status"
@@ -157,26 +157,24 @@
             @change="handleStatusChange(scope.row)"
           ></el-switch>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="工作分析" align="center" class-name="small-padding fixed-width">
-        <span></span>
-        <!-- <template slot-scope="scope">
+        <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['effi:work:edit']"
-          >修改</el-button>
-          <el-button
+            @click="checkWork(scope.row)"
+          >工作分析</el-button>
+          <!-- <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['effi:work:remove']"
-          >删除</el-button>
-        </template> -->
+          >删除</el-button> -->
+        </template>
       </el-table-column>
     </el-table>
 
@@ -187,6 +185,33 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+
+    <el-dialog title="工作分析" :visible.sync="workCheck" width="800px" append-to-body>
+      <div class="progress" v-if="queryLoading">
+        <el-progress type="circle" :percentage="duration" color="#f56c6c"></el-progress>
+      </div>
+      <div v-else>
+        <div v-for="(item,deviceName) in processedData" :key="imei">
+          <el-descriptions :title="deviceName + '---工作数据统计'">
+              <el-descriptions-item label="设备名">石景山捡垃圾一 77903</el-descriptions-item>
+              <el-descriptions-item label="手机号">18100000000</el-descriptions-item>
+              <el-descriptions-item label="居住地">苏州市</el-descriptions-item>
+              <el-descriptions-item label="备注">
+                <el-tag size="small">学校</el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item label="联系地址">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
+          </el-descriptions>
+          </div>
+        <!-- <div>
+          <div>第一天</div>
+          最早进入围栏时间--警告表
+          最晚出围栏时间--警告表
+          持续多少时间
+          这期间进出围栏多少次--警告表
+          有多少次停留标记--警告表
+        </div> -->
+      </div>
+    </el-dialog>
 
     <!-- 添加或修改工作内容（员工/工种/围栏）对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
@@ -260,6 +285,7 @@
 </template>
 <script>
 import { listWork, getWork, delWork, addWork, updateWork, getWorkeffi_type, getWorkeffi_tq_devices, getWorkeffi_tq_fence  } from "@/api/effi/work";
+import {getQueryAlarmData} from '@/api/effi/tq_alarm'
 
 export default {
   name: "Work",
@@ -284,7 +310,10 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-
+      workCheck: false,
+      queryLoading: true,// 工作分析加载
+      duration: 0,// 分析时间
+      processedData: {},// 处理后的分析数据
       effi_type: [], // 工种类型
       effi_tq_devices: [], // 工作人员
       effi_tq_fence: [], // 工作场地
@@ -461,6 +490,45 @@ export default {
         row.status = row.status === "0" ? "1" : "0";
       });
     },
+    checkWork(row){
+      this.workCheck = true
+      this.queryLoading = true
+      this.duration = 0
+      // 处理延时
+      const interval = setInterval(()=>{
+        if(this.duration>=100){
+           clearInterval(interval)
+            this.queryLoading = false
+        }
+        this.duration += 20
+      },1000)
+      // 处理数据
+      var devices = []
+      var doneData = {}
+      getQueryAlarmData(row.id).then(response=>{
+        let data = response.rows
+        if(data.length > 0){
+          data.forEach(item=>{
+            const deviceName = item.deviceName
+            if(!doneData[deviceName]){
+              doneData[deviceName] = {}
+            }
+            const date = item.alarmTime.split(' ')[0] // 截取日期
+            if(!doneData[deviceName][date]){
+              doneData[deviceName][date] = []
+            }
+            doneData[deviceName][date].push(item)
+          })
+          this.processedData = doneData
+          console.log(doneData)
+        }
+      })
+    }
   }
 };
 </script>
+<style scoped>
+  .progress {
+    text-align: center;
+  }
+</style>

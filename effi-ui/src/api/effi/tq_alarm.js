@@ -42,3 +42,12 @@ export function delTq_alarm(id) {
     method: 'delete'
   })
 }
+
+
+// 查询当前工作当日最早、晚进入围栏数据
+export function getQueryAlarmData(id) {
+  return request({
+    url: '/effi/tq_alarm/queryInOutFenceData/' + id,
+    method: 'get'
+  })
+}

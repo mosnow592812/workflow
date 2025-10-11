@@ -2,6 +2,7 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTqAlarm;
+import com.ttjie.effi.dto.QueryAlarmDTO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
@@ -59,4 +60,10 @@ public interface EffiTqAlarmMapper
      * @return 结果
      */
     public int deleteEffiTqAlarmByIds(Long[] ids);
+
+    /**
+     * 查询当前工作当日最早、晚进入围栏数据
+     * @return
+     */
+    public List<EffiTqAlarm> queryEarlyInFence(QueryAlarmDTO queryAlarmDTO);
 }

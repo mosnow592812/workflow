@@ -18,6 +18,8 @@ public class EffiTqAlarm extends BaseEntity
 
     /** 序号 */
     private Long id;
+    @Excel(name = "途强ID")
+    private String tqId;
     /** 设备号 */
     @Excel(name = "设备号")
     private String imei;
@@ -46,8 +48,8 @@ public class EffiTqAlarm extends BaseEntity
     @Excel(name = "读取状态")
     private String readStatus;
     /** 告警时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "告警时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "告警时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date alarmTime;
     public void setId(Long id)
     {
@@ -58,6 +60,11 @@ public class EffiTqAlarm extends BaseEntity
     {
         return id;
     }
+
+    public String getTqId() { return tqId; }
+
+    public void setTqId(String tqId) { this.tqId = tqId;  }
+
     public void setImei(String imei)
     {
         this.imei = imei;
@@ -153,6 +160,7 @@ public class EffiTqAlarm extends BaseEntity
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
+            .append("tqId", getTqId())
             .append("imei", getImei())
             .append("deviceName", getDeviceName())
             .append("alarmAddr", getAlarmAddr())

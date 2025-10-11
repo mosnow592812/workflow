@@ -114,7 +114,7 @@
         </el-form-item>
 
         <el-form-item label="围栏ID" prop="fenceId">
-          <el-select v-model="form.fenceId" placeholder="请选择围栏ID" >
+          <el-select v-model="form.fenceId" filterable placeholder="请选择围栏ID" >
             <el-option
                 v-for="dict in effi_tq_fence"
                 :key="dict.id"

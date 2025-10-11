@@ -44,6 +44,8 @@ public class EffiTqAlarmController extends BaseController
         return getDataTable(list);
     }
 
+
+
     /**
      * 导出告警信息列表
      */
@@ -98,5 +100,14 @@ public class EffiTqAlarmController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(effiTqAlarmService.deleteEffiTqAlarmByIds(ids));
+    }
+
+    @PreAuthorize("@ss.hasPermi('effi:tq_alarm:list')")
+    @GetMapping("/queryInOutFenceData/{id}")
+    public TableDataInfo queryInOutFenceData(@PathVariable("id") Long id)
+    {
+        startPage();
+        List<EffiTqAlarm> list = effiTqAlarmService.queryInOutFenceData(id);
+        return getDataTable(list);
     }
 }

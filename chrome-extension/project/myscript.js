@@ -1,6 +1,7 @@
 var commUserId = 3618609;
 var token = 'eyJhbGciOiJIUzUxMiJ9.eyJsb2dpbl91c2VyX2tleSI6ImFmN2MzMDBmLTI5NDMtNDAyNC1iOWNkLTE4ZGM0NGE5M2UzYiJ9.Myaj1Nc1r2VqXutwsJO6hy72EQd3rhZBF9t9K0paWioa6d-yM3eFp4_gIRQBY7atUKhzse1jo0ApJaCg9nVmaQ';
-var DATA_HOST = 'http://192.168.2.185:9001';
+// var DATA_HOST = 'http://192.168.1.28:9001';
+var DATA_HOST = 'http://192.168.2.185:9001'
 var startTime = '2024-10-31 23:59:59';
 var endTime = '2025-03-28 23:59:59';
 var imei = ['868755131228918','868755131225328','868755131229130'];
@@ -65,21 +66,23 @@ function asyncFenceList() {
     var mainIframe = $('#mainIframe').contents();
     var titlebar = mainIframe.find('.lefttempmain .titlebar');
     console.log(titlebar)
-    var asyncFenceBtn = $('<button id="asyncFenceList" class="btn btn-danger btn-sm" style="margin-right: 10px;margin-top:10px;">同步围栏</button></br>');
-    var asyncDeviceBtn = $('<button id="asyncDeviceList" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步设备</button></br>');
+    var asyncFenceBtn = $('<button id="asyncFenceList" class="btn btn-primary btn-sm" style="margin-right: 10px;margin-top:10px;">同步围栏</button></br>');
+    var asyncDeviceBtn = $('<button id="asyncDeviceList" class="btn btn-success btn-sm" style="margin-right: 10px;display:block;">同步设备</button></br>');
 
     // 同步行程advanced_search
     var targetWrap = mainIframe.find("#advanced_search").contents().find('.ant-row');
 
     console.log(targetWrap)
-    var asyncTraTripBtn = $('<button id="asyncTraTrip" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步行程</button></br>');
+    var asyncTraTripBtn = $('<button id="asyncTraTrip" class="btn btn-warning btn-sm" style="margin-right: 10px;display:block;">同步行程</button></br>');
 
     // 同步轨迹
     var traDataWrap = $("#root").contents();
     var targetClzss = traDataWrap.find('.position-relative .w-transition');
-    var asyncTraDataBtn = $('<button id="asyncTraData" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步轨迹</button></br>');
+    var asyncTraDataBtn = $('<button id="asyncTraData" class="btn btn-info btn-sm" style="margin-right: 10px;display:block;">同步轨迹</button></br>');
     // 停留数据
-    var asyncStopDataBtn = $('<button id="asyncTraData" class="btn btn-danger btn-sm" style="margin-right: 10px;display:block;">同步停留</button></br>');
+    var asyncStopDataBtn = $('<button id="asyncTraData" class="btn btn-primary btn-sm" style="margin-right: 10px;display:block;">同步停留</button></br>');
+    // 警告数据
+    var asyncAlarmDataBtn = $('<button id="asyncTraData" class="btn btn-success btn-sm" style="margin-right: 10px;display:block;">同步警告</button></br>');
 
 
     asyncFenceBtn.insertBefore(titlebar);// 围栏
@@ -87,6 +90,48 @@ function asyncFenceList() {
     asyncTraTripBtn.insertAfter(titlebar);// 行程
     asyncTraDataBtn.insertAfter(titlebar);// 轨迹数据
     asyncStopDataBtn.insertAfter(titlebar);// 停留数据
+    asyncAlarmDataBtn.insertAfter(titlebar);// 警告数据
+
+    asyncAlarmDataBtn.click(async ()=>{
+        var num = 99;// 页码
+        for (var i = 1; i <= num; i++) {
+            console.log('当前页码------' + i)
+            const alarmData = await queryAlarms(i);
+            if(alarmData.length == 0){
+                break;
+            }else{
+                for(let j=0;j<alarmData.length;j++){
+                    $.ajax({
+                        url: DATA_HOST + '/traTrip/syncAlarmData',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8', //'application/json',
+                        type: 'POST',
+                        data: {
+                            id: alarmData[j].id,
+                            imei: alarmData[j].imei,
+                            deviceName: alarmData[j].deviceName,
+                            createTime: alarmData[j].createTime,
+                            alarmAddr: alarmData[j].alarmAddr,
+                            alarmMsg: alarmData[j].alarmMsg,
+                            latitude: alarmData[j].latitude,
+                            longitude: alarmData[j].longitude,
+                            deviceSpecies: alarmData[j].deviceSpecies,
+                            readStatus: alarmData[j].readStatus,
+                            updateTime: alarmData[j].updateTime,
+                            alarmTime: alarmData[j].alarmTime,
+                            alarmType: alarmData[j].alarmType
+                        },
+                        success: function(res) {
+                            // console.log(res)
+                        },
+                        error: function(err) {
+                            console.log(err);
+                        }
+                    });
+                }
+                console.log('同步中。。。。当前页---'+i)
+            }
+        }
+    })
 
     asyncStopDataBtn.click(()=>{
         console.log('停留数据')
@@ -314,9 +359,34 @@ function queryFences(page) {
     })
 }
 
+function queryAlarms(page){
+    var token = getCookie('token');
+    return new Promise(resolve=>{
+        $.ajax({
+            url: 'https://www.tutuiot.com/es/getAlarm',
+            header: {
+                contentType: 'multipart/form-data; boundary=----WebKitFormBoundaryXaI5hOvedEKQS93R', //'application/json',
+            },
+            type: 'POST',
+            data: {
+                userId: commUserId,
+                token: token,
+                page: page,
+                pageSize: 100, // 页面是 100 ，不要不一样。
+            },
+            success: function(res) {
+                resolve(res.data)
+            },
+            error: function(err) {
+                console.log(err);
+            }
+        });
+    })
+}
+
 function batchAddData(list){
     $.ajax({
-        url: 'http://192.168.2.185:9001/effi/tra_data/batchAdd',
+        url: DATA_HOST + '/effi/tra_data/batchAdd',
         headers: {
             'content-type': 'application/json',
             'Authorization': 'Bearer ' + token
@@ -346,7 +416,7 @@ function batchInsertData(list,data,url){
         })
         console.log(obj)
         $.ajax({
-            url: 'http://192.168.2.185:9001' + url,
+            url: DATA_HOST + url,
             contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
             type: 'POST',
             data: obj,

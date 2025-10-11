@@ -59,5 +59,5 @@ public interface IEffiTqAlarmService
     public int deleteEffiTqAlarmById(Long id);
 
 
-
+    public List<EffiTqAlarm> queryInOutFenceData(Long id);
 }

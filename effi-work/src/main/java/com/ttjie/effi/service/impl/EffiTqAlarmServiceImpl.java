@@ -1,7 +1,16 @@
 package com.ttjie.effi.service.impl;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import com.ttjie.common.utils.DateUtils;
+import com.ttjie.effi.domain.EffiTqDevices;
+import com.ttjie.effi.domain.EffiWork;
+import com.ttjie.effi.dto.QueryAlarmDTO;
+import com.ttjie.effi.mapper.EffiTqDevicesMapper;
+import com.ttjie.effi.mapper.EffiWorkMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ttjie.effi.mapper.EffiTqAlarmMapper;
@@ -13,10 +22,19 @@ import com.ttjie.effi.service.IEffiTqAlarmService;
  * 
  * @author ttjie
  */
-public class EffiTqAlarmServiceImpl implements IEffiTqAlarmService
-{
+public class EffiTqAlarmServiceImpl implements IEffiTqAlarmService {
+
+    private final static String alram_type_infece = "IN_FENCE";
+    private final static String alram_type_outfece = "OUT_FENCE";
+
     @Autowired
     protected EffiTqAlarmMapper effiTqAlarmMapper;
+
+    @Autowired
+    protected EffiWorkMapper effiWorkMapper;
+
+    @Autowired
+    protected EffiTqDevicesMapper effiTqDevicesMapper;
 
     /**
      * 查询告警信息
@@ -92,6 +110,25 @@ public class EffiTqAlarmServiceImpl implements IEffiTqAlarmService
         return effiTqAlarmMapper.deleteEffiTqAlarmById(id);
     }
 
+    @Override
+    public List<EffiTqAlarm> queryInOutFenceData(Long id) {
+        EffiWork work = effiWorkMapper.selectEffiWorkById(id);// 查询工作
+        List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
+        String startTime = DateUtils.dateTime(work.getStartTime());
+        String endTime = DateUtils.dateTime(work.getEndTime());
+        String fenceName = work.getFenceName();
+        QueryAlarmDTO queryDto = new QueryAlarmDTO();
+        queryDto.setStartTime(startTime);
+        queryDto.setEndTime(endTime);
+        queryDto.setAlarmMsg(fenceName);// 围栏
+        List<String> imeis = devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList());
+        List<String> alarmTypes = new ArrayList<>();
+        alarmTypes.add(alram_type_infece);
+        alarmTypes.add(alram_type_outfece);
+        queryDto.setAlarmTypes(alarmTypes);
+        queryDto.setImeis(imeis);
+        return effiTqAlarmMapper.queryEarlyInFence(queryDto);
+    }
 
 
 }

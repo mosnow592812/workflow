@@ -64,7 +64,7 @@ export default {
     setOptions({ expectedData, actualData } = {}) {
       this.chart.setOption({
         xAxis: {
-          data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          data: ['2025-10-1', '2025-10-2', '2025-10-3', '2025-10-4', '2025-10-5', '2025-10-6', '2025-10-7', '2025-10-8'],
           boundaryGap: false,
           axisTick: {
             show: false

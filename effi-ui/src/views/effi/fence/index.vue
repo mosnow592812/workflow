@@ -22,7 +22,7 @@
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-		<el-button type="danger" icon="el-icon-plus" @click="goSync" size="mini">去同步</el-button>
+        <el-button type="danger" v-hasPermi="['eiif:fence:add']" icon="el-icon-plus" @click="goSync" size="mini">去同步</el-button>
       </el-form-item>
     </el-form>
 
@@ -99,7 +99,7 @@
       </el-table-column>
       <el-table-column label="用户ID" align="center" prop="userId" />
       <!-- <el-table-column label="验证类型" align="center" prop="validFlag" /> -->
-      <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -108,15 +108,15 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['eiif:fence:edit']"
           >修改</el-button>
-          <el-button
+          <!-- <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['eiif:fence:remove']"
-          >删除</el-button>
+          >删除</el-button> -->
         </template>
-      </el-table-column> -->
+      </el-table-column>
     </el-table>
 
     <pagination
@@ -156,9 +156,9 @@
                 </baidu-map>
           <!-- </template> -->
         </el-form-item>
-<!--
+
         <el-form-item label="类型" prop="shape">
-            <el-select v-model="form.shape" placeholder="请选择类型">
+            <el-select v-model="form.shape" disabled placeholder="请选择类型">
               <el-option
                   v-for="(value, key, index) in shapeDict"
                   :key="key"
@@ -168,19 +168,21 @@
             </el-select>
         </el-form-item>
 
-
-        <el-form-item label="用户ID" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户ID" />
+        <el-form-item label="围栏面积" prop="userId">
+          <el-input v-model="form.fenceArea" placeholder="请输入围栏的面积" />
         </el-form-item>
+        <!-- <el-form-item label="用户ID" prop="userId">
+          <el-input v-model="form.userId" disabled placeholder="请输入用户ID" />
+        </el-form-item> -->
 
-        <el-form-item label="验证类型" prop="validFlag">
+        <!-- <el-form-item label="验证类型" prop="validFlag">
           <el-input v-model="form.validFlag" placeholder="请输入验证类型" />
         </el-form-item> -->
       </el-form>
-      <!-- <div slot="footer" class="dialog-footer">
+      <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
-      </div> -->
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -331,7 +333,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
-            updateFence(this.form).then(response => {
+            updateFence({id: this.form.id,fenceArea: this.form.fenceArea}).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
