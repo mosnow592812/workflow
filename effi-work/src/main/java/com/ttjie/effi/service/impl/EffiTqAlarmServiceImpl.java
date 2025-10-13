@@ -114,19 +114,18 @@ public class EffiTqAlarmServiceImpl implements IEffiTqAlarmService {
     public List<EffiTqAlarm> queryInOutFenceData(Long id) {
         EffiWork work = effiWorkMapper.selectEffiWorkById(id);// 查询工作
         List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
-        String startTime = DateUtils.dateTime(work.getStartTime());
-        String endTime = DateUtils.dateTime(work.getEndTime());
+        String startTime = DateUtils.dateTime(work.getStartTime()) + " 00:00:00";
+        String endTime = DateUtils.dateTime(work.getEndTime()) + " 23:59:59";
         String fenceName = work.getFenceName();
         QueryAlarmDTO queryDto = new QueryAlarmDTO();
         queryDto.setStartTime(startTime);
         queryDto.setEndTime(endTime);
         queryDto.setAlarmMsg(fenceName);// 围栏
-        List<String> imeis = devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList());
         List<String> alarmTypes = new ArrayList<>();
         alarmTypes.add(alram_type_infece);
         alarmTypes.add(alram_type_outfece);
         queryDto.setAlarmTypes(alarmTypes);
-        queryDto.setImeis(imeis);
+        queryDto.setImeis(devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList()));
         return effiTqAlarmMapper.queryEarlyInFence(queryDto);
     }
 

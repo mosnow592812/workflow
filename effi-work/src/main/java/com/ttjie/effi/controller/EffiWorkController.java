@@ -2,6 +2,14 @@ package com.ttjie.effi.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ttjie.effi.domain.EffiTqAlarm;
+import com.ttjie.effi.domain.EffiTraStop;
+import com.ttjie.effi.domain.EffiTraTrip;
+import com.ttjie.effi.dto.EffiWorkAnalyzeDTO;
+import com.ttjie.effi.service.IEffiTqAlarmService;
+import com.ttjie.effi.service.IEffiTraStopService;
+import com.ttjie.effi.service.IEffiTraTripService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +39,15 @@ public class EffiWorkController extends BaseController
 {
     @Autowired
     protected IEffiWorkService effiWorkService;
+
+    @Autowired
+    protected IEffiTqAlarmService effiTqAlarmService;
+
+    @Autowired
+    protected IEffiTraTripService effiTraTripService;
+
+    @Autowired
+    protected IEffiTraStopService effiTraStopService;
 
     /**
      * 查询工作内容（员工/工种/围栏）列表
@@ -130,5 +147,27 @@ public class EffiWorkController extends BaseController
     public AjaxResult fetcheffi_tq_fenceDict()
     {
         return success(effiWorkService.fetchDict("effi_tq_fence"));
+    }
+
+    /**
+     * 获取工作分析数据
+     * @param id
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('effi:work:query')")
+    @GetMapping(value = "/queryWorkAnalyzeInfo/{id}")
+    public AjaxResult getWorkAnalyzeInfo(@PathVariable("id") Long id)
+    {
+        EffiWorkAnalyzeDTO analyzeDTO = new EffiWorkAnalyzeDTO();
+        // 查询工作的
+        List<EffiTqAlarm> list = effiTqAlarmService.queryInOutFenceData(id);// 警告数据
+        // 查询当日行程及行程统计数据：总行程（总时间、总里程）
+        List<EffiTraTrip> tripList = effiTraTripService.queryTripData(id);
+        // 查询当日工作停留数据
+        List<EffiTraStop> stopList = effiTraStopService.queryStopData(id);
+        analyzeDTO.setAlarmList(list);
+        analyzeDTO.setStopList(stopList);
+        analyzeDTO.setTripList(tripList);
+        return success(analyzeDTO);
     }
 }

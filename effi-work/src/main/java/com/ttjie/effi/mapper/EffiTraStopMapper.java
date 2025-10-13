@@ -2,6 +2,7 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTraStop;
+import com.ttjie.effi.dto.QueryTripDTO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
@@ -59,4 +60,6 @@ public interface EffiTraStopMapper
      * @return 结果
      */
     public int deleteEffiTraStopByIds(Long[] ids);
+
+    public List<EffiTraStop> queryStopData(QueryTripDTO queryTripDTO);
 }

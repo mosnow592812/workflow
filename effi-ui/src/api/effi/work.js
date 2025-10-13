@@ -63,3 +63,11 @@ export function getWorkeffi_tq_fence() {
     method: 'get'
   })
 }
+
+// 查询当前工作分析数据
+export function queryWorkAnalyzeInfo(id) {
+  return request({
+    url: '/effi/work/queryWorkAnalyzeInfo/' + id,
+    method: 'get'
+  })
+}

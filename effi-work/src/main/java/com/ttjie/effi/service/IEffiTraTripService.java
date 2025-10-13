@@ -58,6 +58,11 @@ public interface IEffiTraTripService
      */
     public int deleteEffiTraTripById(Long id);
 
-
+    /**
+     * 查询当前工作行程数据
+     * @param id
+     * @return
+     */
+    public List<EffiTraTrip> queryTripData(Long id);
 
 }

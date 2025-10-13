@@ -98,4 +98,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <select id="queryStopData" parameterType="com.ttjie.effi.dto.QueryTripDTO" resultMap="EffiTraStopResult">
+        <include refid="selectEffiTraStopVo"/>
+        where imei in
+        <foreach collection="imeis" item="imei" open="(" separator="," close=")">
+            #{imei}
+        </foreach>
+        and start_time between #{startTime} and #{endTime}
+        order by start_time asc
+    </select>
 </mapper>

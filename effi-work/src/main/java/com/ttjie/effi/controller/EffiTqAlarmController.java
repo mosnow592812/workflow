@@ -102,12 +102,4 @@ public class EffiTqAlarmController extends BaseController
         return toAjax(effiTqAlarmService.deleteEffiTqAlarmByIds(ids));
     }
 
-    @PreAuthorize("@ss.hasPermi('effi:tq_alarm:list')")
-    @GetMapping("/queryInOutFenceData/{id}")
-    public TableDataInfo queryInOutFenceData(@PathVariable("id") Long id)
-    {
-        startPage();
-        List<EffiTqAlarm> list = effiTqAlarmService.queryInOutFenceData(id);
-        return getDataTable(list);
-    }
 }

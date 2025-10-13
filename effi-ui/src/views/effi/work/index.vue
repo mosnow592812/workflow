@@ -191,8 +191,8 @@
         <el-progress type="circle" :percentage="duration" color="#f56c6c"></el-progress>
       </div>
       <div v-else>
-        <div v-for="(item,deviceName) in processedData" :key="imei">
-          <el-descriptions :title="deviceName + '---工作数据统计'">
+        <div v-for="(item,deviceName) in processedData" :key="deviceName">
+          <el-descriptions :title="deviceName">
               <el-descriptions-item label="设备名">石景山捡垃圾一 77903</el-descriptions-item>
               <el-descriptions-item label="手机号">18100000000</el-descriptions-item>
               <el-descriptions-item label="居住地">苏州市</el-descriptions-item>
@@ -284,8 +284,8 @@
   </div>
 </template>
 <script>
-import { listWork, getWork, delWork, addWork, updateWork, getWorkeffi_type, getWorkeffi_tq_devices, getWorkeffi_tq_fence  } from "@/api/effi/work";
-import {getQueryAlarmData} from '@/api/effi/tq_alarm'
+import { listWork, getWork, delWork, addWork, updateWork, getWorkeffi_type,
+  getWorkeffi_tq_devices, getWorkeffi_tq_fence, queryWorkAnalyzeInfo  } from "@/api/effi/work";
 
 export default {
   name: "Work",
@@ -505,22 +505,25 @@ export default {
       // 处理数据
       var devices = []
       var doneData = {}
-      getQueryAlarmData(row.id).then(response=>{
+      queryWorkAnalyzeInfo(row.id).then(response=>{
         let data = response.rows
+        console.log(data)
         if(data.length > 0){
-          data.forEach(item=>{
-            const deviceName = item.deviceName
-            if(!doneData[deviceName]){
-              doneData[deviceName] = {}
-            }
-            const date = item.alarmTime.split(' ')[0] // 截取日期
-            if(!doneData[deviceName][date]){
-              doneData[deviceName][date] = []
-            }
-            doneData[deviceName][date].push(item)
-          })
-          this.processedData = doneData
-          console.log(doneData)
+          // data.forEach(item=>{
+          //   const deviceName = item.deviceName
+          //   if(!doneData[deviceName]){
+          //     doneData[deviceName] = {}
+          //   }
+          //   const date = item.alarmTime.split(' ')[0] // 截取日期
+          //   if(!doneData[deviceName][date]){
+          //     // doneData[deviceName][date] = []
+          //     doneData[deviceName][date] = {} // 尝试存对象记录提醒次数、统计时间总数
+          //   }
+
+          //   // doneData[deviceName][date].push(item)
+          // })
+          // this.processedData = doneData
+          // console.log(doneData)
         }
       })
     }

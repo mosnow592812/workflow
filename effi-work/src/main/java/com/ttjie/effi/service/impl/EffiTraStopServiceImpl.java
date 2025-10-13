@@ -1,11 +1,18 @@
 package com.ttjie.effi.service.impl;
 
-import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import com.ttjie.effi.mapper.EffiTraStopMapper;
+import com.ttjie.common.utils.DateUtils;
+import com.ttjie.effi.domain.EffiTqDevices;
 import com.ttjie.effi.domain.EffiTraStop;
+import com.ttjie.effi.domain.EffiWork;
+import com.ttjie.effi.dto.QueryTripDTO;
+import com.ttjie.effi.mapper.EffiTqDevicesMapper;
+import com.ttjie.effi.mapper.EffiTraStopMapper;
+import com.ttjie.effi.mapper.EffiWorkMapper;
 import com.ttjie.effi.service.IEffiTraStopService;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 工牌轨迹停留数据Service业务层处理
@@ -16,7 +23,10 @@ public class EffiTraStopServiceImpl implements IEffiTraStopService
 {
     @Autowired
     protected EffiTraStopMapper effiTraStopMapper;
-
+    @Autowired
+    protected EffiWorkMapper effiWorkMapper;
+    @Autowired
+    protected EffiTqDevicesMapper effiTqDevicesMapper;
     /**
      * 查询工牌轨迹停留数据
      * 
@@ -89,6 +99,23 @@ public class EffiTraStopServiceImpl implements IEffiTraStopService
         return effiTraStopMapper.deleteEffiTraStopById(id);
     }
 
+    /**
+     * 查询当日工作停留数据
+     * @param id
+     * @return
+     */
+    @Override
+    public List<EffiTraStop> queryStopData(Long id) {
+        EffiWork work = effiWorkMapper.selectEffiWorkById(id);// 查询工作
+        List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
+        String startTime = DateUtils.dateTime(work.getStartTime()) + " 00:00:00";
+        String endTime = DateUtils.dateTime(work.getEndTime()) + " 23:59:59";
+        QueryTripDTO tripDTO = new QueryTripDTO();
+        tripDTO.setStartTime(startTime);
+        tripDTO.setEndTime(endTime);
+        tripDTO.setImeis(devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList()));
+        return effiTraStopMapper.queryStopData(tripDTO);
+    }
 
 
 }

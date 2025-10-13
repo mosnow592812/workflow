@@ -1,7 +1,14 @@
 package com.ttjie.effi.service.impl;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 import com.ttjie.common.utils.DateUtils;
+import com.ttjie.effi.domain.EffiTqDevices;
+import com.ttjie.effi.domain.EffiWork;
+import com.ttjie.effi.dto.QueryTripDTO;
+import com.ttjie.effi.mapper.EffiTqDevicesMapper;
+import com.ttjie.effi.mapper.EffiWorkMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ttjie.effi.mapper.EffiTraTripMapper;
@@ -17,6 +24,10 @@ public class EffiTraTripServiceImpl implements IEffiTraTripService
 {
     @Autowired
     protected EffiTraTripMapper effiTraTripMapper;
+    @Autowired
+    protected EffiWorkMapper effiWorkMapper;
+    @Autowired
+    protected EffiTqDevicesMapper effiTqDevicesMapper;
 
     /**
      * 查询工牌行程数据
@@ -92,6 +103,23 @@ public class EffiTraTripServiceImpl implements IEffiTraTripService
         return effiTraTripMapper.deleteEffiTraTripById(id);
     }
 
+    /**
+     * 查询当前工作行程数据
+     * @param id
+     * @return
+     */
+    @Override
+    public List<EffiTraTrip> queryTripData(Long id) {
+        EffiWork work = effiWorkMapper.selectEffiWorkById(id);// 查询工作
+        List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
+        String startTime = DateUtils.dateTime(work.getStartTime()) + " 00:00:00";
+        String endTime = DateUtils.dateTime(work.getEndTime()) + " 23:59:59";
+        QueryTripDTO  tripDTO = new QueryTripDTO();
+        tripDTO.setStartTime(startTime);
+        tripDTO.setEndTime(endTime);
+        tripDTO.setImeis(devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList()));
+        return effiTraTripMapper.queryTripData(tripDTO);
+    }
 
 
 }

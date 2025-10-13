@@ -58,6 +58,10 @@ public interface IEffiTraStopService
      */
     public int deleteEffiTraStopById(Long id);
 
-
-
+    /**
+     * 查询当日工作停留数据
+     * @param id
+     * @return
+     */
+    public List<EffiTraStop> queryStopData(Long id);
 }

@@ -26,6 +26,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="type"    column="type"    />
         <result property="updateTime"    column="update_time"    />
     </resultMap>
+
     <sql id="selectEffiTraTripVo">
         select id, tq_id, imei, device_name, create_time, start_time, end_time, start_addr, end_addr, start_latitude, start_longitude, end_latitude, end_longitude, highest_speed, average_speed, mileage, total_time, total_loc_num, type, update_time
         from effi_tra_trip
@@ -129,4 +130,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <select id="queryTripData" parameterType="com.ttjie.effi.dto.QueryTripDTO" resultMap="EffiTraTripResult">
+        <include refid="selectEffiTraTripVo"/>
+        where imei in
+        <foreach collection="imeis" item="imei" open="(" separator="," close=")">
+            #{imei}
+        </foreach>
+        and start_time between #{startTime} and #{endTime}
+        order by start_time asc
+    </select>
 </mapper>
