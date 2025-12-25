@@ -26,7 +26,7 @@ import com.ttjie.common.core.page.TableDataInfo;
  *
  * @author ttjie
  */
-@RequestMapping("/eiif/effi_type")
+@RequestMapping("/effi/effi_type")
 public class EffiTypeController extends BaseController
 {
     @Autowired
@@ -35,7 +35,7 @@ public class EffiTypeController extends BaseController
     /**
      * 查询工种类型列表
      */
-    @PreAuthorize("@ss.hasPermi('eiif:effi_type:list')")
+    @PreAuthorize("@ss.hasPermi('effi:effi_type:list')")
     @GetMapping("/list")
     public TableDataInfo list(EffiType effiType)
     {
@@ -47,7 +47,7 @@ public class EffiTypeController extends BaseController
     /**
      * 导出工种类型列表
      */
-    @PreAuthorize("@ss.hasPermi('eiif:effi_type:export')")
+    @PreAuthorize("@ss.hasPermi('effi:effi_type:export')")
     @Log(title = "工种类型", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, EffiType effiType)
@@ -60,7 +60,7 @@ public class EffiTypeController extends BaseController
     /**
      * 获取工种类型详细信息
      */
-    @PreAuthorize("@ss.hasPermi('eiif:effi_type:query')")
+    @PreAuthorize("@ss.hasPermi('effi:effi_type:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -70,7 +70,7 @@ public class EffiTypeController extends BaseController
     /**
      * 新增工种类型
      */
-    @PreAuthorize("@ss.hasPermi('eiif:effi_type:add')")
+    @PreAuthorize("@ss.hasPermi('effi:effi_type:add')")
     @Log(title = "工种类型", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody EffiType effiType)
@@ -81,7 +81,7 @@ public class EffiTypeController extends BaseController
     /**
      * 修改工种类型
      */
-    @PreAuthorize("@ss.hasPermi('eiif:effi_type:edit')")
+    @PreAuthorize("@ss.hasPermi('effi:effi_type:edit')")
     @Log(title = "工种类型", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody EffiType effiType)
@@ -92,7 +92,7 @@ public class EffiTypeController extends BaseController
     /**
      * 删除工种类型
      */
-    @PreAuthorize("@ss.hasPermi('eiif:effi_type:remove')")
+    @PreAuthorize("@ss.hasPermi('effi:effi_type:remove')")
     @Log(title = "工种类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

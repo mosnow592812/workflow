@@ -221,5 +221,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			#{userId}
         </foreach> 
  	</delete>
+
+	<select id="selectUsersInDeptExcludingManager" parameterType="Long" resultMap="SysUserResult">
+		SELECT u.nick_name,u.user_id FROM sys_user u JOIN sys_dept d ON u.dept_id = d.dept_id
+		WHERE d.dept_id = #{deptId}  AND u.nick_name != d.leader
+	</select>
 	
 </mapper> 

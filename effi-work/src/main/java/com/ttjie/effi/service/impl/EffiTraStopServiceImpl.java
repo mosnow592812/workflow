@@ -151,6 +151,4 @@ public class EffiTraStopServiceImpl implements IEffiTraStopService
         }
         return effiTraStopList;
     }
-
-
 }

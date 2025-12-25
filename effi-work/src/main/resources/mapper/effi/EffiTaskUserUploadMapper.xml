@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiTaskUserUploadMapper">
+    
+    <resultMap type="com.ttjie.effi.domain.EffiTaskUserUpload" id="EffiTaskUserUploadResult">
+        <result property="photoId"    column="photo_id"    />
+        <result property="jobId"    column="job_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="photoPath"    column="photo_path"    />
+    </resultMap>
+    <sql id="selectEffiTaskUserUploadVo">
+        select photo_id, job_id, user_id, photo_path
+        from effi_task_user_upload
+    </sql>
+
+    <select id="selectEffiTaskUserUploadList" parameterType="EffiTaskUserUpload" resultMap="EffiTaskUserUploadResult">
+        <include refid="selectEffiTaskUserUploadVo"/>
+        <where>  
+            <if test="jobId != null  and jobId != ''"> and job_id = #{jobId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="photoPath != null  and photoPath != ''"> and photo_path = #{photoPath}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiTaskUserUploadByPhotoId" parameterType="Long" resultMap="EffiTaskUserUploadResult">
+        <include refid="selectEffiTaskUserUploadVo"/>
+        where photo_id = #{photoId}
+    </select>
+        
+    <insert id="insertEffiTaskUserUpload" parameterType="EffiTaskUserUpload">
+        insert into effi_task_user_upload
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="photoId != null">photo_id,</if>
+            <if test="jobId != null and jobId != ''">job_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="photoPath != null and photoPath != ''">photo_path,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="photoId != null">#{photoId},</if>
+            <if test="jobId != null and jobId != ''">#{jobId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="photoPath != null and photoPath != ''">#{photoPath},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiTaskUserUpload" parameterType="EffiTaskUserUpload">
+        update effi_task_user_upload
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="jobId != null and jobId != ''">job_id = #{jobId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="photoPath != null and photoPath != ''">photo_path = #{photoPath},</if>
+        </trim>
+        where photo_id = #{photoId}
+    </update>
+
+    <delete id="deleteEffiTaskUserUploadByPhotoId" parameterType="Long">
+        delete from effi_task_user_upload where photo_id = #{photoId}
+    </delete>
+
+    <delete id="deleteEffiTaskUserUploadByPhotoIds" parameterType="String">
+        delete from effi_task_user_upload where photo_id in 
+        <foreach item="photoId" collection="array" open="(" separator="," close=")">
+            #{photoId}
+        </foreach>
+    </delete>
+</mapper>

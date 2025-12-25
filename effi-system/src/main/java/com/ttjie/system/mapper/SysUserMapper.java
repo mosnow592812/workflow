@@ -124,4 +124,7 @@ public interface SysUserMapper
      * @return 结果
      */
     public SysUser checkEmailUnique(String email);
+
+
+    List<SysUser> selectUsersInDeptExcludingManager(@io.lettuce.core.dynamic.annotation.Param("deptId") Long deptId);
 }

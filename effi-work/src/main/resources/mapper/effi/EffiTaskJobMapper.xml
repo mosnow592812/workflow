@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiTaskJobMapper">
+    
+    <resultMap type="com.ttjie.effi.domain.EffiTaskJob" id="EffiTaskJobResult">
+        <result property="id"    column="id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="jobId"    column="job_id"    />
+        <result property="jobName"    column="job_name"    />
+    </resultMap>
+    <sql id="selectEffiTaskJobVo">
+        select id, task_id, job_id, job_name
+        from effi_task_job
+    </sql>
+
+    <select id="selectEffiTaskJobList" parameterType="EffiTaskJob" resultMap="EffiTaskJobResult">
+        <include refid="selectEffiTaskJobVo"/>
+        <where>  
+            <if test="taskId != null  and taskId != ''"> and task_id = #{taskId}</if>
+            <if test="jobId != null  and jobId != ''"> and job_id = #{jobId}</if>
+            <if test="jobName != null  and jobName != ''"> and job_name = #{jobName}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiTaskJobById" parameterType="Long" resultMap="EffiTaskJobResult">
+        <include refid="selectEffiTaskJobVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiTaskJob" parameterType="EffiTaskJob" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_task_job
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null and taskId != ''">task_id,</if>
+            <if test="jobId != null and jobId != ''">job_id,</if>
+            <if test="jobName != null  and jobName != ''"> job_name </if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null and taskId != ''">#{taskId},</if>
+            <if test="jobId != null and jobId != ''">#{jobId},</if>
+            <if test="jobName != null and jobName != ''">#{jobName}</if>
+         </trim>
+    </insert>
+
+    <!--  批量插入  -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into effi_task_job(task_id,job_id,job_name)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{taskId},#{jobId},#{jobName})
+        </foreach>
+    </insert>
+
+    <update id="updateEffiTaskJob" parameterType="EffiTaskJob">
+        update effi_task_job
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="taskId != null and taskId != ''">task_id = #{taskId},</if>
+            <if test="jobId != null and jobId != ''">job_id = #{jobId},</if>
+            <if test="jobName != null  and jobName != ''"> and job_name = #{jobName}</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiTaskJobById" parameterType="Long">
+        delete from effi_task_job where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiTaskJobByIds" parameterType="String">
+        delete from effi_task_job where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

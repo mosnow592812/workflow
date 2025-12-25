@@ -540,4 +540,9 @@ public class SysUserServiceImpl implements ISysUserService
         }
         return successMsg.toString();
     }
+
+    public List<SysUser> getUsersInCurrentDeptExcludingManager() {
+        Long currentUserDeptId = SecurityUtils.getLoginUser().getUser().getDeptId();
+        return userMapper.selectUsersInDeptExcludingManager(currentUserDeptId);
+    }
 }

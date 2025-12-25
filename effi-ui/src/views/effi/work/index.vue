@@ -657,8 +657,8 @@ export default {
                   //   aa.push({type: 'in_fence',time:item.alarmTime})
                   // }
                 }
-
-                if(item.alarmType === 'out_fence'){
+                console.log(aa)
+                if(aa.length > 0 && item.alarmType === 'out_fence'){
                   let inTime = aa[aa.length - 1].time.split(' ')[0]
                   let outTime = item.alarmTime.split(' ')[0]
                   doneData[deviceName][date].outFenceCount++
