@@ -48,18 +48,24 @@
                     tab.fence_id=effi_work.space_id		 ) fenceArea
         from effi_work
     </sql>
+    <sql id="effiWorkOnly">
+        select id,title,type_id,device_id,space_id,start_time,end_time,remark,create_by,create_time,update_by,del_flag,status
+        from effi_work
+    </sql>
 
     <select id="selectEffiWorkList" parameterType="EffiWork" resultMap="EffiWorkResult">
         <include refid="selectEffiWorkVo"/>
         <where>
             <if test="title != null  and title != ''"> and title = #{title}</if>
             <if test="typeId != null "> and type_id = #{typeId}</if>
-            <if test="deviceId != null "> and device_id = #{deviceId}</if>
-            <if test="spaceId != null "> and space_id = #{spaceId}</if>
+            <if test="deviceId != null "> and device_id like concat('%', #{deviceId}, '%')</if>
+            <if test="spaceId != null "> and space_id like concat('%', #{spaceId}, '%')</if>
             <if test="startTime != null "> and start_time = #{startTime}</if>
             <if test="endTime != null "> and end_time = #{endTime}</if>
             <if test="status != null "> and status = #{status}</if>
+            and del_flag = 0
         </where>
+        order by id desc
     </select>
 
     <select id="selectEffiWorkById" parameterType="Long" resultMap="EffiWorkResult">
@@ -126,4 +132,20 @@
             #{id}
         </foreach>
     </delete>
+
+    <update id="updateWorkToFinshed" parameterType="Long">
+        update effi_work set status = 1 where id = #{id}
+    </update>
+    <select id="queryLastWork" resultMap="EffiWorkResult">
+        <include refid="effiWorkOnly" />
+        order by id desc limit 1
+    </select>
+
+    <insert id="batchInsert">
+        insert into effi_work(title,type_id,device_id,space_id,start_time,end_time,remark,create_time,del_flag,status)
+        values
+        <foreach collection="workList" item="work" separator=",">
+            (#{work.title},#{work.typeId},#{work.deviceId},#{work.spaceId},#{work.startTime},#{work.endTime},#{work.remark},#{work.createTime},0,0)
+        </foreach>
+    </insert>
 </mapper>

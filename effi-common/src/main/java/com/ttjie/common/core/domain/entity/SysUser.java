@@ -95,6 +95,16 @@ public class SysUser extends BaseEntity
     /** deviceName */
     private String deviceName;
 
+    /** wechat_openid */
+    private String wechatOpenid;
+
+    public String getWechatOpenid() {
+        return wechatOpenid;
+    }
+
+    public void setWechatOpenid(String wechatOpenid) {
+        this.wechatOpenid = wechatOpenid;
+    }
 
     public String getDeviceName() {
         return deviceName;
@@ -344,6 +354,7 @@ public class SysUser extends BaseEntity
                 .append("dept", getDept())
                 .append("imei", getImei())
                 .append("deviceName", getDeviceName())
+                .append("wechatOpenid", getWechatOpenid())
                 .toString();
     }
 }

@@ -142,11 +142,17 @@ public class EffiWorkController extends BaseController
     /**
      * 获取字典,公用
      */
+//    @PreAuthorize("@ss.hasPermi('effi:work:add')")
+//    @GetMapping(value = "/effi_tq_fence/dict")
+//    public AjaxResult fetcheffi_tq_fenceDict()
+//    {
+//        return success(effiWorkService.fetchDict("effi_tq_fence"));
+//    }
     @PreAuthorize("@ss.hasPermi('effi:work:add')")
     @GetMapping(value = "/effi_tq_fence/dict")
     public AjaxResult fetcheffi_tq_fenceDict()
     {
-        return success(effiWorkService.fetchDict("effi_tq_fence"));
+        return success(effiWorkService.fetchDict("effi_space"));
     }
 
     /**
@@ -166,8 +172,8 @@ public class EffiWorkController extends BaseController
         // 查询当日工作停留数据
         List<EffiTraStop> stopList = effiTraStopService.queryStopData(id);
         analyzeDTO.setAlarmList(list);
-        analyzeDTO.setStopList(stopList);
         analyzeDTO.setTripList(tripList);
+        analyzeDTO.setStopList(stopList);
         return success(analyzeDTO);
     }
 }

@@ -59,4 +59,11 @@ public interface EffiTqFenceMapper
      * @return 结果
      */
     public int deleteEffiTqFenceByIds(Long[] ids);
+
+    /**
+     * 根据fenceId查询围栏数据
+     * @param fenceId
+     * @return
+     */
+    public EffiTqFence selectEffiTqFenceByFenceId(Long fenceId);
 }

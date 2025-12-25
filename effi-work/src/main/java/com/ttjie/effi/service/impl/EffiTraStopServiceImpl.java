@@ -1,16 +1,19 @@
 package com.ttjie.effi.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ttjie.common.utils.DateUtils;
-import com.ttjie.effi.domain.EffiTqDevices;
-import com.ttjie.effi.domain.EffiTraStop;
-import com.ttjie.effi.domain.EffiWork;
+import com.ttjie.effi.domain.*;
+import com.ttjie.effi.dto.FenceSet;
 import com.ttjie.effi.dto.QueryTripDTO;
-import com.ttjie.effi.mapper.EffiTqDevicesMapper;
-import com.ttjie.effi.mapper.EffiTraStopMapper;
-import com.ttjie.effi.mapper.EffiWorkMapper;
+import com.ttjie.effi.mapper.*;
 import com.ttjie.effi.service.IEffiTraStopService;
+import com.ttjie.effi.utils.CheckFenceUtils;
+import com.ttjie.effi.utils.ElectronicFenceUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +30,10 @@ public class EffiTraStopServiceImpl implements IEffiTraStopService
     protected EffiWorkMapper effiWorkMapper;
     @Autowired
     protected EffiTqDevicesMapper effiTqDevicesMapper;
+    @Autowired
+    protected EffiTqFenceMapper effiTqFenceMapper;
+    @Autowired
+    protected EffiSpaceMapper spaceMapper;
     /**
      * 查询工牌轨迹停留数据
      * 
@@ -48,6 +55,7 @@ public class EffiTraStopServiceImpl implements IEffiTraStopService
     @Override
     public List<EffiTraStop> selectEffiTraStopList(EffiTraStop effiTraStop)
     {
+        System.out.println(effiTraStop.getStartTime()+"----------"+effiTraStop.getEndTime());
         return effiTraStopMapper.selectEffiTraStopList(effiTraStop);
     }
 
@@ -107,14 +115,41 @@ public class EffiTraStopServiceImpl implements IEffiTraStopService
     @Override
     public List<EffiTraStop> queryStopData(Long id) {
         EffiWork work = effiWorkMapper.selectEffiWorkById(id);// 查询工作
-        List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
-        String startTime = DateUtils.dateTime(work.getStartTime()) + " 00:00:00";
-        String endTime = DateUtils.dateTime(work.getEndTime()) + " 23:59:59";
-        QueryTripDTO tripDTO = new QueryTripDTO();
-        tripDTO.setStartTime(startTime);
-        tripDTO.setEndTime(endTime);
-        tripDTO.setImeis(devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList()));
-        return effiTraStopMapper.queryStopData(tripDTO);
+        // 查询工作绑定围栏的经纬度坐标点集合
+
+        List<EffiTraStop> effiTraStopList = new ArrayList<EffiTraStop>();
+        List<EffiSpace> spaceList = spaceMapper.selectListByIds(work.getSpaceId());
+
+        for (EffiSpace space: spaceList) {
+            EffiTqFence fence = effiTqFenceMapper.selectEffiTqFenceByFenceId(space.getFenceId());
+            ObjectMapper objectMapper = new ObjectMapper();
+            List<FenceSet> fenceJson;
+            QueryTripDTO tripDTO = new QueryTripDTO();
+            try {
+                fenceJson = objectMapper.readValue(fence.getFenceJson(),
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, FenceSet.class));
+                // 查询出当前工作时间内停留经纬达坐标
+                List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
+                String startTime = DateUtils.dateTime(work.getStartTime()) + " 00:00:00";
+                String endTime = DateUtils.dateTime(work.getEndTime()) + " 23:59:59";
+                tripDTO.setStartTime(startTime);
+                tripDTO.setEndTime(endTime);
+                tripDTO.setImeis(devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList()));
+                // 遍历停留坐标点是否位于绑定的围栏中
+                ElectronicFenceUtils checkFenceUtils = new ElectronicFenceUtils();
+                for (EffiTraStop traStop: effiTraStopMapper.queryStopData(tripDTO)){
+                    CheckFenceUtils.FenceCheckResult rayResult = CheckFenceUtils.isPointInFenceWithCoordinateCheck(
+                            new FenceSet(Double.parseDouble(traStop.getLongitude()),Double.parseDouble(traStop.getLatitude())), fenceJson);
+                    if(rayResult.isInFence()){
+                        effiTraStopList.add(traStop);
+                    }
+                    rayResult.printDebugInfo();
+                }
+            } catch (JsonProcessingException e) {
+                e.printStackTrace();
+            }
+        }
+        return effiTraStopList;
     }
 
 

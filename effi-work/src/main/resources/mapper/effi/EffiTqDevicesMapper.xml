@@ -34,7 +34,7 @@
 
     <select id="selectListByIds" parameterType="String" resultMap="EffiTqDevicesResult">
         <include refid="selectEffiTqDevicesVo"/>
-        where id in (${id})
+        where id in (${ids})
     </select>
 
     <select id="selectEffiTqDevicesById" parameterType="Long" resultMap="EffiTqDevicesResult">

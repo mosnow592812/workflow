@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ttjie.effi.domain.EffiWork;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 工作内容（员工/工种/围栏）Mapper接口
@@ -60,6 +61,17 @@ public interface EffiWorkMapper
      * @return 结果
      */
     public int deleteEffiWorkByIds(Long[] ids);
+
+    /**
+     * 更新工作状态
+     * @param id
+     */
+    public void updateWorkToFinshed(Long id);
+
+    public EffiWork queryLastWork();
+
+    public void batchInsert(@Param("workList") List<EffiWork> workList);
+
     /**
      * 获取表字典数据 可能要添加数据权限？
      * @return
@@ -81,4 +93,8 @@ public interface EffiWorkMapper
     @org.apache.ibatis.annotations.Select("select fence_id, fence_name from effi_tq_fence")
     @org.apache.ibatis.annotations.ResultType(java.util.Map.class)
     java.util.List<java.util.Map<String, Object>> fetcheffi_tq_fenceDict();
+
+    @org.apache.ibatis.annotations.Select("select id, title,fence_id from effi_space")
+    @org.apache.ibatis.annotations.ResultType(java.util.Map.class)
+    java.util.List<java.util.Map<String, Object>> fetcheffi_tq_spaceDict();
 }

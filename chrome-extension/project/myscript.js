@@ -1,7 +1,7 @@
 var commUserId = 3618609;
 var token = 'eyJhbGciOiJIUzUxMiJ9.eyJsb2dpbl91c2VyX2tleSI6ImFmN2MzMDBmLTI5NDMtNDAyNC1iOWNkLTE4ZGM0NGE5M2UzYiJ9.Myaj1Nc1r2VqXutwsJO6hy72EQd3rhZBF9t9K0paWioa6d-yM3eFp4_gIRQBY7atUKhzse1jo0ApJaCg9nVmaQ';
 // var DATA_HOST = 'http://192.168.1.28:9001';
-var DATA_HOST = 'http://192.168.2.185:9001'
+var DATA_HOST = 'http://192.168.1.23:9001'
 var startTime = '2024-10-31 23:59:59';
 var endTime = '2025-03-28 23:59:59';
 var imei = ['868755131228918','868755131225328','868755131229130'];
@@ -167,7 +167,9 @@ function asyncFenceList() {
     asyncTraDataBtn.click(function(){
         console.log('轨迹数据')
         var token = getCookie('token');
-        this.imei.map(i=>{
+
+        imei.forEach(i=>{
+                console.log(i)
             $.ajax({
                 url: 'https://www.tutuiot.com/cassandra/getGpsHis?token='
                     +token+'&pageSize=10000&startTime='+startTime+'&endTime='+endTime+'&imei='

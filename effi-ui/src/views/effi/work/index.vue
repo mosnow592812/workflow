@@ -33,9 +33,9 @@
         <el-select v-model="queryParams.spaceId" filterable placeholder="请选择工作场地">
           <el-option
             v-for="dict in effi_tq_fence"
-            :key="dict.fence_id"
-            :label="dict.fence_name"
-            :value="dict.fence_id"
+            :key="dict.title"
+            :label="dict.title"
+            :value="dict.id"
           />
         </el-select>
       </el-form-item>
@@ -119,14 +119,24 @@
       <!-- <el-table-column label="工种职责" align="center" prop="job"/> -->
       <el-table-column label="设备名称" align="center" prop="deviceName" width="130">
         <template slot-scope="scope">
-          <el-tooltip class="item" effect="dark" :content="dd"
-                      v-for="dd in scope.row.deviceName" placement="right-end">
-            <el-tag type="success" size="mini"
-                    hit>{{dd}}</el-tag>
+          <el-tooltip class="item" effect="dark" :content="dd" v-for="dd in scope.row.deviceName" :key="dd.id" placement="right-end">
+            <el-tag type="success" size="mini" hit>{{dd}}</el-tag>
           </el-tooltip>
         </template>
       </el-table-column>
-      <el-table-column label="围栏名称" align="center" prop="fenceName" />
+      <el-table-column label="工作围栏" align="center" prop="fenceName">
+        <template slot-scope="scope">
+          <el-dropdown trigger="hover">
+            <span class="el-dropdown-link">
+              {{scope.row.title}}<i v-if="scope.row.spaceList != null" class="el-icon-arrow-down el-icon--right"></i>
+            </span>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item v-for="item in scope.row.spaceList" :key="item.id">{{item.title}}</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
+
+        </template>
+      </el-table-column>
       <el-table-column label="预计天数" align="center" width="100">
         <template slot-scope="scope">
           <el-tag  :disable-transitions="true">
@@ -165,7 +175,7 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
-            @click="checkWork(scope.row)"
+            @click="queryData(scope.row)"
           >工作分析</el-button>
           <!-- <el-button
             size="mini"
@@ -213,6 +223,44 @@
       </div>
     </el-dialog>
 
+    <el-drawer
+      title="工作分析"
+      :visible.sync="drawer"
+      direction="rtl"
+      size="70%">
+      <div v-if="!workData">
+        <el-empty description="没有该员工在当前工作区域的记录">
+        </el-empty>
+      </div>
+      <div v-for="(item,deviceName) in processedData" :key="deviceName" v-else class="draw-work-wrap">
+        <el-descriptions :title="deviceName">
+            <el-descriptions-item label="分析总结">
+                <el-alert
+                    title="暂无分析总结......"
+                    type="error">
+                  </el-alert>
+            </el-descriptions-item>
+        </el-descriptions>
+       <el-descriptions :title="dd" v-for="(tem,dd) in item" :key="tem.title" border>
+            <el-descriptions-item label="总工作时长">{{totalWorkTime(tem.firstInFence,tem.lastOutFence)}}</el-descriptions-item>
+            <el-descriptions-item label="实际工作时长">{{stopTotalTimeHandle(tem.fenceTotalTime)}}</el-descriptions-item>
+            <el-descriptions-item label="实际工作百分比">
+              <el-tag v-if="workPercentHandle(tem.firstInFence,tem.lastOutFence,tem.fenceTotalTime) > 60">{{workPercentHandle(tem.firstInFence,tem.lastOutFence,tem.fenceTotalTime)+'%'}}</el-tag>
+              <el-tag v-else type="danger" effect="dark">{{workPercentHandle(tem.firstInFence,tem.lastOutFence,tem.fenceTotalTime)+'%'}}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="最早进围栏">{{tem.firstInFence || '06:00:00(默认)'}}</el-descriptions-item>
+            <el-descriptions-item label="最晚出围栏">{{tem.lastOutFence || '18:30:00(默认)'}}</el-descriptions-item>
+            <el-descriptions-item label="进出围栏次数">
+              <el-tag type="info">{{tem.inFenceCount || 0}}次</el-tag>
+              <el-tag type="info">{{tem.outFenceCount || 0}}次</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="出围栏次数">{{tem.outFenceCount || 0}}次</el-descriptions-item>
+            <el-descriptions-item label="围栏内停留次数">{{tem.outFenceCount || 0}}次</el-descriptions-item>
+            <el-descriptions-item label="围栏内停留时间">{{stopTotalTimeHandle(tem.fenceStopTotalTime)}}</el-descriptions-item>
+        </el-descriptions>
+       </div>
+    </el-drawer>
+
     <!-- 添加或修改工作内容（员工/工种/围栏）对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
@@ -244,12 +292,12 @@
         </el-form-item>
 
         <el-form-item label="工作场地" prop="spaceId">
-          <el-select v-model="form.spaceId" filterable placeholder="请选择工作场地" >
+          <el-select v-model="form.spaceId" filterable placeholder="请选择工作场地" multiple :multiple-limit="selectLImit">
             <el-option
               v-for="dict in effi_tq_fence"
-              :key="dict.fence_id"
-              :label="dict.fence_name"
-              :value="dict.fence_id"
+              :key="dict.title"
+              :label="dict.title"
+              :value="dict.id"
             />
           </el-select>
         </el-form-item>
@@ -328,6 +376,7 @@ export default {
         startTime: null,
         endTime: null,
       },
+      selectLImit: 5,
       // 表单参数
       form: {},
       // 表单校验
@@ -344,7 +393,14 @@ export default {
         spaceId: [
           { required: true, message: "工作场地不能为空", trigger: "change" }
         ],
-      }
+      },
+      // 工作分析
+      drawer: false,
+      queryLoading: false,
+      duration: 0,
+      workData: false,
+      processedData: {},
+      defaultOutFence: ''
     };
   },
   created() {
@@ -421,6 +477,9 @@ export default {
         this.form.deviceId = this.form.deviceId?.split(",").map(function(inum){
           return+inum;
         });
+        this.form.spaceId = this.form.spaceId?.split(",").map(function(inum){
+          return+inum;
+        });
         this.open = true;
         this.title = "修改工作内容（员工/工种/围栏）";
       });
@@ -444,7 +503,8 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.deviceId = this.form.deviceId?.join(",");
+          this.form.deviceId = this.form.deviceId.join(",");
+          this.form.spaceId = this.form.spaceId.join(",");
           if (this.form.id != null) {
             updateWork(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -452,6 +512,7 @@ export default {
               this.getList();
             });
           } else {
+            this.form.spaceId = this.form.spaceId.join(",");
             addWork(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
@@ -491,17 +552,17 @@ export default {
       });
     },
     checkWork(row){
-      this.workCheck = true
-      this.queryLoading = true
-      this.duration = 0
+      // this.workCheck = true
+      // this.queryLoading = true
+      // this.duration = 0
       // 处理延时
-      const interval = setInterval(()=>{
-        if(this.duration>=100){
-           clearInterval(interval)
-            this.queryLoading = false
-        }
-        this.duration += 20
-      },1000)
+      // const interval = setInterval(()=>{
+      //   if(this.duration>=100){
+      //      clearInterval(interval)
+      //       this.queryLoading = false
+      //   }
+      //   this.duration += 20
+      // },1000)
       // 处理数据
       var devices = []
       var doneData = {}
@@ -526,6 +587,181 @@ export default {
           // console.log(doneData)
         }
       })
+    },
+    // 工作分析
+    queryData(row){
+      this.drawer = true
+      console.log(row)
+        // this.queryLoading = true
+        // this.duration = 0
+        // // 处理延时
+        // const interval = setInterval(()=>{
+        //   if(this.duration>=100){
+        //      clearInterval(interval)
+        //       this.queryLoading = false
+        //   }
+        //   this.duration += 20
+        // },1000)
+        // 处理数据
+        var devices = []
+        var doneData = {}
+        queryWorkAnalyzeInfo(row.id).then(response=>{
+          let alarmList = response.data.alarmList
+          let stopList = response.data.stopList
+          let tripList = response.data.tripList
+          var aa = [] // 临时存每天的数据
+          if(alarmList.length > 0){ // 处理警告数据
+            this.workData = true
+            for (var i = 0; i < alarmList.length; i++) {
+              var item = alarmList[i];
+              // console.log('类型：'+ item.alarmType + '-----时间：'+item.alarmTime)
+                const deviceName = item.deviceName
+                if(!doneData[deviceName]){ doneData[deviceName] = {} }
+                const date = item.alarmTime.split(' ')[0] // 截取日期
+                if(!doneData[deviceName][date]){
+                  // doneData[deviceName][date] = []
+                  doneData[deviceName][date] = {
+                    inFenceCount : 0,
+                    outFenceCount : 0,
+                    fenceTotalTime: 0, // 围栏内时间
+                    fenceStopTotalTime: 0, // 围栏内停留时间
+                    firstInFence: '',
+                    lastOutFence: '',
+                    alarmList: []
+                  } // 尝试存对象记录提醒次数、统计时间总数
+                }
+                if(item.alarmType == 'in_fence'){
+                  doneData[deviceName][date].inFenceCount++
+                  doneData[deviceName][date].firstInFence = doneData[deviceName][date].firstInFence.length == 0
+                                                    ? item.alarmTime : doneData[deviceName][date].firstInFence
+                  if(aa.length === 0){
+                    doneData[deviceName][date].alarmList.push({alarmMsg:item.alarmMsg,alarmTime:item.alarmTime,alarmType:item.alarmType})
+                    aa.push({type: 'in_fence',time:item.alarmTime})
+                  }else if(aa.length > 0){
+                    let inTime = aa[aa.length - 1].time.split(' ')[0] // 最后一条数据
+                    let outTime = item.alarmTime.split(' ')[0]       // 当前数据
+                    // console.log('in_fence============='+inTime+'---'+outTime)
+                    // console.log('判定-----------'+(inTime === outTime))
+                    if(inTime === outTime){
+                      if(aa[aa.length - 1].type == 'out_fence'){ // 最后一条数据如果是出围栏，直接插入数据
+                        doneData[deviceName][date].alarmList.push({alarmMsg:item.alarmMsg,alarmTime:item.alarmTime,alarmType:item.alarmType})
+                        aa.push({type: 'in_fence',time:item.alarmTime})
+                      }
+                    }else{
+                      aa = [] //当前数据和前一条数据时间非同一天，清空
+                      aa.push({type: 'in_fence',time:item.alarmTime})
+                    }
+                  }
+                  // if(aa.length === 0 || (aa.length > 0 && aa[aa.length - 1].type == 'out_fence')){
+                  //   doneData[deviceName][date].alarmList.push({alarmMsg:item.alarmMsg,alarmTime:item.alarmTime,alarmType:item.alarmType})
+                  //   aa.push({type: 'in_fence',time:item.alarmTime})
+                  // }
+                }
+
+                if(item.alarmType === 'out_fence'){
+                  let inTime = aa[aa.length - 1].time.split(' ')[0]
+                  let outTime = item.alarmTime.split(' ')[0]
+                  doneData[deviceName][date].outFenceCount++
+                  doneData[deviceName][date].lastOutFence = item.alarmTime
+                  if(aa.length > 0 && aa[aa.length - 1].type == 'in_fence'){
+                    if(inTime===outTime){
+                      doneData[deviceName][date].alarmList.push({alarmMsg:item.alarmMsg,alarmTime:item.alarmTime,alarmType:item.alarmType})
+                      doneData[deviceName][date].fenceTotalTime += new Date(item.alarmTime)/1000 - new Date(aa[aa.length - 1].time)/1000
+                      aa.push({type: 'out_fence',time:item.alarmTime})
+                    }else{
+                      aa = []
+                    }
+                  }
+                }
+                // console.log(doneData[deviceName][date].firstInFence+'------'+doneData[deviceName][date].lastOutFence)
+              }
+              if(stopList.length > 0){ // 处理停留数据
+                stopList.forEach(item=>{
+                  const deviceName = item.deviceName
+                  if(!doneData[deviceName]){
+                    console.log('没数据')
+                    return
+                  }
+                  const date = item.startTime.split(' ')[0] // 截取日期
+                  if(!doneData[deviceName][date]){
+                    doneData[deviceName][date] = {
+                      inFenceCount : 0,
+                      outFenceCount : 0,
+                      fenceTotalTime: 0, // 围栏内时间
+                      fenceStopTotalTime: 0, // 围栏内停留时间
+                      firstInFence: '',
+                      lastOutFence: '',
+                      alarmList: []
+                    } // 尝试存对象记录提醒次数、统计时间总数
+                  }
+                   doneData[deviceName][date].fenceStopTotalTime += item.stayTime
+                   // console.log(date+'----'+item.stayTime+'----'+item.address)
+                })
+                console.log(doneData)
+              }
+              // this.processedData = doneData
+              // console.log(this.processedData)
+              this.sortDataAsc(doneData)
+            }else{
+              this.workData = false
+                console.log('今日未进入围栏工作')
+            }
+        })
+      },
+      sortDataAsc(data){
+        let newData = {}
+        let newObj = {}
+        const key1 = Object.keys(data)[0]
+        const keys = Object.keys(data[key1])
+        const val = data[key1]
+        keys.sort((a,b)=> new Date(a) - new Date(b))
+        keys.forEach(k=>{
+          newObj[k] = val[k]
+        })
+        newData[key1] = newObj
+        this.processedData = newData
+      },
+    workPercentHandle(time1,time2,time3){
+      if(time1 == '' && time2 == ''){
+        return '0';
+      }else{
+        var diff = 0;
+        if(time1 === ''){
+          var toDay = new Date(time2);
+          time1 = toDay.getFullYear() + '-' + (toDay.getMonth()+1) + '-' + toDay.getDate() + ' 06:00:00';
+        }
+        if(time2 === ''){
+          var toDay = new Date(time1);
+          time2 = toDay.getFullYear() + '-' + (toDay.getMonth()+1) + '-' + toDay.getDate() + ' 18:30:00';
+        }
+        diff = (new Date(time2).getTime() - new Date(time1).getTime()) / 1000;
+        return ((time3 / diff) * 100).toFixed(2);
+      }
+    },
+    stopTotalTimeHandle(time){
+      return Math.floor(time / 3600).toString().padStart(2, '0')
+        +':'+Math.floor((time % 3600) / 60).toString().padStart(2, '0')
+        +':'+ (time % 60).toString().padStart(2, '0')
+    },
+    /** 计算今日总工作时间 */
+    totalWorkTime(time1,time2){
+      if(time1 == '' && time2 == ''){
+        return '今日暂无巡查数据';
+      }else{
+        var diff = 0;
+        if(time1 === ''){
+          var toDay = new Date(time2);
+          time1= toDay.getFullYear() + '-' + (toDay.getMonth()+1) + '-' + toDay.getDate() + ' 06:00:00';
+        }
+        if(time2 === ''){
+          var toDay = new Date(time1);
+          time2 = toDay.getFullYear() + '-' + (toDay.getMonth()+1) + '-' + toDay.getDate() + ' 18:30:00';
+        }
+        diff = (new Date(time2).getTime() - new Date(time1).getTime()) / 1000;
+        return Math.floor(diff / 3600).toString().padStart(2, '0')
+          +':'+Math.floor((diff % 3600) / 60).toString().padStart(2, '0')
+          +':'+ (diff % 60).toString().padStart(2, '0')
+      }
     }
   }
 };
@@ -533,5 +769,15 @@ export default {
 <style scoped>
   .progress {
     text-align: center;
+  }
+  .el-dropdown-link {
+      cursor: pointer;
+      color: #409EFF;
+    }
+    .el-icon-arrow-down {
+      font-size: 12px;
+    }
+  .draw-work-wrap {
+    padding: 0 20px 20px 20px;
   }
 </style>

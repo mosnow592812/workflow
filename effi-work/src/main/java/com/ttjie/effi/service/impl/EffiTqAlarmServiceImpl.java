@@ -6,9 +6,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.ttjie.common.utils.DateUtils;
+import com.ttjie.effi.domain.EffiSpace;
 import com.ttjie.effi.domain.EffiTqDevices;
 import com.ttjie.effi.domain.EffiWork;
 import com.ttjie.effi.dto.QueryAlarmDTO;
+import com.ttjie.effi.mapper.EffiSpaceMapper;
 import com.ttjie.effi.mapper.EffiTqDevicesMapper;
 import com.ttjie.effi.mapper.EffiWorkMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +37,9 @@ public class EffiTqAlarmServiceImpl implements IEffiTqAlarmService {
 
     @Autowired
     protected EffiTqDevicesMapper effiTqDevicesMapper;
+
+    @Autowired
+    protected EffiSpaceMapper spaceMapper;
 
     /**
      * 查询告警信息
@@ -113,6 +118,8 @@ public class EffiTqAlarmServiceImpl implements IEffiTqAlarmService {
     @Override
     public List<EffiTqAlarm> queryInOutFenceData(Long id) {
         EffiWork work = effiWorkMapper.selectEffiWorkById(id);// 查询工作
+        List<EffiTqAlarm> alarmList = new ArrayList<>();
+        List<EffiSpace> spaceList = spaceMapper.selectListByIds(work.getSpaceId());
         List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
         String startTime = DateUtils.dateTime(work.getStartTime()) + " 00:00:00";
         String endTime = DateUtils.dateTime(work.getEndTime()) + " 23:59:59";
@@ -120,14 +127,15 @@ public class EffiTqAlarmServiceImpl implements IEffiTqAlarmService {
         QueryAlarmDTO queryDto = new QueryAlarmDTO();
         queryDto.setStartTime(startTime);
         queryDto.setEndTime(endTime);
-        queryDto.setAlarmMsg(fenceName);// 围栏
         List<String> alarmTypes = new ArrayList<>();
         alarmTypes.add(alram_type_infece);
         alarmTypes.add(alram_type_outfece);
         queryDto.setAlarmTypes(alarmTypes);
         queryDto.setImeis(devicesList.stream().map(EffiTqDevices::getImei).collect(Collectors.toList()));
-        return effiTqAlarmMapper.queryEarlyInFence(queryDto);
+        for (EffiSpace space: spaceList ) {
+            queryDto.setAlarmMsg(space.getFenceName());// 围栏
+            alarmList.addAll(effiTqAlarmMapper.queryEarlyInFence(queryDto));
+        }
+        return alarmList;
     }
-
-
 }

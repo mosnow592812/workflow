@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiCleanWorkMapper">
+    
+    <resultMap type="EffiCleanWork" id="EffiCleanWorkResult">
+        <result property="id"    column="id"    />
+        <result property="cleanDate"    column="clean_date"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="bindStreetCount"    column="bind_street_count"    />
+        <result property="cleanStreetCount"    column="clean_street_count"    />
+        <result property="firstSortingTime"    column="first_sorting_time"    />
+        <result property="lastSortingTime"    column="last_sorting_time"    />
+        <result property="stopAlarmCount"    column="stop_alarm_count"    />
+    </resultMap>
+    <sql id="selectEffiCleanWorkVo">
+        select id, clean_date, device_id, bind_street_count, clean_street_count, first_sorting_time, last_sorting_time, stop_alarm_count
+        , (select
+ group_concat(imei)  from effi_tq_devices tab
+        where
+ find_in_set(tab.imei, effi_clean_work.device_id)         ) imei
+        , (select
+ group_concat(device_name)  from effi_tq_devices tab
+        where
+ find_in_set(tab.imei, effi_clean_work.device_id)         ) deviceName
+        from effi_clean_work
+    </sql>
+
+    <select id="selectEffiCleanWorkList" parameterType="EffiCleanWork" resultMap="EffiCleanWorkResult">
+        <include refid="selectEffiCleanWorkVo"/>
+        <where>  
+            <if test="cleanDate != null "> and clean_date = #{cleanDate}</if>
+            <if test="deviceId != null  and deviceId != ''"> and device_id = #{deviceId}</if>
+        </where>
+    </select>
+    
+    <select id="selectEffiCleanWorkById" parameterType="String" resultMap="EffiCleanWorkResult">
+        <include refid="selectEffiCleanWorkVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertEffiCleanWork" parameterType="EffiCleanWork">
+        insert into effi_clean_work
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="cleanDate != null">clean_date,</if>
+            <if test="deviceId != null and deviceId != ''">device_id,</if>
+            <if test="bindStreetCount != null">bind_street_count,</if>
+            <if test="cleanStreetCount != null">clean_street_count,</if>
+            <if test="firstSortingTime != null">first_sorting_time,</if>
+            <if test="lastSortingTime != null">last_sorting_time,</if>
+            <if test="stopAlarmCount != null">stop_alarm_count,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="cleanDate != null">#{cleanDate},</if>
+            <if test="deviceId != null and deviceId != ''">#{deviceId},</if>
+            <if test="bindStreetCount != null">#{bindStreetCount},</if>
+            <if test="cleanStreetCount != null">#{cleanStreetCount},</if>
+            <if test="firstSortingTime != null">#{firstSortingTime},</if>
+            <if test="lastSortingTime != null">#{lastSortingTime},</if>
+            <if test="stopAlarmCount != null">#{stopAlarmCount},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEffiCleanWork" parameterType="EffiCleanWork">
+        update effi_clean_work
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="cleanDate != null">clean_date = #{cleanDate},</if>
+            <if test="deviceId != null and deviceId != ''">device_id = #{deviceId},</if>
+            <if test="bindStreetCount != null">bind_street_count = #{bindStreetCount},</if>
+            <if test="cleanStreetCount != null">clean_street_count = #{cleanStreetCount},</if>
+            <if test="firstSortingTime != null">first_sorting_time = #{firstSortingTime},</if>
+            <if test="lastSortingTime != null">last_sorting_time = #{lastSortingTime},</if>
+            <if test="stopAlarmCount != null">stop_alarm_count = #{stopAlarmCount},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiCleanWorkById" parameterType="String">
+        delete from effi_clean_work where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiCleanWorkByIds" parameterType="String">
+        delete from effi_clean_work where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

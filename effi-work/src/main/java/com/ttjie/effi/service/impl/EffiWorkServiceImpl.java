@@ -2,16 +2,25 @@ package com.ttjie.effi.service.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+
 import com.ttjie.common.utils.DateUtils;
+import com.ttjie.common.utils.spring.SpringUtils;
+import com.ttjie.effi.domain.EffiSpace;
 import com.ttjie.effi.domain.EffiTqDevices;
 import com.ttjie.effi.domain.EffiWork;
+import com.ttjie.effi.mapper.EffiSpaceMapper;
 import com.ttjie.effi.mapper.EffiTqDevicesMapper;
 import com.ttjie.effi.mapper.EffiWorkMapper;
 import com.ttjie.effi.service.IEffiWorkService;
 
+import com.ttjie.effi.task.UpdateWorkTaskJob;
+import com.ttjie.quartz.domain.SysJob;
+import com.ttjie.quartz.service.ISysJobService;
+import org.quartz.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 /**
  * 工作内容（员工/工种/围栏）Service业务层处理
@@ -30,6 +39,11 @@ public class EffiWorkServiceImpl implements IEffiWorkService
 
     @Autowired
     protected EffiTqDevicesMapper effiTqDevicesMapper;
+
+    @Autowired
+    protected EffiSpaceMapper spaceMapper;
+
+    private ISysJobService jobService;
 
     /**
      * 查询工作内容（员工/工种/围栏）
@@ -62,6 +76,10 @@ public class EffiWorkServiceImpl implements IEffiWorkService
             List<EffiTqDevices> devicesList = effiTqDevicesMapper.selectListByIds(work.getDeviceId());
             System.out.println("devicesList=>"+devicesList.size());
             work.setDeviceList(devicesList); // 查询设备列表
+            if(work.getSpaceId().split(",").length > 1){
+                List<EffiSpace> spaceList = spaceMapper.selectListByIds(work.getSpaceId());
+                work.setSpaceList(spaceList);
+            }
             work.setProjectedTime(fenceArea.divide(workerNum.multiply(workTime).multiply(workEffic), 0,RoundingMode.HALF_UP));
         });
         return workList;
@@ -77,7 +95,49 @@ public class EffiWorkServiceImpl implements IEffiWorkService
     public int insertEffiWork(EffiWork effiWork)
     {
         effiWork.setCreateTime(DateUtils.getNowDate());
-        return effiWorkMapper.insertEffiWork(effiWork);
+        int count  = effiWorkMapper.insertEffiWork(effiWork);
+        EffiWork work = effiWorkMapper.queryLastWork();
+        // 创建定时任务
+        createScheduleJob(work.getId(),effiWork.getEndTime());
+        return count;
+    }
+
+    public void createScheduleJob(Long workId, Date endTime) {
+        try {
+            Scheduler scheduler = SpringUtils.getBean(Scheduler.class);
+            JobDetail jobDetail = JobBuilder.newJob(UpdateWorkTaskJob.class)
+                    .withIdentity("job_work_" + workId, "group_work_task")
+                    .build();
+            jobDetail.getJobDataMap().put("workId", workId);
+
+            CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(getCronExpression(endTime));
+            CronTrigger cronTrigger = TriggerBuilder.newTrigger()
+                    .withIdentity("trigger_work_" + workId, "group_work_task")
+                    .withSchedule(cronScheduleBuilder)
+                    .build();
+
+            scheduler.scheduleJob(jobDetail, cronTrigger);
+            if (!scheduler.isShutdown()) {
+                scheduler.start();
+            }
+            // 记录定时任务到系统任务表
+            SysJob sysJob = new SysJob();
+            sysJob.setJobName("job_work_" + workId);
+            sysJob.setJobGroup("group_work_task");
+            sysJob.setInvokeTarget("ttjTask.finshWork");
+            sysJob.setCronExpression(getCronExpression(endTime));
+            sysJob.setStatus("0");// 正常
+            sysJob.setConcurrent("0");// 不允许并发执行
+            jobService.insertJob(sysJob);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    private String getCronExpression(Date endTime) {
+        SimpleDateFormat sdf = new SimpleDateFormat("59 59 23 dd MM * ?");
+        return sdf.format(endTime);
     }
 
     /**
@@ -132,6 +192,9 @@ public class EffiWorkServiceImpl implements IEffiWorkService
         }
         else if(table.equals("effi_tq_fence")) {
             return effiWorkMapper.fetcheffi_tq_fenceDict();
+        }
+        else if(table.equals("effi_space")) {
+            return effiWorkMapper.fetcheffi_tq_spaceDict();
         }
         return null;
     }

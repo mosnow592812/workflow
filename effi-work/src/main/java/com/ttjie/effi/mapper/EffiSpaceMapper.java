@@ -12,6 +12,8 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface EffiSpaceMapper 
 {
+    public List<EffiSpace> selectListByIds(String ids);
+
     /**
      * 查询工作场地
      * 

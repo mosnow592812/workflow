@@ -27,10 +27,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectEffiTraStopVo"/>
         <where>  
             <if test="tqId != null  and tqId != ''"> and tq_id = #{tqId}</if>
-             <if test="imei != null and imei !=''"> and imei = #{imei}</if>
+            <if test="imei != null and imei !=''"> and imei = #{imei}</if>
             <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
             <if test="address != null  and address != ''"> and address like concat('%', #{address}, '%')</if>
-            <if test="stayTime != null "> and stay_time between #{startTime} and #{endTime}</if>
+            <if test="startTime != null "> and end_time between #{startTime} and #{endTime}</if>
         </where>
         order by start_time desc
     </select>
@@ -106,6 +106,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{imei}
         </foreach>
         and start_time between #{startTime} and #{endTime}
+        and end_time between #{startTime} and #{endTime}
         order by start_time asc
     </select>
 </mapper>

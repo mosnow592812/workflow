@@ -62,6 +62,16 @@ public class EffiWork extends BaseEntity
 
     private List<EffiTqDevices> deviceList;
 
+    private List<EffiSpace> spaceList;
+
+    public List<EffiSpace> getSpaceList() {
+        return spaceList;
+    }
+
+    public void setSpaceList(List<EffiSpace> spaceList) {
+        this.spaceList = spaceList;
+    }
+
     public List<EffiTqDevices> getDeviceList() { return deviceList;  }
 
     public String getStatus() { return status;  }

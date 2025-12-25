@@ -23,6 +23,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from effi_space
     </sql>
 
+    <select id="selectListByIds" parameterType="String" resultMap="EffiSpaceResult">
+        <include refid="selectEffiSpaceVo"/>
+        where id in (${ids})
+    </select>
+
     <select id="selectEffiSpaceList" parameterType="EffiSpace" resultMap="EffiSpaceResult">
         <include refid="selectEffiSpaceVo"/>
         <where>  

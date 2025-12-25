@@ -87,7 +87,20 @@ export const constantRoutes = [
         meta: { title: '个人中心', icon: 'user' }
       }
     ]
-  }
+  },
+  {
+    path: '/effi/work/workAnalysis',
+    component: Layout,
+    children: [
+      {
+        path: 'workId/:workId(\\d+)',
+        name: 'workAnalysis',
+        component: () => import('@/views/effi/work/workAnalysis'),
+        hidden: true, // 设置hidden为true，不在导航菜单显示
+        meta: { title: '工作分析', activeMenu: '/effi/work' }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

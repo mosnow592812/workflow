@@ -59,7 +59,6 @@ public interface IEffiWorkService
      */
     public int deleteEffiWorkById(Long id);
 
-
     /**
      * 获取字典
      * @param table 表名

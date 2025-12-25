@@ -96,4 +96,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             (#{fenceId},#{fenceName},#{fenceJson},#{share},#{validFlag},#{createTime})
         </foreach>
     </insert>
+
+        <select id="selectEffiTqFenceByFenceId" parameterType="Long" resultMap="EffiTqFenceResult">
+            <include refid="selectEffiTqFenceVo"/>
+            where id = #{fenceId}
+        </select>
 </mapper>
