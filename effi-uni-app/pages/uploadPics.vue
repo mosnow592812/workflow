@@ -20,7 +20,7 @@
 		queryTaskList,
 		queryTaskList1,
 		updateTaskStatus,
-		uploadAvatar
+		uploadTaskPhoto
 	} from '@/api/effi/task.js'
 	export default {
 		data() {
@@ -48,12 +48,10 @@
 			},
 			// 新增图片
 			async afterRead(event) {
-				console.log(event)
 				// 当设置 multiple 为 true 时, file 为数组格式，否则为对象格式
 				let lists = [].concat(event.file);
-				// console.log(this.formData.fileList)
-				// let fileListLen = this.formData.fileList.length;
-				lists.map((item) => {
+				const startIndex = this.fileList.length;
+				lists.forEach((item) => {
 					this.fileList.push({
 						...item,
 						status: "uploading",
@@ -61,37 +59,33 @@
 					});
 				});
 				for (let i = 0; i < lists.length; i++) {
-					const result = await this.uploadFilePromise(lists[i].url);
-					let item = this.fileList[fileListLen];
-					this.fileList.splice(
-						fileListLen,
-						1,
-						Object.assign(item, {
+					try {
+						const res = await this.uploadFilePromise(lists[i].url);
+						const item = this.fileList[startIndex + i];
+						this.$set(this.fileList, startIndex + i, Object.assign({}, item, {
 							status: "success",
 							message: "",
-							url: result,
-						})
-					);
-					fileListLen++;
+							url: res,
+						}));
+					} catch (e) {
+						const item = this.fileList[startIndex + i];
+						this.$set(this.fileList, startIndex + i, Object.assign({}, item, {
+							status: "failed",
+							message: "上传失败",
+						}));
+					}
 				}
-				console.log(this.fileList)
 			},
+			// 对接后端 POST /effi/taskUserUpload/photo，上传工作照片并关联任务
 			uploadFilePromise(url) {
-				// return new Promise((resolve, reject) => {
-				// 	let a = uni.uploadFile({
-				// 		url: "http://192.168.2.21:7001/upload", // 仅为示例，非真实的接口地址
-				// 		filePath: url,
-				// 		name: "file",
-				// 		formData: {
-				// 			user: "test",
-				// 		},
-				// 		success: (res) => {
-				// 			setTimeout(() => {
-				// 				resolve(res.data.data);
-				// 			}, 1000);
-				// 		},
-				// 	});
-				// });
+				const formData = {
+					jobId: this.formData.jobId || '',
+					userId: this.formData.userId ?? this.$store.getters.userId ?? ''
+				}
+				return uploadTaskPhoto({
+					filePath: url,
+					formData
+				}).then(res => (res && res.url) ? res.url : (res && res.data && res.data.url) ? res.data.url : '')
 			},
 			submit() {
 				this.$refs.uForm.validate().then(res => {
@@ -113,8 +107,15 @@
 
 		},
 		onLoad: function(options) {
-			console.log(JSON.parse(options.param))
-			this.formData = JSON.parse(options.param)
+			try {
+				this.formData = (options.param && JSON.parse(decodeURIComponent(options.param))) || {}
+			} catch (e) {
+				this.formData = {}
+			}
+			// 若从任务列表跳转未带 userId，用当前登录用户
+			if (this.formData.userId == null && this.$store.getters.userId != null) {
+				this.formData.userId = this.$store.getters.userId
+			}
 		}
 	}
 </script>

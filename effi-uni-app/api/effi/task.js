@@ -1,4 +1,5 @@
 import request from '@/utils/request'
+import upload from '@/utils/upload'
 
 // 查询任务列表【普通员工】
 export function queryTaskList(userId) {
@@ -24,11 +25,12 @@ export function updateTaskStatus(data) {
   })
 }
 
-// 任务上传照片【员工】
-export function uploadAvatar(data) {
+// 任务上传照片【员工】 data: { filePath, formData: { jobId, userId } }
+export function uploadTaskPhoto(data) {
   return upload({
-    url: '/effi/taskUserUpload',
-    method: 'post',
-	data: data
+    url: '/effi/taskUserUpload/photo',
+    filePath: data.filePath,
+    name: data.name || 'file',
+    formData: data.formData || {}
   })
 }

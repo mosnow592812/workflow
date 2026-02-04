@@ -42,8 +42,7 @@
 	import {
 		queryTaskList,
 		queryTaskList1,
-		updateTaskStatus,
-		uploadAvatar
+		updateTaskStatus
 	} from '@/api/effi/task.js'
 	export default {
 		data() {
