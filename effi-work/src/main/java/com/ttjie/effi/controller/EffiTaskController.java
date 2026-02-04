@@ -1,5 +1,6 @@
 package com.ttjie.effi.controller;
 
+import java.util.Arrays;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
@@ -106,6 +107,7 @@ public class EffiTaskController extends BaseController
 	@DeleteMapping("/{taskIds}")
     public AjaxResult remove(@PathVariable String[] taskIds)
     {
+        System.out.println("taskIds = 111111111111111111111111");
         return toAjax(effiTaskService.deleteEffiTaskByTaskIds(taskIds));
     }
         

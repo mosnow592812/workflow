@@ -64,4 +64,15 @@ public interface EffiTaskUserMapper
      * @return
      */
     public int batchInsert(List<EffiTaskUser> taskUserList);
+
+    /**
+     * 查询巡检员任务列表
+     * @param userId
+     * @return
+     */
+    public List<EffiTaskUser> selectAllUncheckTaskList(Long userId);
+
+    public List<EffiTaskUser> selectOwnTaskList(Long userId);
+
+
 }

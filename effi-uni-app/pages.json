@@ -1,55 +1,53 @@
 {
-	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
-		{
-			"path": "pages/index/index",
-			"style": {
-				"navigationBarTitleText": "首页"
-			}
-		},
-		{
-			"path": "pages/work/index",
-			"style": {
-				"navigationBarTitleText": "工作"
-			}
-		},
-		{
-			"path": "pages/mine/index",
-			"style": {
-				"navigationBarTitleText": "我的"
-			}
+	"pages": [{
+		"path": "pages/login",
+		"style": {
+			"navigationBarTitleText": "登录"
 		}
-	],
+	}, {
+		"path": "pages/index",
+		"style": {
+			"navigationBarTitleText": "首页"
+		}
+	}, {
+		"path": "pages/work/index",
+		"style": {
+			"navigationBarTitleText": "工作台"
+		}
+	}, {
+		"path": "pages/mine/index",
+		"style": {
+			"navigationBarTitleText": "我的"
+		}
+	}, {
+		"path": "pages/uploadPics",
+		"style": {
+			"navigationBarTitleText": "上传照片"
+		}
+	}],
+	"easycom": {
+			"^u-(.*)": "uview-ui/components/u-$1/u-$1.vue"
+	},
 	"tabBar": {
-		"color": "#999999", //菜单上的文字默认颜色
-		"selectedColor": "#FF770F", //菜单上的文字选中时的颜色
-		"borderStyle": "white", //菜单上边框的颜色，仅支持 black/white
-		"fontSize": "11px",
+		"color": "#000000",
+		"selectedColor": "#000000",
+		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
 		"list": [{
-				"pagePath": "pages/index", //页面路径，必须在 pages 中先定义
-				"iconPath": "static/images/icon/icon1.png", //建议尺寸为 81px * 81px
-				"selectedIconPath": "static/images/icon/icon1-active.png", //建议尺寸为 81px * 81px
-				"text": "主页" //菜单上按钮文字，在 5+APP 和 H5 平台为非必填。例如中间可放一个没有文字的+号图标
-			},
-			{
-				"pagePath": "pages/category",
-				"iconPath": "static/images/icon/icon2.png",
-				"selectedIconPath": "static/images/icon/icon2-active.png",
-				"text": "工作"
-			},
-			{
-				"pagePath": "pages/user",
-				"iconPath": "static/images/icon/icon5.png",
-				"selectedIconPath": "static/images/icon/icon5-active.png",
-				"text": "我的"
-			}
-		]
+			"pagePath": "pages/index",
+			"iconPath": "static/images/tabbar/home.png",
+			"selectedIconPath": "static/images/tabbar/home_.png",
+			"text": "首页"
+		}, {
+			"pagePath": "pages/mine/index",
+			"iconPath": "static/images/tabbar/mine.png",
+			"selectedIconPath": "static/images/tabbar/mine_.png",
+			"text": "我的"
+		}]
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "uni-app",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
-	},
-	"uniIdRouter": {}
+		"navigationBarTitleText": "RuoYi",
+		"navigationBarBackgroundColor": "#FFFFFF"
+	}
 }

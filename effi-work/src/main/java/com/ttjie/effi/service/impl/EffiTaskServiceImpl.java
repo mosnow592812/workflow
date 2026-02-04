@@ -109,6 +109,7 @@ public class EffiTaskServiceImpl implements IEffiTaskService
     @Override
     public int deleteEffiTaskByTaskId(String taskId)
     {
+        System.out.println("taskId = 2222222222222222222");
         return effiTaskMapper.deleteEffiTaskByTaskId(taskId);
     }
 
@@ -159,7 +160,11 @@ public class EffiTaskServiceImpl implements IEffiTaskService
             System.out.println("jobId => " + jobId);
             for (int j = 0; j < userList.size() ; j++) {
                 SysUser user = userList.get(j);
-                EffiTaskUser taskUser = new EffiTaskUser(jobId,user.getUserId(),startTime,endTime);// 员工任务表
+                EffiTaskUser taskUser = new EffiTaskUser();// 员工任务表
+                taskUser.setJobId(jobId);
+                taskUser.setUserId(user.getUserId());
+                taskUser.setStartTime(startTime);
+                taskUser.setEndTime(endTime);
                 effiTaskUserMapper.insertEffiTaskUser(taskUser);
             }
             effiTaskJobMapper.insertEffiTaskJob(new EffiTaskJob(taskId,jobId,jobName));// 主任务、子任务关联表

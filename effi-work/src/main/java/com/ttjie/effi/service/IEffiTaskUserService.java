@@ -58,6 +58,8 @@ public interface IEffiTaskUserService
      */
     public int deleteEffiTaskUserByJobId(String jobId);
 
+    public List<EffiTaskUser> selectAllUncheckTaskList(Long userId);
 
+    public List<EffiTaskUser> selectOwnTaskList(Long userId);
 
 }

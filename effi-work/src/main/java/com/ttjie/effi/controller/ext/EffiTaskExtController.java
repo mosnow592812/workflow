@@ -8,9 +8,11 @@ import com.ttjie.common.core.page.TableDataInfo;
 import com.ttjie.common.enums.BusinessType;
 import com.ttjie.common.utils.SecurityUtils;
 import com.ttjie.effi.domain.EffiTask;
+import com.ttjie.effi.domain.EffiTaskUser;
 import com.ttjie.effi.dto.EffiTaskWorkDTO;
 import com.ttjie.effi.mapper.EffiTaskMapper;
 import com.ttjie.effi.service.IEffiTaskService;
+import com.ttjie.effi.service.IEffiTaskUserService;
 import com.ttjie.system.mapper.SysUserMapper;
 import com.ttjie.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +38,8 @@ public class EffiTaskExtController extends EffiTaskController {
     @Autowired
     private IEffiTaskService taskService;
 
+    @Autowired
+    private IEffiTaskUserService taskUserService;
     /**
      * 获取当前管理者用户列表
      */
@@ -59,4 +63,29 @@ public class EffiTaskExtController extends EffiTaskController {
 //    public AjaxResult insertTask(@RequestBody EffiTaskWorkDTO taskWorkDTO) {
 //        return toAjax(taskService.insertTaskWork(taskWorkDTO));
 //    }
+
+    /**
+     * 查询任务列表
+     */
+    @PreAuthorize("@ss.hasPermi('effi:task:list')")
+    @GetMapping("/queryOwnList/{userId}")
+    public TableDataInfo queryOwnList(@PathVariable("userId") Long userId)
+    {
+        return getDataTable(taskUserService.selectOwnTaskList(userId));
+    }
+
+    /**
+     * 查询巡检员任务数据
+     * @param userId
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('effi:task:list')")
+    @GetMapping("/queryAllTask/{userId}")
+    public TableDataInfo queryAllTask(@PathVariable("userId") Long userId)
+    {
+
+        return getDataTable(taskUserService.selectAllUncheckTaskList(userId));
+    }
+
+
 }

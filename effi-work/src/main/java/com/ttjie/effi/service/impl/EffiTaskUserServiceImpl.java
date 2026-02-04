@@ -89,6 +89,15 @@ public class EffiTaskUserServiceImpl implements IEffiTaskUserService
         return effiTaskUserMapper.deleteEffiTaskUserByJobId(jobId);
     }
 
+    @Override
+    public List<EffiTaskUser> selectAllUncheckTaskList(Long userId) {
+        return effiTaskUserMapper.selectAllUncheckTaskList(userId);
+    }
+
+    @Override
+    public List<EffiTaskUser> selectOwnTaskList(Long userId) {
+        return effiTaskUserMapper.selectOwnTaskList(userId);
+    }
 
 
 }

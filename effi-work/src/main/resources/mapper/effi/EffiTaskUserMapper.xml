@@ -3,18 +3,57 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ttjie.effi.mapper.EffiTaskUserMapper">
-    
     <resultMap type="com.ttjie.effi.domain.EffiTaskUser" id="EffiTaskUserResult">
         <result property="jobId"    column="job_id"    />
+        <result property="jobName"    column="job_name"    />
         <result property="userId"    column="user_id"    />
         <result property="status"    column="status"    />
         <result property="startTime"    column="start_time"    />
         <result property="endTime"    column="end_time"    />
+        <result property="nickName"    column="nick_name"    />
+        <collection property="effiTaskUserUploadList" ofType="com.ttjie.effi.domain.EffiTaskUserUpload" javaType="list">
+            <result property="photoPath" column="photo_path"/>
+        </collection>
+    </resultMap>
+    <resultMap type="com.ttjie.effi.domain.EffiTaskUser" id="EffiTaskUserResult1">
+        <result property="jobId"    column="job_id"    />
+        <result property="jobName"    column="job_name"    />
+        <result property="userId"    column="user_id"    />
+        <result property="status"    column="status"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="nickName"    column="nick_name"    />
+
     </resultMap>
     <sql id="selectEffiTaskUserVo">
         select job_id, user_id, status, start_time, end_time
         from effi_task_user
     </sql>
+    <sql id="selectAllUncheckTask">
+        select tj.job_name,su.nick_name,tu.`status`,tuu.photo_path,tu.job_id,tu.user_id,t.task_id tTaskId
+        from effi_task t left join effi_space es on t.task_space_id = es.id
+        left join effi_task_job tj on tj.task_id = t.task_id
+        left join effi_task_user tu on tu.job_id=tj.job_id
+        left join effi_task_user_upload tuu on tuu.job_id=tu.job_id
+        left join sys_user su on su.user_id = tu.user_id
+    </sql>
+    <sql id="selectOwnUndoTask">
+        select su.nick_name,tu.user_id,tu.status,tj.job_name,tj.job_id
+        from effi_task_user tu left join effi_task_job tj on tu.job_id = tj.job_id
+        left join sys_user su on su.user_id = tu.user_id
+        left join effi_task t on t.task_id=tj.task_id
+        left join effi_space es on es.id = t.task_space_id
+    </sql>
+
+    <select id="selectAllUncheckTaskList" parameterType="Long" resultMap="EffiTaskUserResult">
+        <include refid="selectAllUncheckTask"/>
+        where t.status = 0 and  es.inspector=#{userId} and tu.status != 1 ORDER BY tj.job_name asc
+    </select>
+
+    <select id="selectOwnTaskList" parameterType="Long" resultMap="EffiTaskUserResult1">
+        <include refid="selectOwnUndoTask"/>
+        where su.user_id = #{userId} and tu.status != 1 order by tj.job_name asc
+    </select>
 
     <select id="selectEffiTaskUserList" parameterType="EffiTaskUser" resultMap="EffiTaskUserResult">
         <include refid="selectEffiTaskUserVo"/>
@@ -62,12 +101,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateEffiTaskUser" parameterType="EffiTaskUser">
         update effi_task_user
         <trim prefix="SET" suffixOverrides=",">
-            <if test="userId != null">user_id = #{userId},</if>
+<!--            <if test="userId != null">user_id = #{userId},</if>-->
             <if test="status != null">status = #{status},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
             <if test="endTime != null">end_time = #{endTime},</if>
         </trim>
-        where job_id = #{jobId}
+        where job_id = #{jobId} and user_id = #{userId}
     </update>
 
     <delete id="deleteEffiTaskUserByJobId" parameterType="String">
