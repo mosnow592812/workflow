@@ -27,7 +27,9 @@
           end-placeholder="结束日期"
           value-format="yyyy-MM-dd"
           :picker-options="pickerOptions"
+          @change="onDateRangeChange"
         />
+        <span style="margin-left:6px;font-size:12px;color:#909399;">最长7天</span>
       </el-form-item>
       <el-form-item label="时间配置" prop="restConfigId">
         <el-select v-model="queryParams.restConfigId" clearable placeholder="请选择午休配置（默认）">
@@ -95,7 +97,7 @@
           <span class="count-badge exit">{{ scope.row.exitCount }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="工作时长" align="center" prop="workDurationStr" width="110">
+      <!-- <el-table-column label="工作时长" align="center" prop="workDurationStr" width="110">
         <template slot-scope="scope">
           <span class="duration-text work">{{ scope.row.workDurationStr || '00:00:00' }}</span>
         </template>
@@ -104,7 +106,7 @@
         <template slot-scope="scope">
           <span class="duration-text stop">{{ scope.row.stopDurationStr || '00:00:00' }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="操作" align="center" width="80" fixed="right">
         <template slot-scope="scope">
           <el-button
@@ -160,8 +162,8 @@
           :disabled="trackLoading || trackPath.length === 0"
           @click="stopTrack"
         >停止</el-button>
-        <span style="margin-left:16px;font-size:13px;color:#606266;">播放速度：</span>
-        <el-slider
+        <span v-show="false" style="margin-left:16px;font-size:13px;color:#606266;">播放速度：</span>
+        <el-slider v-show="false"
           v-model="trackSpeed"
           :min="50"
           :max="1000"
@@ -247,11 +249,23 @@ export default {
       currentConfig: null,
       dateRange: [],
       pickerOptions: {
+        // 限制：结束日期不超过开始日期+6天
+        onPick: ({ maxDate, minDate }) => {
+          this._pickerMinDate = minDate ? minDate.getTime() : null
+          if (maxDate) this._pickerMinDate = null  // 已选完，重置
+        },
+        disabledDate: (time) => {
+          if (this._pickerMinDate) {
+            const max = this._pickerMinDate + 6 * 24 * 3600 * 1000
+            return time.getTime() < this._pickerMinDate || time.getTime() > max
+          }
+          return false
+        },
         shortcuts: [
           { text: '今天', onClick(p) { const n = new Date(); p.$emit('pick', [n, n]) } },
           { text: '昨天', onClick(p) { const d = new Date(); d.setDate(d.getDate() - 1); p.$emit('pick', [d, d]) } },
-          { text: '本周', onClick(p) { const e = new Date(); const s = new Date(); s.setDate(s.getDate() - s.getDay() + 1); p.$emit('pick', [s, e]) } },
-          { text: '本月', onClick(p) { const e = new Date(); const s = new Date(e.getFullYear(), e.getMonth(), 1); p.$emit('pick', [s, e]) } }
+          { text: '近3天', onClick(p) { const e = new Date(); const s = new Date(); s.setDate(s.getDate() - 2); p.$emit('pick', [s, e]) } },
+          { text: '近7天', onClick(p) { const e = new Date(); const s = new Date(); s.setDate(s.getDate() - 6); p.$emit('pick', [s, e]) } }
         ]
       },
       queryParams: {
@@ -409,7 +423,30 @@ export default {
 
     /** 搜索 */
     handleQuery() {
+      if (this.dateRange && this.dateRange.length === 2) {
+        const start = new Date(this.dateRange[0])
+        const end = new Date(this.dateRange[1])
+        const dayDiff = Math.round((end - start) / (1000 * 60 * 60 * 24))
+        if (dayDiff > 6) {
+          this.$message.warning('查询时间范围最长不超过7天')
+          return
+        }
+      }
       this.getList()
+    },
+
+    /** 日期范围变化时自动校正超7天的结束日期 */
+    onDateRangeChange(val) {
+      if (!val || val.length !== 2) return
+      const start = new Date(val[0])
+      const end = new Date(val[1])
+      const dayDiff = Math.round((end - start) / (1000 * 60 * 60 * 24))
+      if (dayDiff > 6) {
+        const newEnd = new Date(start)
+        newEnd.setDate(newEnd.getDate() + 6)
+        this.dateRange = [val[0], this.formatDate(newEnd)]
+        this.$message.warning('日期范围已自动调整为7天')
+      }
     },
     /** 重置 */
     resetQuery() {
@@ -469,8 +506,7 @@ export default {
 
     /** 初始化原生百度地图 + 路书 */
     _initMap(points) {
-      const BMap = window.BMap
-      console.log(window)
+      const BMap = window.BMapGL
       if (!BMap) {
         this.$message.error('百度地图 SDK 未加载')
         return
@@ -479,22 +515,22 @@ export default {
       if (!container) return
 
       // 创建地图实例
-      const map = new BMap.Map(container)
+      const map = new BMapGL.Map(container)
       this._bmap = map
 
       const center = points.length > 0
-        ? new BMap.Point(points[0].lng, points[0].lat)
-        : new BMap.Point(116.40, 39.99)
+        ? new BMapGL.Point(points[0].lng, points[0].lat)
+        : new BMapGL.Point(116.40, 39.99)
       map.centerAndZoom(center, 16)
       map.enableScrollWheelZoom(true)
-      map.addControl(new BMap.NavigationControl())
-      map.addControl(new BMap.ScaleControl())
+      map.addControl(new BMapGL.NavigationControl())
+      map.addControl(new BMapGL.ScaleControl())
 
       if (points.length === 0) return
 
       // 绘制轨迹线
-      const bPoints = points.map(p => new BMap.Point(p.lng, p.lat))
-      const polyline = new BMap.Polyline(bPoints, {
+      const bPoints = points.map(p => new BMapGL.Point(p.lng, p.lat))
+      const polyline = new BMapGL.Polyline(bPoints, {
         strokeColor: '#3880ff',
         strokeWeight: 3,
         strokeOpacity: 0.8
@@ -502,16 +538,16 @@ export default {
       map.addOverlay(polyline)
 
       // 起点标记
-      const startMarker = new BMap.Marker(bPoints[0])
-      const startLabel = new BMap.Label('起点', { offset: new BMap.Size(10, -20) })
+      const startMarker = new BMapGL.Marker(bPoints[0])
+      const startLabel = new BMapGL.Label('起点', { offset: new BMapGL.Size(10, -20) })
       startLabel.setStyle({ color: '#67C23A', fontWeight: 'bold', border: 'none', background: 'transparent' })
       startMarker.setLabel(startLabel)
       map.addOverlay(startMarker)
 
       // 终点标记
       if (bPoints.length > 1) {
-        const endMarker = new BMap.Marker(bPoints[bPoints.length - 1])
-        const endLabel = new BMap.Label('终点', { offset: new BMap.Size(10, -20) })
+        const endMarker = new BMapGL.Marker(bPoints[bPoints.length - 1])
+        const endLabel = new BMapGL.Label('终点', { offset: new BMapGL.Size(10, -20) })
         endLabel.setStyle({ color: '#F56C6C', fontWeight: 'bold', border: 'none', background: 'transparent' })
         endMarker.setLabel(endLabel)
         map.addOverlay(endMarker)
@@ -526,11 +562,12 @@ export default {
 
     /** 初始化路书（依赖 LuShu 库） */
     _initLushu(map, bPoints) {
+      console.log(window.BMapGLLib.LuShu.opts)
       const loadLushu = () => {
-        if (typeof window.LuShu === 'undefined') {
+        if (typeof window.BMapGLLib.LuShu === 'undefined') {
           // 动态加载 LuShu 库
           const script = document.createElement('script')
-          script.src = 'http://api.map.baidu.com/library/LuShu/1.2/src/LuShu_min.js'
+          script.src = 'https://bj.bcebos.com/v1/mapopen/github/BMapGLLib/Lushu/src/Lushu.min.js'
           script.onload = () => this._createLushu(map, bPoints)
           script.onerror = () => this.$message.warning('路书库加载失败，轨迹播放不可用')
           document.head.appendChild(script)
@@ -543,17 +580,19 @@ export default {
 
     /** 创建路书实例 */
     _createLushu(map, bPoints) {
-      const BMap = window.BMap
-      this._lushu = new window.LuShu(map, bPoints, {
+      console.log(window.BMapGL.Icon)
+      const BMap = window.BMapGL
+      this._lushu = new window.BMapGLLib.LuShu(map, bPoints, {
         defaultContent: '',
         autoView: true,
-        icon: new BMap.Icon(
+        icon: BMap.Icon(
           'http://api.map.baidu.com/library/LuShu/1.2/examples/car.png',
-          new BMap.Size(32, 32)
+          window.BMapGL.Size(32, 32)
         ),
         speed: this.trackSpeed,
         enableRotation: true
       })
+      console.log(this._lushu)
     },
 
     /** 销毁地图实例 */
@@ -575,6 +614,7 @@ export default {
 
     /** 播放轨迹 */
     startTrack() {
+      console.log(this._lushu)
       if (!this._lushu) {
         this.$message.warning('路书未初始化，请稍候')
         return

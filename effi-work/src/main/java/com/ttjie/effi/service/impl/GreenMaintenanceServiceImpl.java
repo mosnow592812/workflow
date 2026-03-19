@@ -41,17 +41,18 @@ public class GreenMaintenanceServiceImpl implements IGreenMaintenanceService {
         List<GreenMaintenanceSummaryVO> rawList = greenMaintenanceMapper.selectMonthSummary(
                 startMonth, endMonth, spaceId, deptId);
 
-        // 3. 按 "spaceId|typeId" 分组，构建行结构，没有数据的月份补0
+        // 3. 按 "spaceId|jobName" 分组（相同区域+相同工种名合并），构建行结构，没有数据的月份补0
         Map<String, Map<String, Object>> rowMap = new LinkedHashMap<>();
         if (rawList != null) {
             for (GreenMaintenanceSummaryVO vo : rawList) {
-                String key = vo.getSpaceId() + "|" + vo.getTypeId();
+                // key 用 jobName（即 typeId 字段现在存的是 job_name），保证同名工种跨任务汇总
+                String key = vo.getSpaceId() + "|" + vo.getJobTitle();
                 Map<String, Object> row = rowMap.get(key);
                 if (row == null) {
                     row = new LinkedHashMap<>();
                     row.put("spaceId",    vo.getSpaceId());
                     row.put("spaceTitle", vo.getSpaceTitle());
-                    row.put("typeId",     vo.getTypeId());
+                    row.put("typeId",     vo.getJobTitle());   // typeId 用 jobName 保持唯一性
                     row.put("jobTitle",   vo.getJobTitle());
                     // 预填所有月份为 0
                     for (String m : months) {
@@ -59,7 +60,9 @@ public class GreenMaintenanceServiceImpl implements IGreenMaintenanceService {
                     }
                     rowMap.put(key, row);
                 }
-                row.put(vo.getYearMonth(), vo.getWorkCount());
+                // 累加同月同工种的工作次数（同名工种可能来自多条记录）
+                int existing = (int) row.getOrDefault(vo.getYearMonth(), 0);
+                row.put(vo.getYearMonth(), existing + vo.getWorkCount());
             }
         }
 

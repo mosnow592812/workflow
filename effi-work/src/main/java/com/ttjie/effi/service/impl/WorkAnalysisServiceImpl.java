@@ -31,6 +31,7 @@ public class WorkAnalysisServiceImpl implements IWorkAnalysisService {
     private IEffiWorkRestConfigService restConfigService;
 
     private static final SimpleDateFormat SDF_DATETIME = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    private static final SimpleDateFormat SDF_DATE     = new SimpleDateFormat("yyyy-MM-dd");
     private static final SimpleDateFormat SDF_TIME     = new SimpleDateFormat("HH:mm");
 
     @Override
@@ -48,56 +49,109 @@ public class WorkAnalysisServiceImpl implements IWorkAnalysisService {
         String workStart = (config != null && config.getWorkStart() != null) ? config.getWorkStart() : "06:30";
         String workEnd   = (config != null && config.getWorkEnd()   != null) ? config.getWorkEnd()   : "18:00";
 
-        // 2. 处理时间范围（默认今天）
-        Date startTime = buildDayStart(query.getStartDate());
-        Date endTime   = buildDayEnd(query.getEndDate());
+        // 2. 处理时间范围（默认今天，最长7天）
+        Date queryStart = buildDayStart(query.getStartDate());
+        Date queryEnd   = buildDayEnd(query.getEndDate() != null ? query.getEndDate() : query.getStartDate());
 
-        // 3. 主查询（进出次数）
-        List<WorkAnalysisVO> result = workAnalysisMapper.selectAnalysisList(
-                startTime, endTime,
-                query.getImei(),
-                query.getDeviceName(),
-                query.getFenceName(),
-                query.getTaskId(),
-                restStart,restEnd,
-                workStart, workEnd
-        );
-
-        if (result == null || result.isEmpty()) {
-            return result;
+        // 限制最长7天
+        long daySpan = (queryEnd.getTime() - queryStart.getTime()) / (1000L * 60 * 60 * 24);
+        if (daySpan > 6) {
+            Calendar cap = Calendar.getInstance();
+            cap.setTime(queryStart);
+            cap.add(Calendar.DATE, 6);
+            cap.set(Calendar.HOUR_OF_DAY, 23);
+            cap.set(Calendar.MINUTE, 59);
+            cap.set(Calendar.SECOND, 59);
+            cap.set(Calendar.MILLISECOND, 999);
+            queryEnd = cap.getTime();
         }
 
-        // 4. 收集所有 imei，批量查询进出告警明细
-        List<String> imeis = result.stream()
-                .map(WorkAnalysisVO::getImei)
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
-
-        List<FenceAlarmVO> alarmList = workAnalysisMapper.selectFenceAlarms(
-                imeis, startTime, endTime, workStart, workEnd);
-
-        // 5. 按 imei + fenceName 分组告警，key = "imei|fenceName"
+        // 3. 按天迭代查询，将所有天的原始结果合并
+        // key = "imei|statDate|fenceName|jobTitle"，用于汇总
+        Map<String, WorkAnalysisVO> mergedMap = new LinkedHashMap<>();
+        // 存储所有告警明细，key = "imei|fenceName|statDate"
         Map<String, List<FenceAlarmVO>> alarmMap = new HashMap<>();
-        if (alarmList != null) {
-            for (FenceAlarmVO alarm : alarmList) {
-                String key = alarm.getImei() + "|" + alarm.getFenceName();
-                alarmMap.computeIfAbsent(key, k -> new ArrayList<>()).add(alarm);
-            }
-        }
 
-        // 6. 解析午休时段（HH:mm -> 当天 Calendar 用于比较）
         int[] restStartHm = parseHm(restStart);
         int[] restEndHm   = parseHm(restEnd);
         int[] workEndHm   = parseHm(workEnd);
 
-        // 7. 为每条结果计算工作时长
+        Calendar dayCal = Calendar.getInstance();
+        dayCal.setTime(queryStart);
+        // 按天循环
+        while (!dayCal.getTime().after(queryEnd)) {
+            Date dayStart = buildDayStart(dayCal.getTime());
+            Date dayEnd   = buildDayEnd(dayCal.getTime());
+
+            // 查询当天数据
+            List<WorkAnalysisVO> dayResult = workAnalysisMapper.selectAnalysisList(
+                    dayStart, dayEnd,
+                    query.getImei(),
+                    query.getDeviceName(),
+                    query.getFenceName(),
+                    query.getTaskId(),
+                    restStart, restEnd,
+                    workStart, workEnd
+            );
+
+            if (dayResult != null && !dayResult.isEmpty()) {
+                // 收集当天 imei，查进出告警明细
+                List<String> dayImeis = dayResult.stream()
+                        .map(WorkAnalysisVO::getImei)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .collect(Collectors.toList());
+                List<FenceAlarmVO> dayAlarms = workAnalysisMapper.selectFenceAlarms(
+                        dayImeis, dayStart, dayEnd, workStart, workEnd);
+                if (dayAlarms != null) {
+                    for (FenceAlarmVO alarm : dayAlarms) {
+                        // 取告警时间的日期部分作为 statDate key
+                        String alarmDate;
+                        synchronized (SDF_DATE) { alarmDate = SDF_DATE.format(alarm.getAlarmTime()); }
+                        String ak = alarm.getImei() + "|" + alarm.getFenceName() + "|" + alarmDate;
+                        alarmMap.computeIfAbsent(ak, k -> new ArrayList<>()).add(alarm);
+                    }
+                }
+
+                // 汇总：同一员工+同一天+相同区域+相同工种 合并
+                for (WorkAnalysisVO vo : dayResult) {
+                    String statDate = vo.getStatDate();
+                    String mergeKey = vo.getImei() + "|" + statDate + "|" + vo.getFenceName() + "|" + vo.getJobTitle();
+                    WorkAnalysisVO existing = mergedMap.get(mergeKey);
+                    if (existing == null) {
+                        mergedMap.put(mergeKey, vo);
+                    } else {
+                        // enterCount / exitCount 累加
+                        existing.setEnterCount((existing.getEnterCount() == null ? 0 : existing.getEnterCount())
+                                + (vo.getEnterCount() == null ? 0 : vo.getEnterCount()));
+                        existing.setExitCount((existing.getExitCount() == null ? 0 : existing.getExitCount())
+                                + (vo.getExitCount() == null ? 0 : vo.getExitCount()));
+                        existing.setStopDuration((existing.getStopDuration() == null ? 0L : existing.getStopDuration())
+                                + (vo.getStopDuration() == null ? 0L : vo.getStopDuration()));
+                    }
+                }
+            }
+
+            dayCal.add(Calendar.DATE, 1);
+        }
+
+        List<WorkAnalysisVO> result = new ArrayList<>(mergedMap.values());
+        if (result.isEmpty()) return result;
+
+        // 4. 为每条汇总结果计算工作时长
         for (WorkAnalysisVO vo : result) {
-            String key = vo.getImei() + "|" + vo.getFenceName();
-            List<FenceAlarmVO> alarms = alarmMap.getOrDefault(key, Collections.emptyList());
-            // 已按 alarm_time ASC 排序
+            String ak = vo.getImei() + "|" + vo.getFenceName() + "|" + vo.getStatDate();
+            List<FenceAlarmVO> alarms = alarmMap.getOrDefault(ak, Collections.emptyList());
             calcWorkDuration(vo, alarms, restStartHm, restEndHm, workEndHm);
         }
+
+        // 5. 排序：员工姓名 → 统计日期 → 区域 → 工种
+        result.sort(Comparator
+                .comparing(WorkAnalysisVO::getDeviceName, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(WorkAnalysisVO::getStatDate, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(WorkAnalysisVO::getFenceName, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(WorkAnalysisVO::getJobTitle, Comparator.nullsLast(Comparator.naturalOrder()))
+        );
 
         return result;
     }

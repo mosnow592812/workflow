@@ -13,7 +13,7 @@
         SELECT
             sp.id                                        AS spaceId,
             sp.title                                     AS spaceTitle,
-            tj.job_id                                    AS typeId,
+            tj.job_name                                  AS typeId,
             tj.job_name                                  AS jobTitle,
             DATE_FORMAT(t.start_time, '%Y-%m')           AS yearMonth,
             COUNT(DISTINCT t.task_id)                    AS workCount
@@ -28,7 +28,7 @@
           <if test="deptId != null">
               AND sp.dept_id = #{deptId}
           </if>
-        GROUP BY sp.id, sp.title, tj.job_id, tj.job_name, DATE_FORMAT(t.start_time, '%Y-%m')
+        GROUP BY sp.id, sp.title, tj.job_name, DATE_FORMAT(t.start_time, '%Y-%m')
         ORDER BY sp.title, tj.job_name, yearMonth
     </select>
 

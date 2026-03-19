@@ -122,7 +122,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from effi_tra_data
         where imei = #{imei}
           and date(gps_time) = #{date}
-        order by gps_time asc
+        order by id asc
     </select>
 
 </mapper>
