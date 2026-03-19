@@ -23,7 +23,7 @@ import com.ttjie.common.core.page.TableDataInfo;
 
 /**
  * 任务绑定员工Controller
- * 
+ *
  * @author ttjie
  */
 @RequestMapping("/effi/taskUserJob")
@@ -94,7 +94,7 @@ public class EffiTaskUserController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('effi:taskUserJob:remove')")
     @Log(title = "任务绑定员工", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{jobIds}")
+    @DeleteMapping("/{jobIds}")
     public AjaxResult remove(@PathVariable String[] jobIds)
     {
         return toAjax(effiTaskUserService.deleteEffiTaskUserByJobIds(jobIds));

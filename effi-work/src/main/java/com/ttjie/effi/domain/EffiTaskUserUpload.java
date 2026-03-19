@@ -25,6 +25,9 @@ public class EffiTaskUserUpload extends BaseEntity
     /** 照片路径 */
     @Excel(name = "照片路径")
     private String photoPath;
+    /** 上传轮次：1=第一次（处理前），2=第二次（处理后） */
+    private Integer uploadRound;
+
     public void setPhotoId(Long photoId)
     {
         this.photoId = photoId;
@@ -60,6 +63,14 @@ public class EffiTaskUserUpload extends BaseEntity
     public String getPhotoPath()
     {
         return photoPath;
+    }
+
+    public Integer getUploadRound() {
+        return uploadRound;
+    }
+
+    public void setUploadRound(Integer uploadRound) {
+        this.uploadRound = uploadRound;
     }
 
     @Override

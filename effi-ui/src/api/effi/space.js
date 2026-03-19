@@ -49,3 +49,27 @@ export function getSpaceeffi_tq_fence() {
     method: 'get'
   })
 }
+
+// 获取用户列表（巡查员）
+export function getUsers() {
+  return request({
+    url: '/effi/space/users',
+    method: 'get'
+  })
+}
+
+// 获取部门列表（项目）
+export function getDepts() {
+  return request({
+    url: '/effi/space/depts',
+    method: 'get'
+  })
+}
+
+// 获取土地等级字典数据
+export function getLandGrades() {
+  return request({
+    url: '/effi/space/landGrades',
+    method: 'get'
+  })
+}

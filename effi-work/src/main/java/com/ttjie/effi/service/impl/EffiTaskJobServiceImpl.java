@@ -1,6 +1,8 @@
 package com.ttjie.effi.service.impl;
 
 import java.util.List;
+
+import com.ttjie.effi.dto.workMapDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ttjie.effi.mapper.EffiTaskJobMapper;
@@ -89,6 +91,13 @@ public class EffiTaskJobServiceImpl implements IEffiTaskJobService
         return effiTaskJobMapper.deleteEffiTaskJobById(id);
     }
 
+    @Override
+    public int countUnfinshTask(String jobId) {
+        return effiTaskJobMapper.countUnfinshTask(jobId);
+    }
+
+    @Override
+    public List<workMapDTO> selectTaskUserList(String taskId) { return effiTaskJobMapper.selectTaskUserList(taskId); }
 
 
 }

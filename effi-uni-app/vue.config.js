@@ -5,13 +5,14 @@ const path = require('path')
  * SassError: Can't find stylesheet to import.
  */
 module.exports = {
-  css: {
-    loaderOptions: {
-      scss: {
-        sassOptions: {
-          includePaths: [path.resolve(__dirname, 'node_modules')]
-        }
-      }
-    }
-  }
+	transpileDependencies: ['uview-ui'],
+	css: {
+		loaderOptions: {
+			scss: {
+				sassOptions: {
+					includePaths: [path.resolve(__dirname, 'node_modules')]
+				}
+			}
+		}
+	}
 }

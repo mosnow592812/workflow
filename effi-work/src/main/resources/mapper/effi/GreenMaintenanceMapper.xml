@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.GreenMaintenanceMapper">
+
+    <!--
+        绿地养护日志：按月汇总每个工作区域不同工种的工作次数
+        表关系：effi_task -> effi_task_job(job_name为工种) -> effi_space(task_space_id)
+        返回：spaceId, spaceTitle, jobId, jobName, yearMonth, workCount
+    -->
+    <select id="selectMonthSummary" resultType="com.ttjie.effi.vo.GreenMaintenanceSummaryVO">
+        SELECT
+            sp.id                                        AS spaceId,
+            sp.title                                     AS spaceTitle,
+            tj.job_id                                    AS typeId,
+            tj.job_name                                  AS jobTitle,
+            DATE_FORMAT(t.start_time, '%Y-%m')           AS yearMonth,
+            COUNT(DISTINCT t.task_id)                    AS workCount
+        FROM effi_task t
+        INNER JOIN effi_space sp ON sp.id = t.task_space_id
+        INNER JOIN effi_task_job tj ON tj.task_id = t.task_id
+        WHERE t.del_flag = 0
+          AND DATE_FORMAT(t.start_time, '%Y-%m') BETWEEN #{startMonth} AND #{endMonth}
+          <if test="spaceId != null and spaceId != ''">
+              AND sp.id = #{spaceId}
+          </if>
+          <if test="deptId != null">
+              AND sp.dept_id = #{deptId}
+          </if>
+        GROUP BY sp.id, sp.title, tj.job_id, tj.job_name, DATE_FORMAT(t.start_time, '%Y-%m')
+        ORDER BY sp.title, tj.job_name, yearMonth
+    </select>
+
+    <!--
+        绿地养护日志：查询某区域某月每日安排的工种及工人名字（日历用）
+        返回：workDate(yyyy-MM-dd), jobId(typeId), jobName(jobTitle), deviceNames
+    -->
+    <select id="selectDailyDetail" resultType="com.ttjie.effi.vo.GreenMaintenanceDailyVO">
+        SELECT
+            DATE_FORMAT(t.start_time, '%Y-%m-%d')        AS workDate,
+            tj.job_id                                    AS typeId,
+            tj.job_name                                  AS jobTitle,
+            GROUP_CONCAT(DISTINCT su.nick_name ORDER BY su.user_id SEPARATOR '、') AS deviceNames
+        FROM effi_task t
+        INNER JOIN effi_task_job tj ON tj.task_id = t.task_id
+        LEFT JOIN effi_task_user tu ON tu.job_id = tj.job_id
+        LEFT JOIN sys_user su ON su.user_id = tu.user_id
+        WHERE t.del_flag = 0
+          AND t.task_space_id = #{spaceId}
+          AND DATE_FORMAT(t.start_time, '%Y-%m') = #{yearMonth}
+        GROUP BY DATE_FORMAT(t.start_time, '%Y-%m-%d'), tj.job_id, tj.job_name
+        ORDER BY t.start_time, tj.job_name
+    </select>
+
+</mapper>

@@ -1,11 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="任务名称" prop="taskName">
+     <!-- <el-form-item label="任务名称" prop="taskName">
         <el-input v-model="queryParams.taskName" placeholder="请输入任务名称" clearable @keyup.enter.native="handleQuery" />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="工作区域" prop="taskSpaceId">
-        <el-select v-model="queryParams.taskSpaceId" placeholder="请选择工作区域">
+        <el-select v-model="queryParams.taskSpaceId" filterable placeholder="请选择工作区域">
           <el-option v-for="dict in effi_space" :key="dict.id" :label="dict.title" :value="dict.id" />
         </el-select>
       </el-form-item>
@@ -19,11 +19,11 @@
           placeholder="请选择结束时间">
         </el-date-picker>
       </el-form-item>
-      <el-form-item label="任务状态" prop="status">
+     <!-- <el-form-item label="任务状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择任务状态" clearable>
           <el-option v-for="dict in dict.type.task_status" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -31,30 +31,43 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
           v-hasPermi="['effi:task:add']">新增</el-button>
-      </el-col>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate"
           v-hasPermi="['effi:task:edit']">修改</el-button>
       </el-col>
-      <el-col :span="1.5">
+     <!-- <el-col :span="1.5">
         <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['effi:task:remove']">删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
+      </el-col> -->
+      <!-- <el-col :span="1.5">
         <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
           v-hasPermi="['effi:task:export']">导出</el-button>
-      </el-col>
+      </el-col> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="taskList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table v-loading="loading" :data="taskList" highlight-current-row @current-change="handleCurrentChange">
+      <el-table-column width="55" align="center">
+        <template slot-scope="scope">
+          <el-radio
+            v-model="selectedTaskId"
+            :label="scope.row.taskId"
+            :disabled="scope.row.status === 1"
+          >&nbsp;</el-radio>
+        </template>
+      </el-table-column>
+      <el-table-column label="工作时间" align="center" prop="startTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.startTime, '{y}/{m}/{d}') }}</span>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="ID" align="center" prop="taskId" /> -->
-      <el-table-column label="任务名称" align="center" prop="taskName" />
-      <el-table-column label="场地名称" align="center" prop="title" />
+      <!-- <el-table-column label="任务名称" align="center" prop="taskName" /> -->
+      <el-table-column label="工作区域" align="center" prop="title" />
       <!-- <el-table-column label="工作列表" align="center" prop="workList">
         <template slot-scope="scope">
           <div v-for="(work,idx) in scope.row.workMapDTOList" >
@@ -65,16 +78,19 @@
       <el-table-column label="员工列表" align="center" prop="workList">
         <template slot-scope="scope">
           <div v-for="(work,idx) in scope.row.workMapDTOList" :dd-index="idx">
-            <div v-for="(user,uidx) in work.user">{{work.title}}--{{user.nickName}}</div>
+            <div v-for="(user,uidx) in work.taskWorkUserDTOList">{{work.jobName}}--{{user.nickName}}--
+              <el-tag size="mini"
+                  :type="user.jobStatus === 0 ? 'info' : (user.jobStatus === 1 ? 'success'
+                    : (user.jobStatus === 2 ? 'warning' : 'danger'))"
+                  effect="dark">
+                  {{ user.jobStatus === 0 ? '未开始' : (user.jobStatus === 1 ? '已完成' : (user.jobStatus === 2 ? '待返工' : '待巡检')) }}
+                </el-tag>
+            </div>
             <el-divider v-if="idx != scope.row.workMapDTOList.length - 1"></el-divider>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="工作时间" align="center" prop="startTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.startTime, '{y}年{m}月{d}日') }}</span>
-        </template>
-      </el-table-column>
+
       <!-- <el-table-column label="结束时间" align="center" prop="endTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
@@ -83,6 +99,13 @@
       <el-table-column label="任务状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.task_status" :value="scope.row.status" />
+        </template>
+      </el-table-column>
+      <el-table-column label="工作照片" align="center">
+        <template slot-scope="scope">
+         <div v-for="(work,idx) in scope.row.workMapDTOList" :dd-index="idx">
+            <div v-for="(user,uidx) in work.taskWorkUserDTOList"><Album :imageList="user.imageList"></Album></div>
+          </div>
         </template>
       </el-table-column>
       <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -118,7 +141,7 @@
 
         <el-form-item label="工作区域" prop="taskSpaceId">
           <el-select v-model="form.taskSpaceId" filterable placeholder="请选择工作区域">
-            <el-option v-for="dict in effi_space" :key="dict.id" :label="dict.fenceName" :value="dict.id" />
+            <el-option v-for="dict in effi_space" :key="dict.id" :label="dict.title" :value="dict.id" />
           </el-select>
         </el-form-item>
         <!-- 选择工作 -->
@@ -193,9 +216,11 @@
         finalData: [], // 最终组装的数据结构
         // 遮罩层
         loading: true,
-        // 选中数组
-        ids: [],
-        // 非单个禁用
+        // 单选选中的任务ID
+        selectedTaskId: null,
+        // 单选选中的行数据
+        selectedRow: null,
+        // 非单个禁用（已完成任务不可修改）
         single: true,
         // 非多个禁用
         multiple: true,
@@ -269,8 +294,8 @@
         this.finalData = this.selectedWorkTypes.map(workType => {
           // 这里的user对应工种下勾选的工作项（可替换为实际员工选择）
           return {
-            title: workType,
-            user: this.checkedOptionMap[workType] || []
+            jobName: workType,
+            userList: this.checkedOptionMap[workType] || []
           };
         });
         console.log('最终数据结构：', this.finalData);
@@ -281,53 +306,68 @@
       getList() {
         this.loading = true;
         listTask(this.queryParams).then(response => {
+          let data = response.rows
+          data.forEach(d=>{
+            d.workMapDTOList.forEach(w=>{
+              w.taskWorkUserDTOList.forEach(u=>{
+                let imageList = []
+                u.taskUserUploadList.forEach(p=>{
+                  const photoPath = p.photoPath
+                  imageList.push({src:process.env.VUE_APP_BASE_API+photoPath})
+                })
+                u.imageList = imageList
+              })
+            })
+          })
+          console.log(data)
           this.taskList = response.rows;
           this.total = response.total;
           this.loading = false;
+          // 重置单选状态
+          this.selectedTaskId = null;
+          this.selectedRow = null;
+          this.single = true;
         });
       },
       // 查询初始表单数据
-      async queryBaseData() {
-        try {
-          const typeArr = await listEffi_type();
-          if (typeArr.code === 200) {
-            const userArr = await getEmployee();
-            let userList = []
-            let mapObj = {}
-            if (userArr.code === 200) {
-              if (userArr.data.length > 0) {
-                userArr.data.forEach(u => {
-                  userList.push({
-                    nickName: u.nickName,
-                    userId: u.userId
+      queryBaseData() {
+        return new Promise(async (resolve) => {
+          try {
+            const typeArr = await listEffi_type();
+            if (typeArr.code === 200) {
+              const userArr = await getEmployee();
+              let userList = []
+              let mapObj = {}
+              if (userArr.code === 200) {
+                if (userArr.data.length > 0) {
+                  userArr.data.forEach(u => {
+                    userList.push({
+                      nickName: u.nickName,
+                      userId: u.userId
+                    })
                   })
-                })
-                this.listUser = userList
+                  this.listUser = userList
+                }
               }
-            }
-            if (typeArr.rows.length > 0) {
-              typeArr.rows.forEach(t => {
-                this.effiTypes.push({
-                  'jobName': t.title,
-                  'id': t.id
+              if (typeArr.rows.length > 0) {
+                this.workTypeList = []
+                typeArr.rows.forEach(t => {
+                  this.effiTypes.push({
+                    'jobName': t.title,
+                    'id': t.id
+                  })
+                  this.workTypeList.push(t.title)
+                  mapObj[t.title] = userList
                 })
-                this.workTypeList.push(t.title)
-                mapObj[t.title] = userList
-              })
+              }
+              this.workOptionMap = mapObj
             }
-            this.workOptionMap = mapObj
+          } catch (err) {
+            console.log(err)
+            console.log('数据查询异常')
           }
-
-        } catch (err) {
-          console.log(err)
-          console.log('数据查询异常')
-        }
-        // listEffi_type().then(response=>{ // 查询工种
-        //   this.effiTypes = response.rows
-        // })
-        // getEmployee().then(res=>{
-        //   this.listUser = res.rows
-        // })
+          resolve()
+        })
       },
       // 取消按钮
       cancel() {
@@ -344,6 +384,9 @@
           startTime: null,
           endTime: null
         };
+        this.selectedWorkTypes = [];
+        this.checkedOptionMap = {};
+        this.finalData = [];
         this.resetForm("form");
       },
       /** 搜索按钮操作 */
@@ -356,11 +399,13 @@
         this.resetForm("queryForm");
         this.handleQuery();
       },
-      // 多选框选中数据
-      handleSelectionChange(selection) {
-        this.ids = selection.map(item => item.taskId)
-        this.single = selection.length !== 1
-        this.multiple = !selection.length
+      // 单选行变化
+      handleCurrentChange(row) {
+        this.selectedRow = row
+        this.selectedTaskId = row ? row.taskId : null
+        // 未选中或已完成任务不可修改
+        this.single = !row || row.status === 1
+        this.multiple = !row
       },
       /** 新增按钮操作 */
       handleAdd() {
@@ -372,13 +417,48 @@
       /** 修改按钮操作 */
       handleUpdate(row) {
         this.reset();
-        const taskId = row.taskId || this.ids
-        getTask(taskId).then(response => { // 查询工作
-          // 处理工种
-          this.form = response.data;
-          this.open = true;
-          this.title = "修改任务";
-        });
+        const taskId = (row && row.taskId) || this.selectedTaskId
+        // 确保基础数据（工种/员工列表）已加载完成再回填
+        const doFill = () => {
+          getTask(taskId).then(response => {
+            this.form = response.data;
+
+            // 回填工种和员工勾选状态
+            const workMapDTOList = response.data.workMapDTOList || []
+
+            // 1. 回填已选工种
+            this.selectedWorkTypes = workMapDTOList
+              .filter(w => w.jobName)
+              .map(w => w.jobName)
+
+            // 2. 回填每个工种已勾选的员工
+            const newCheckedMap = {}
+            workMapDTOList.forEach(w => {
+              if (!w.jobName) return
+              const assignedIds = (w.taskWorkUserDTOList || []).map(u => u.userId)
+              const allOpts = this.workOptionMap[w.jobName] || []
+              newCheckedMap[w.jobName] = allOpts.filter(opt => assignedIds.includes(opt.userId))
+            })
+            this.checkedOptionMap = newCheckedMap
+
+            // 同步 finalData
+            this.finalData = this.selectedWorkTypes.map(jobName => ({
+              jobName,
+              userList: newCheckedMap[jobName] || []
+            }))
+            this.form.workMap = this.finalData
+
+            this.open = true;
+            this.title = "修改任务";
+          });
+        }
+
+        if (this.workTypeList.length > 0) {
+          doFill()
+        } else {
+          // 基础数据还未加载，等待加载完再执行
+          this.queryBaseData().then(() => doFill())
+        }
       },
       geteffi_spaceList() {
         getTaskeffi_space().then(response => {
@@ -391,7 +471,6 @@
           if (valid) {
             if (this.form.taskId != null) {
               console.log(this.form)
-              return
               updateTask(this.form).then(response => {
                 this.$modal.msgSuccess("修改成功");
                 this.open = false;
@@ -414,7 +493,7 @@
       },
       /** 删除按钮操作 */
       handleDelete(row) {
-        const taskIds = row.taskId || this.ids;
+        const taskIds = row.taskId || this.selectedTaskId;
         this.$modal.confirm('是否确认删除任务编号为"' + taskIds + '"的数据项？').then(function() {
           return delTask(taskIds);
         }).then(() => {

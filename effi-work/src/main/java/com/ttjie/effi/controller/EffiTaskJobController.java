@@ -86,7 +86,8 @@ public class EffiTaskJobController extends BaseController
     @PutMapping
     public AjaxResult edit(@RequestBody EffiTaskJob effiTaskJob)
     {
-        return toAjax(effiTaskJobService.updateEffiTaskJob(effiTaskJob));
+        int count = effiTaskJobService.updateEffiTaskJob(effiTaskJob);
+        return toAjax(count);
     }
 
     /**

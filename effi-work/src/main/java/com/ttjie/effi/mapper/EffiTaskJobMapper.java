@@ -2,6 +2,7 @@ package com.ttjie.effi.mapper;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTaskJob;
+import com.ttjie.effi.dto.workMapDTO;
 
 /**
  * 任务绑定工作Mapper接口
@@ -64,4 +65,20 @@ public interface EffiTaskJobMapper
      * @return
      */
     public int batchInsert(List<EffiTaskJob> taskJobList);
+
+    /**
+     * 查询未完成任务数量
+     * @param jobId
+     * @return
+     */
+    int countUnfinshTask(String jobId);
+
+    List<workMapDTO> selectTaskUserList(String taskId);
+
+    EffiTaskJob selectTaskJobOneByJobId(String jobId);
+
+    @org.apache.ibatis.annotations.Select("select count(u.user_id) from" +
+            " effi_task_user u left join effi_task_job j on u.job_id=j.job_id" +
+            " where j.task_id=#{taskId} and u.status != 1")
+    int countTaskJobUnfinsh(String taskId);
 }

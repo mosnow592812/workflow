@@ -5,13 +5,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="com.ttjie.effi.mapper.EffiTaskUserUploadMapper">
     
     <resultMap type="com.ttjie.effi.domain.EffiTaskUserUpload" id="EffiTaskUserUploadResult">
-        <result property="photoId"    column="photo_id"    />
-        <result property="jobId"    column="job_id"    />
-        <result property="userId"    column="user_id"    />
-        <result property="photoPath"    column="photo_path"    />
+        <result property="photoId"       column="photo_id"      />
+        <result property="jobId"         column="job_id"        />
+        <result property="userId"        column="user_id"       />
+        <result property="photoPath"     column="photo_path"    />
+        <result property="uploadRound"   column="upload_round"  />
     </resultMap>
     <sql id="selectEffiTaskUserUploadVo">
-        select photo_id, job_id, user_id, photo_path
+        select photo_id, job_id, user_id, photo_path, upload_round
         from effi_task_user_upload
     </sql>
 
@@ -36,12 +37,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="jobId != null and jobId != ''">job_id,</if>
             <if test="userId != null">user_id,</if>
             <if test="photoPath != null and photoPath != ''">photo_path,</if>
+            <if test="uploadRound != null">upload_round,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="photoId != null">#{photoId},</if>
             <if test="jobId != null and jobId != ''">#{jobId},</if>
             <if test="userId != null">#{userId},</if>
             <if test="photoPath != null and photoPath != ''">#{photoPath},</if>
+            <if test="uploadRound != null">#{uploadRound},</if>
          </trim>
     </insert>
 

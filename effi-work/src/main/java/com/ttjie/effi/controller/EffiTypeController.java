@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ttjie.common.annotation.Log;
 import com.ttjie.common.core.controller.BaseController;
 import com.ttjie.common.core.domain.AjaxResult;
+import com.ttjie.common.core.domain.entity.SysDept;
 import com.ttjie.common.enums.BusinessType;
 import com.ttjie.effi.domain.EffiType;
 import com.ttjie.effi.service.IEffiTypeService;
+import com.ttjie.system.service.ISysDeptService;
 import com.ttjie.common.utils.poi.ExcelUtil;
 import com.ttjie.common.core.page.TableDataInfo;
 
@@ -31,6 +33,9 @@ public class EffiTypeController extends BaseController
 {
     @Autowired
     protected IEffiTypeService effiTypeService;
+
+    @Autowired
+    private ISysDeptService sysDeptService;
 
     /**
      * 查询工种类型列表
@@ -98,5 +103,92 @@ public class EffiTypeController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(effiTypeService.deleteEffiTypeByIds(ids));
+    }
+
+    /**
+     * 根据任务ID查询可用工种列表
+     *
+     * @param taskId 任务ID
+     * @return 工种列表
+     */
+    @GetMapping("/listByTask/{taskId}")
+    public AjaxResult listByTask(@PathVariable Long taskId)
+    {
+        EffiType query = new EffiType();
+        query.setTaskId(taskId);
+        List<EffiType> list = effiTypeService.selectEffiTypeList(query);
+        return success(list);
+    }
+
+    /**
+     * 根据工作ID查询可用工种列表
+     *
+     * @param workId 工作ID
+     * @return 工种列表
+     */
+    @GetMapping("/listByWork/{workId}")
+    public AjaxResult listByWork(@PathVariable Long workId)
+    {
+        EffiType query = new EffiType();
+        query.setWorkId(workId);
+        List<EffiType> list = effiTypeService.selectEffiTypeList(query);
+        return success(list);
+    }
+
+    /**
+     * 根据项目ID查询可用工种列表
+     *
+     * @param projectId 项目ID
+     * @return 工种列表
+     */
+    @GetMapping("/listByProject/{projectId}")
+    public AjaxResult listByProject(@PathVariable Long projectId)
+    {
+        EffiType query = new EffiType();
+        query.setProjectId(projectId);
+        List<EffiType> list = effiTypeService.selectEffiTypeList(query);
+        return success(list);
+    }
+
+    /**
+     * 获取所有工种字典（用于下拉选择）
+     *
+     * @return 工种字典列表
+     */
+    @GetMapping("/dict")
+    public AjaxResult dict()
+    {
+        List<EffiType> list = effiTypeService.selectEffiTypeList(new EffiType());
+        return success(list);
+    }
+
+    /**
+     * 根据部门ID筛选工种列表（用于按项目筛选）
+     *
+     * @param deptId 部门ID（sys_dept.dept_id）
+     * @return 该部门项目下使用的工种列表
+     */
+    @GetMapping("/listByDept/{deptId}")
+    public AjaxResult listByDept(@PathVariable Long deptId)
+    {
+        EffiType query = new EffiType();
+        query.setDeptId(deptId);
+        List<EffiType> list = effiTypeService.selectEffiTypeList(query);
+        return success(list);
+    }
+
+    /**
+     * 获取项目部门列表（dept_name 包含"项目"的部门）
+     * 用于工种列表页的项目筛选下拉
+     *
+     * @return 项目部门列表
+     */
+    @GetMapping("/projectDepts")
+    public AjaxResult projectDepts()
+    {
+        SysDept query = new SysDept();
+        query.setDeptName("项目");
+        List<SysDept> list = sysDeptService.selectDeptList(query);
+        return success(list);
     }
 }

@@ -103,12 +103,15 @@ public class EffiTraDataServiceImpl implements IEffiTraDataService
     @Override
     @Transactional
     public int batchInsert(List<EffiTraData> effiTraDataList) {
-//        for (int i = 0; i < effiTraDataList.size(); i++) {
-//            EffiTraData data=  effiTraDataList.get(i);
-//            System.out.println("imei---->"+data.getImei());
-//        }
         return effiTraDataMapper.batchInsert(effiTraDataList);
     }
 
+    /**
+     * 按设备IMEI + 日期查询轨迹（不分页，按 gps_time 升序）
+     */
+    @Override
+    public List<EffiTraData> selectTrackByImeiAndDate(String imei, String date) {
+        return effiTraDataMapper.selectTrackByImeiAndDate(imei, date);
+    }
 
 }

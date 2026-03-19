@@ -39,6 +39,7 @@
             "sdkConfigs" : {}
         }
     },
+	"sassImplementationName": "node-sass",
     "quickapp" : {},
     "mp-weixin" : {
         "appid" : "wxccd7e2a0911b3397",
@@ -60,7 +61,7 @@
             "port" : 9090,
             "https" : false
         },
-        "title" : "RuoYi-App",
+        "title" : "天天洁",
         "router" : {
             "mode" : "hash",
             "base" : "./"

@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="工种名称" prop="title">
         <el-input
           v-model="queryParams.title"
@@ -9,7 +9,24 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="单位时效(m/h)" prop="effic">
+      <el-form-item label="项目筛选" prop="deptId">
+        <el-select
+          v-model="queryParams.deptId"
+          placeholder="请选择项目"
+          clearable
+          filterable
+          @change="handleQuery"
+          style="width:180px"
+        >
+          <el-option
+            v-for="item in projectDeptOptions"
+            :key="item.deptId"
+            :label="item.deptName"
+            :value="item.deptId"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="单位时效" prop="effic">
         <el-input
           v-model="queryParams.effic"
           placeholder="请输入单位时效"
@@ -56,7 +73,7 @@
           v-hasPermi="['effi:effi_type:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="warning"
           plain
@@ -65,18 +82,29 @@
           @click="handleExport"
           v-hasPermi="['effi:effi_type:export']"
         >导出</el-button>
+      </el-col> -->
+      <el-col :span="1.5">
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-connection"
+          size="mini"
+          :disabled="single"
+          @click="handleRelation"
+        >关联管理</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="effi_typeList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="ID" align="center" prop="id" />
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
+      <!-- <el-table-column label="ID" align="center" prop="id" /> -->
+      <el-table-column label="编号" type="index" align="center"/>
       <el-table-column label="工种名称" align="center" prop="title" />
       <el-table-column label="工种职责" align="center" prop="job" />
-      <el-table-column label="单位时效(㎡/h)" align="center" prop="effic" />
-      <el-table-column label="时效说明" align="center" prop="efficRemark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="单位时效(㎡/h)" align="center" prop="effic" /> -->
+      <!-- <el-table-column label="时效说明" align="center" prop="efficRemark" /> -->
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="200">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -85,6 +113,12 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['effi:effi_type:edit']"
           >修改</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-connection"
+            @click="handleRelation(scope.row)"
+          >关联</el-button>
           <el-button
             size="mini"
             type="text"
@@ -129,13 +163,20 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 工种关联管理对话框 -->
+    <type-relation-dialog ref="relationDialog" @success="handleRelationSuccess" />
   </div>
 </template>
 <script>
-import { listEffi_type, getEffi_type, delEffi_type, addEffi_type, updateEffi_type  } from "@/api/effi/effi_type";
+import { listEffi_type, getEffi_type, delEffi_type, addEffi_type, updateEffi_type, getProjectDepts } from "@/api/effi/effi_type";
+import TypeRelationDialog from "@/components/TypeRelationDialog";
 
 export default {
   name: "Effi_type",
+  components: {
+    TypeRelationDialog
+  },
   data() {
     return {
       // 遮罩层
@@ -156,7 +197,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-
+      // 项目部门选项
+      projectDeptOptions: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -165,6 +207,7 @@ export default {
         job: null,
         effic: null,
         efficRemark: null,
+        deptId: null,
       },
       // 表单参数
       form: {},
@@ -178,15 +221,24 @@ export default {
   },
   created() {
     this.getList();
+    this.loadProjectDepts();
   },
   methods: {
     /** 查询工种类型列表 */
     getList() {
       this.loading = true;
+      console.log('=== 工种查询参数 ===', JSON.stringify(this.queryParams));
       listEffi_type(this.queryParams).then(response => {
+        console.log('=== 查询结果 ===', response);
         this.effi_typeList = response.rows;
         this.total = response.total;
         this.loading = false;
+      });
+    },
+    /** 加载项目部门选项 */
+    loadProjectDepts() {
+      getProjectDepts().then(response => {
+        this.projectDeptOptions = response.data || [];
       });
     },
     // 取消按钮
@@ -209,11 +261,16 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
+      console.log('搜索按钮点击，当前参数:', this.queryParams);
       this.queryParams.pageNum = 1;
       this.getList();
     },
     /** 重置按钮操作 */
     resetQuery() {
+      // 明确重置所有查询参数
+      this.queryParams.deptId = null;
+      this.queryParams.title = null;
+      this.queryParams.effic = null;
       this.resetForm("queryForm");
       this.handleQuery();
     },
@@ -274,6 +331,25 @@ export default {
       this.download('effi/effi_type/export', {
         ...this.queryParams
       }, `effi_type_${new Date().getTime()}.xlsx`)
+    },
+    /** 工种关联管理 */
+    handleRelation(row) {
+      const typeId = row.id || this.ids[0];
+      const typeInfo = row.id ? row : this.effi_typeList.find(item => item.id === typeId);
+
+      // 使用简单的提示说明
+      this.$message.info({
+        message: '该功能用于在任务和工作模块中筛选和关联工种。请在任务/工作编辑页面中使用工种筛选功能。',
+        duration: 5000
+      });
+
+      // 如果需要独立的关联管理界面，可以打开关联对话框
+      // this.$refs.relationDialog.open('type', typeId, typeInfo.title);
+    },
+    /** 关联成功回调 */
+    handleRelationSuccess() {
+      this.$modal.msgSuccess("关联成功");
+      this.getList();
     }
   }
 };

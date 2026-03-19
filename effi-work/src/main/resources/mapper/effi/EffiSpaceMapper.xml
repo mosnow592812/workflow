@@ -8,18 +8,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="id"    column="id"    />
         <result property="title"    column="title"    />
         <result property="fenceId"    column="fence_id"    />
+        <result property="inspector"    column="inspector"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="landGrade"    column="land_grade"    />
+        <result property="fenceArea"    column="fence_area"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
+        <result property="fenceName"    column="fenceName"    />
+        <result property="deptName"    column="deptName"    />
     </resultMap>
     <sql id="selectEffiSpaceVo">
-        select id, title, fence_id, remark, create_by, create_time, update_by, update_time
-        , (select
- fence_name  from effi_tq_fence tab
-        where
- tab.id=effi_space.fence_id         ) fenceName
+<!--        select id, title, fence_id, remark, create_by, create_time, update_by, update_time,dept_id-->
+<!--        , (select-->
+<!-- fence_name  from effi_tq_fence tab-->
+<!--        where-->
+<!-- tab.id=effi_space.fence_id         ) fenceName-->
+<!--        from effi_space-->
+        select id, title, fence_id, inspector, dept_id, land_grade, remark
+        , (select fence_name from effi_tq_fence tab where tab.id=effi_space.fence_id) fenceName
+        , (select fence_area from effi_tq_fence tab where tab.id=effi_space.fence_id) fence_area
+        , (select dept_name from sys_dept tab where tab.dept_id=effi_space.dept_id) deptName
         from effi_space
     </sql>
 
@@ -33,7 +44,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <where>  
             <if test="title != null  and title != ''"> and title = #{title}</if>
             <if test="fenceId != null "> and fence_id = #{fenceId}</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="landGrade != null and landGrade != ''"> and land_grade = #{landGrade}</if>
         </where>
+        order by land_grade asc,fence_area desc
     </select>
     
     <select id="selectEffiSpaceById" parameterType="Long" resultMap="EffiSpaceResult">
@@ -46,6 +60,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="title != null and title != ''">title,</if>
             <if test="fenceId != null">fence_id,</if>
+            <if test="inspector != null and inspector != ''">inspector,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="landGrade != null and landGrade != ''">land_grade,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -55,6 +72,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="title != null and title != ''">#{title},</if>
             <if test="fenceId != null">#{fenceId},</if>
+            <if test="inspector != null and inspector != ''">#{inspector},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="landGrade != null and landGrade != ''">#{landGrade},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -68,11 +88,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="title != null and title != ''">title = #{title},</if>
             <if test="fenceId != null">fence_id = #{fenceId},</if>
+            <if test="inspector != null">inspector = #{inspector},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="landGrade != null">land_grade = #{landGrade},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
         </trim>
         where id = #{id}
     </update>

@@ -65,5 +65,5 @@ public interface EffiTqFenceMapper
      * @param fenceId
      * @return
      */
-    public EffiTqFence selectEffiTqFenceByFenceId(Long fenceId);
+    public EffiTqFence selectEffiTqFenceByFenceId(String fenceId);
 }

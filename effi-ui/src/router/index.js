@@ -101,6 +101,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/effi/greenMaintenance',
+    component: Layout,
+    hidden: false,
+    children: [
+      {
+        path: 'index',
+        name: 'GreenMaintenance',
+        component: () => import('@/views/effi/greenMaintenance/index'),
+        meta: { title: '绿地养护日志', icon: 'tree', noCache: false }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载
@@ -190,7 +203,7 @@ Router.prototype.push = function push(location) {
 }
 
 export default new Router({
-  mode: 'hash', // 去掉url中的# hash history
+  mode: 'history', // 去掉url中的# hash history
   scrollBehavior: () => ({ y: 0 }),
   routes: constantRoutes
 })

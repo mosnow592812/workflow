@@ -19,14 +19,75 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectEffiTypeList" parameterType="EffiType" resultMap="EffiTypeResult">
-        <include refid="selectEffiTypeVo"/>
-        <where>  
-            <if test="title != null  and title != ''"> and title = #{title}</if>
-            <if test="job != null  and job != ''"> and job = #{job}</if>
-            <if test="effic != null "> and effic = #{effic}</if>
-            <if test="efficRemark != null  and efficRemark != ''"> and effic_remark = #{efficRemark}</if>
+        select t.id, t.title, t.job, t.effic, t.effic_remark, t.create_time, t.update_time
+        from effi_type t
+        <where>
+            <!-- 根据任务ID筛选工种 -->
+            <if test="taskId != null">
+                AND EXISTS (
+                SELECT 1 FROM effi_type_relation r
+                WHERE r.type_id = t.id
+                AND r.relation_type = 'task'
+                AND r.relation_id = #{taskId}
+                AND r.status = '0'
+                )
+            </if>
+            <!-- 根据工作ID筛选工种 -->
+            <if test="workId != null">
+                AND EXISTS (
+                SELECT 1 FROM effi_type_relation r
+                WHERE r.type_id = t.id
+                AND r.relation_type = 'work'
+                AND r.relation_id = #{workId}
+                AND r.status = '0'
+                )
+            </if>
+            <!-- 根据项目ID筛选工种 -->
+            <if test="projectId != null">
+                AND EXISTS (
+                SELECT 1 FROM effi_type_relation r
+                WHERE r.type_id = t.id
+                AND r.relation_type = 'project'
+                AND r.relation_id = #{projectId}
+                AND r.status = '0'
+                )
+            </if>
+            <!-- 根据项目部门ID筛选工种：该部门下有任务使用此工种 -->
+            <if test="deptId != null">
+                AND EXISTS (
+                SELECT 1
+                FROM effi_task_job tj2
+                INNER JOIN effi_task t2 ON t2.task_id = tj2.task_id
+                INNER JOIN effi_space sp2 ON sp2.id = t2.task_space_id
+                WHERE tj2.job_name = t.title
+                AND sp2.dept_id = #{deptId}
+                AND t2.del_flag = 0
+                )
+            </if>
+            <if test="title != null and title != ''">
+                AND t.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="job != null and job != ''">
+                AND t.job LIKE CONCAT('%', #{job}, '%')
+            </if>
+            <if test="effic != null">
+                AND t.effic = #{effic}
+            </if>
+            <if test="efficRemark != null and efficRemark != ''">
+                AND t.effic_remark LIKE CONCAT('%', #{efficRemark}, '%')
+            </if>
         </where>
+        ORDER BY t.id DESC
     </select>
+<!--    <select id="selectEffiTypeList" parameterType="EffiType" resultMap="EffiTypeResult">-->
+<!--        <include refid="selectEffiTypeVo"/>-->
+<!--        <where>  -->
+<!--            <if test="title != null  and title != ''"> and title = #{title}</if>-->
+<!--            <if test="job != null  and job != ''"> and job = #{job}</if>-->
+<!--            <if test="effic != null "> and effic = #{effic}</if>-->
+<!--            <if test="efficRemark != null  and efficRemark != ''"> and effic_remark = #{efficRemark}</if>-->
+<!--        </where>-->
+<!--    </select>-->
     
     <select id="selectEffiTypeById" parameterType="Long" resultMap="EffiTypeResult">
         <include refid="selectEffiTypeVo"/>

@@ -116,5 +116,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
 
+    <!-- 按IMEI + 日期查轨迹（不分页，升序） -->
+    <select id="selectTrackByImeiAndDate" resultMap="EffiTraDataResult">
+        select id, imei, device_name, gps_time, gate_time, speed, direction, longitude, latitude, loc_type
+        from effi_tra_data
+        where imei = #{imei}
+          and date(gps_time) = #{date}
+        order by gps_time asc
+    </select>
 
 </mapper>

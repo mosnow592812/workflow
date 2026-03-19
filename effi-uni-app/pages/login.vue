@@ -32,7 +32,7 @@
         register: false,
         globalConfig: getApp().globalData.config,
         loginForm: {
-          username: "grider",
+          username: "lh2",
           password: "123456",
           code: "",
           uuid: ''
@@ -69,7 +69,7 @@
         // 设置用户信息
         this.$store.dispatch('GetInfo').then(res => {
 			console.log(res)
-          this.$tab.reLaunch('/pages/index')
+          this.$tab.reLaunch('/pages/work/index')
         })
       }
     }

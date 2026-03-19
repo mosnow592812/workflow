@@ -545,4 +545,9 @@ public class SysUserServiceImpl implements ISysUserService
         Long currentUserDeptId = SecurityUtils.getLoginUser().getUser().getDeptId();
         return userMapper.selectUsersInDeptExcludingManager(currentUserDeptId);
     }
+
+    @Override
+    public List<SysUser> selectUseRoleList(Long roleId) {
+        return userMapper.selectUseRoleList(roleId);
+    }
 }

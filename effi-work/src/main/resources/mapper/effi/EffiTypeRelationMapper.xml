@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.EffiTypeRelationMapper">
+
+    <resultMap type="EffiTypeRelation" id="EffiTypeRelationResult">
+        <result property="id"             column="id"             />
+        <result property="typeId"         column="type_id"        />
+        <result property="relationType"   column="relation_type"  />
+        <result property="relationId"     column="relation_id"    />
+        <result property="sortOrder"      column="sort_order"     />
+        <result property="status"         column="status"         />
+        <result property="createTime"     column="create_time"    />
+        <result property="createBy"       column="create_by"      />
+        <result property="updateTime"     column="update_time"    />
+        <result property="updateBy"       column="update_by"      />
+        <result property="remark"         column="remark"         />
+        <result property="typeName"       column="type_name"      />
+        <result property="relationName"   column="relation_name"  />
+    </resultMap>
+
+    <sql id="selectEffiTypeRelationVo">
+        select r.id, r.type_id, r.relation_type, r.relation_id, r.sort_order, r.status,
+        r.create_time, r.create_by, r.update_time, r.update_by, r.remark,
+        t.title as type_name
+        from effi_type_relation r
+        left join effi_type t on r.type_id = t.id
+    </sql>
+
+    <select id="selectEffiTypeRelationList" parameterType="EffiTypeRelation" resultMap="EffiTypeRelationResult">
+        <include refid="selectEffiTypeRelationVo"/>
+        <where>
+            <if test="typeId != null">
+                and r.type_id = #{typeId}
+            </if>
+            <if test="relationType != null and relationType != ''">
+                and r.relation_type = #{relationType}
+            </if>
+            <if test="relationId != null">
+                and r.relation_id = #{relationId}
+            </if>
+            <if test="status != null and status != ''">
+                and r.status = #{status}
+            </if>
+        </where>
+        order by r.sort_order, r.create_time desc
+    </select>
+
+    <select id="selectEffiTypeRelationById" parameterType="Long" resultMap="EffiTypeRelationResult">
+        <include refid="selectEffiTypeRelationVo"/>
+        where r.id = #{id}
+    </select>
+
+    <select id="selectByTypeId" parameterType="Long" resultMap="EffiTypeRelationResult">
+        <include refid="selectEffiTypeRelationVo"/>
+        where r.type_id = #{typeId}
+        order by r.sort_order, r.create_time desc
+    </select>
+
+    <select id="checkRelationExists" resultMap="EffiTypeRelationResult">
+        select r.id, r.type_id, r.relation_type, r.relation_id
+        from effi_type_relation r
+        where r.type_id = #{typeId}
+        and r.relation_type = #{relationType}
+        and r.relation_id = #{relationId}
+        limit 1
+    </select>
+
+    <insert id="insertEffiTypeRelation" parameterType="EffiTypeRelation" useGeneratedKeys="true" keyProperty="id">
+        insert into effi_type_relation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="typeId != null">type_id,</if>
+            <if test="relationType != null and relationType != ''">relation_type,</if>
+            <if test="relationId != null">relation_id,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="remark != null">remark,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="typeId != null">#{typeId},</if>
+            <if test="relationType != null and relationType != ''">#{relationType},</if>
+            <if test="relationId != null">#{relationId},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="remark != null">#{remark},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <insert id="batchInsertEffiTypeRelation" parameterType="java.util.List">
+        insert into effi_type_relation(type_id, relation_type, relation_id, sort_order, status, create_time, create_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.typeId}, #{item.relationType}, #{item.relationId}, #{item.sortOrder}, #{item.status}, sysdate(), #{item.createBy})
+        </foreach>
+    </insert>
+
+    <update id="updateEffiTypeRelation" parameterType="EffiTypeRelation">
+        update effi_type_relation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="relationType != null and relationType != ''">relation_type = #{relationType},</if>
+            <if test="relationId != null">relation_id = #{relationId},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEffiTypeRelationById" parameterType="Long">
+        delete from effi_type_relation where id = #{id}
+    </delete>
+
+    <delete id="deleteEffiTypeRelationByIds" parameterType="Long">
+        delete from effi_type_relation where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByRelation">
+        delete from effi_type_relation
+        where relation_type = #{relationType}
+        and relation_id = #{relationId}
+    </delete>
+</mapper>

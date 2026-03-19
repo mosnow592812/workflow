@@ -9,7 +9,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="类型" prop="shape">
+      <!-- <el-form-item label="类型" prop="shape">
         <el-select v-model="queryParams.shape" filterable placeholder="请选择类型">
           <el-option
               v-for="(value, key, index) in shapeDict"
@@ -18,7 +18,7 @@
               :value="key"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -75,16 +75,22 @@
     <el-table v-loading="loading" :data="fenceList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="序号" align="center" prop="id" />
-      <el-table-column label="围栏名称" align="center" prop="fenceName" />
-      <el-table-column label="围栏ID" align="center" prop="fenceId">
-        <template slot-scope="scope">{{scope.row.fenceId}}</template>
+      <el-table-column label="项目名称" align="center"  width="180">
+        <template slot-scope="scope">
+          <span></span>
+        </template>
       </el-table-column>
-      <el-table-column label="数据" align="center" prop="fenceJson">
+      <el-table-column label="围栏名称" align="center" prop="fenceName" />
+      <el-table-column label="土地级别" align="center" prop="landGrade" />
+      <!-- <el-table-column label="围栏ID" align="center" prop="fenceId">
+        <template slot-scope="scope">{{scope.row.fenceId}}</template>
+      </el-table-column> -->
+      <!-- <el-table-column label="数据" align="center" prop="fenceJson">
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="handleUpdate(scope.row)"
             v-hasPermi="['workflow:fence:edit']">查看</el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
 	  <el-table-column label="面积(㎡)" align="center" prop="fenceArea">
 		  <template slot-scope="scope">
 			  <el-tag  :disable-transitions="true">
@@ -92,13 +98,13 @@
 			  </el-tag>
 		  </template>
 	  </el-table-column>
-      <el-table-column label="类型" align="center" prop="shape" width="180">
+      <!-- <el-table-column label="类型" align="center" prop="shape" width="180">
         <template slot-scope="scope">
           <span>{{ shapeDict[''+scope.row.shape] }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="用户ID" align="center" prop="userId" />
+      </el-table-column> -->
       <!-- <el-table-column label="验证类型" align="center" prop="validFlag" /> -->
+      <el-table-column label="巡逻员" align="center" prop="inspector" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -130,18 +136,27 @@
     <!-- 添加或修改围栏数据（图强）对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-
+ <!-- <el-form-item label="围栏ID" prop="fenceId">
+          <el-input v-model="form.fenceId" disabled placeholder="请输入围栏ID" />
+        </el-form-item> -->
         <el-form-item label="围栏名称" prop="fenceName">
           <el-input v-model="form.fenceName" disabled placeholder="请输入围栏名称" />
         </el-form-item>
-
-        <el-form-item label="围栏ID" prop="fenceId">
-          <el-input v-model="form.fenceId" disabled placeholder="请输入围栏ID" />
+        <el-form-item label="项目" prop="shape">
+            <el-select v-model="form.shape" disabled placeholder="请选择项目">
+              <el-option
+                  v-for="(value, key, index) in shapeDict"
+                  :key="key"
+                  :label="value"
+                  :value="key"
+              />
+            </el-select>
         </el-form-item>
 
-        <el-form-item label="数据" prop="fenceJson">
-          <!-- <el-input v-model="form.fenceJson" type="textarea" placeholder="请输入内容" /> -->
-          <!-- <template slot-scope="scope"> -->
+
+        <!-- <el-form-item label="数据" prop="fenceJson">
+          <el-input v-model="form.fenceJson" type="textarea" placeholder="请输入内容" />
+          <template slot-scope="scope">
             <baidu-map :center="mapCenter" style="width: 480px;height: 360px;"
                   :zoom="mapParams.zoom" @ready="mapReady"
         		  :scroll-wheel-zoom="mapParams.scrollWheelZoom"
@@ -154,10 +169,10 @@
                   />
         			<bm-navigation :anchor="mapParams.anchor"></bm-navigation>
                 </baidu-map>
-          <!-- </template> -->
-        </el-form-item>
+          </template>
+        </el-form-item> -->
 
-        <el-form-item label="类型" prop="shape">
+        <!-- <el-form-item label="类型" prop="shape">
             <el-select v-model="form.shape" disabled placeholder="请选择类型">
               <el-option
                   v-for="(value, key, index) in shapeDict"
@@ -166,7 +181,7 @@
                   :value="key"
               />
             </el-select>
-        </el-form-item>
+        </el-form-item> -->
 
         <el-form-item label="围栏面积" prop="userId">
           <el-input v-model="form.fenceArea" placeholder="请输入围栏的面积" />

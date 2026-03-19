@@ -205,4 +205,6 @@ public interface ISysUserService
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName);
 
     List<SysUser> getUsersInCurrentDeptExcludingManager();
+
+    List<SysUser> selectUseRoleList(Long roleId);
 }

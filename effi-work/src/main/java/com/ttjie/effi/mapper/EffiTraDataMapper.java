@@ -68,4 +68,13 @@ public interface EffiTraDataMapper
      * @return 结果
      */
     public int batchInsert(@Param("list") List<EffiTraData> effiTraDataList);
+
+    /**
+     * 按设备IMEI + 日期查询轨迹（不分页，按 gps_time 升序）
+     *
+     * @param imei 设备IMEI
+     * @param date 日期 yyyy-MM-dd
+     * @return 轨迹点列表
+     */
+    List<EffiTraData> selectTrackByImeiAndDate(@Param("imei") String imei, @Param("date") String date);
 }

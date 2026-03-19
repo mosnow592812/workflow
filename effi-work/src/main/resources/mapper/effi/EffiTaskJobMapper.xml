@@ -10,10 +10,37 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="jobId"    column="job_id"    />
         <result property="jobName"    column="job_name"    />
     </resultMap>
+
+    <resultMap type="com.ttjie.effi.dto.workMapDTO" id="EffiTaskJobResult1">
+        <result property="jobName" column="job_name"/>
+        <result property="jobId" column="job_id"/>
+        <collection property="taskWorkUserDTOList" ofType="com.ttjie.effi.dto.TaskWorkUserDTO">
+            <result property="userId" column="user_id"/>
+            <result property="nickName" column="nick_name"/>
+            <result property="jobStatus" column="job_status"/>
+        </collection>
+    </resultMap>
     <sql id="selectEffiTaskJobVo">
         select id, task_id, job_id, job_name
         from effi_task_job
     </sql>
+
+    <sql id="selectUnfinshTaskVo">
+        select count(tu.job_id)
+        from effi_task_user tu left join effi_task_job tj on tu.job_id=tj.job_id
+        left join effi_task t on t.task_id = tj.task_id
+
+    </sql>
+
+    <select id="countUnfinshTask" parameterType="String" resultType="int">
+        <include refid="selectUnfinshTaskVo"/>
+        where tu.job_id = #{jobId} and tu.`status`!=1
+    </select>
+
+    <select id="selectTaskJobOneByJobId" parameterType="String" resultMap="EffiTaskJobResult">
+        <include refid="selectEffiTaskJobVo"/>
+        where job_id=#{jobId}
+    </select>
 
     <select id="selectEffiTaskJobList" parameterType="EffiTaskJob" resultMap="EffiTaskJobResult">
         <include refid="selectEffiTaskJobVo"/>
@@ -28,7 +55,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectEffiTaskJobVo"/>
         where id = #{id}
     </select>
-        
+
+    <!-- 查询子任务   -->
+    <select id="selectTaskUserList" parameterType="String" resultMap="EffiTaskJobResult1">
+        select tj.job_id,tj.job_name,tu.user_id,tu.status job_status,su.nick_name
+        from effi_task_job tj left join effi_task_user tu on tj.job_id=tu.job_id
+        left join sys_user su on tu.user_id=su.user_id
+        where tj.task_id = #{taskId}
+    </select>
+
     <insert id="insertEffiTaskJob" parameterType="EffiTaskJob" useGeneratedKeys="true" keyProperty="id">
         insert into effi_task_job
         <trim prefix="(" suffix=")" suffixOverrides=",">
