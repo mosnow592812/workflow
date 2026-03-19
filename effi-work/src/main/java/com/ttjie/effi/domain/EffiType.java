@@ -29,6 +29,19 @@ public class EffiType extends BaseEntity
     /** 时效说明 */
     @Excel(name = "时效说明")
     private String efficRemark;
+
+    /** 查询参数：任务ID */
+    private Long taskId;
+
+    /** 查询参数：工作ID */
+    private Long workId;
+
+    /** 查询参数：项目ID */
+    private Long projectId;
+
+    /** 查询参数：项目部门ID（sys_dept.dept_id），按部门所属任务筛选工种 */
+    private Long deptId;
+
     public void setId(Long id)
     {
         this.id = id;
@@ -75,16 +88,56 @@ public class EffiType extends BaseEntity
         return efficRemark;
     }
 
+    public Long getTaskId()
+    {
+        return taskId;
+    }
+
+    public void setTaskId(Long taskId)
+    {
+        this.taskId = taskId;
+    }
+
+    public Long getWorkId()
+    {
+        return workId;
+    }
+
+    public void setWorkId(Long workId)
+    {
+        this.workId = workId;
+    }
+
+    public Long getProjectId()
+    {
+        return projectId;
+    }
+
+    public void setProjectId(Long projectId)
+    {
+        this.projectId = projectId;
+    }
+
+    public Long getDeptId()
+    {
+        return deptId;
+    }
+
+    public void setDeptId(Long deptId)
+    {
+        this.deptId = deptId;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("title", getTitle())
-            .append("job", getJob())
-            .append("effic", getEffic())
-            .append("efficRemark", getEfficRemark())
-            .append("createTime", getCreateTime())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("title", getTitle())
+                .append("job", getJob())
+                .append("effic", getEffic())
+                .append("efficRemark", getEfficRemark())
+                .append("createTime", getCreateTime())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

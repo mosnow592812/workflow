@@ -39,13 +39,14 @@ import VueMeta from 'vue-meta'
 import DictData from '@/components/DictData'
 // 百度地图插件
 import BaiduMap from 'vue-baidu-map'
+// 自定义相册组件
+import Album from './views/effi/task/album'
 
 
 Vue.use(BaiduMap, {
   // ak 是在百度地图开发者平台申请的密钥 详见 http://lbsyun.baidu.com/apiconsole/key */
   ak: '8t874oMKDKGA9j9TivOnB7OpSzVhA50e'
 })
-
 // 全局方法挂载
 Vue.prototype.getDicts = getDicts
 Vue.prototype.getConfigKey = getConfigKey
@@ -65,6 +66,7 @@ Vue.component('Editor', Editor)
 Vue.component('FileUpload', FileUpload)
 Vue.component('ImageUpload', ImageUpload)
 Vue.component('ImagePreview', ImagePreview)
+Vue.component('Album', Album)
 
 Vue.use(directive)
 Vue.use(plugins)

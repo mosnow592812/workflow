@@ -3,9 +3,14 @@ import App from './App'
 import store from './store' // store
 import plugins from './plugins' // plugins
 import './permission' // permission
-import uView from "uview-ui";
-Vue.use(uView);
+import uvUI from '@climblee/uv-ui'
+Vue.use(uvUI);
+
+// import uView from "uview-ui";
+// Vue.use(uView);
 Vue.use(plugins)
+
+
 
 Vue.config.productionTip = false
 Vue.prototype.$store = store

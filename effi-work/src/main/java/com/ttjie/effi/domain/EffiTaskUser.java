@@ -22,11 +22,23 @@ public class EffiTaskUser extends BaseEntity
     private String jobId;
     private Long userId;
     private Integer status;
+    /** 员工开始工作时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
+    /** 员工结束时间（预留） */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
     private String nickName;
     private String jobName;
     private Long taskId;
+    /** 任务开始日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date taskStartTime;
+    /** 任务结束日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date taskEndTime;
+    /** 工作区域名称 */
+    private String spaceName;
     private List<EffiTaskUserUpload> effiTaskUserUploadList;
 
     public String getJobId() {
@@ -99,6 +111,30 @@ public class EffiTaskUser extends BaseEntity
 
     public void setEffiTaskUserUploadList(List<EffiTaskUserUpload> effiTaskUserUploadList) {
         this.effiTaskUserUploadList = effiTaskUserUploadList;
+    }
+
+    public Date getTaskStartTime() {
+        return taskStartTime;
+    }
+
+    public void setTaskStartTime(Date taskStartTime) {
+        this.taskStartTime = taskStartTime;
+    }
+
+    public Date getTaskEndTime() {
+        return taskEndTime;
+    }
+
+    public void setTaskEndTime(Date taskEndTime) {
+        this.taskEndTime = taskEndTime;
+    }
+
+    public String getSpaceName() {
+        return spaceName;
+    }
+
+    public void setSpaceName(String spaceName) {
+        this.spaceName = spaceName;
     }
 
     @Override

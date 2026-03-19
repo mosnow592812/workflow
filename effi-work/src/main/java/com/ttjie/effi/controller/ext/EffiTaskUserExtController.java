@@ -17,7 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 任务绑定员工Controller
- * 
+ *
  * @author ttjie
  */
 @RestController
@@ -26,11 +26,16 @@ public class EffiTaskUserExtController extends EffiTaskUserController {
     @Autowired
     protected IEffiTaskUserService effiTaskUserService;
 
-//    @PreAuthorize("@ss.hasPermi('effi:task:edit')")
-//    @PostMapping
-//    public AjaxResult updateStatus(@RequestBody EffiTaskUser taskUser)
-//    {
-//        return toAjax(effiTaskUserService.updateEffiTaskUser(taskUser));
-//    }
+    /**
+     * 验收子任务
+     * @param taskUser
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('effi:task:edit')")
+    @PostMapping("/review")
+    public AjaxResult updateTaskUser(@RequestBody EffiTaskUser taskUser)
+    {
+        return toAjax(effiTaskUserService.updateTaskUser(taskUser));
+    }
 
 }

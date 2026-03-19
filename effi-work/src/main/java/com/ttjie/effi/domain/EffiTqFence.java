@@ -36,6 +36,7 @@ public class EffiTqFence extends BaseEntity
     /** 验证类型 */
     @Excel(name = "验证类型")
     private String validFlag;
+
     public void setId(Long id)
     {
         this.id = id;

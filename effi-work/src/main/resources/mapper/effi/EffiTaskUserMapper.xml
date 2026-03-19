@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ttjie.effi.mapper.EffiTaskUserMapper">
     <resultMap type="com.ttjie.effi.domain.EffiTaskUser" id="EffiTaskUserResult">
         <result property="jobId"    column="job_id"    />
@@ -23,7 +23,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="startTime"    column="start_time"    />
         <result property="endTime"    column="end_time"    />
         <result property="nickName"    column="nick_name"    />
-
+    </resultMap>
+    <!-- 带任务时间和区域的 resultMap -->
+    <resultMap type="com.ttjie.effi.domain.EffiTaskUser" id="EffiTaskUserWithTaskResult">
+        <result property="jobId"         column="job_id"          />
+        <result property="jobName"        column="job_name"         />
+        <result property="userId"         column="user_id"          />
+        <result property="status"         column="status"           />
+        <result property="startTime"      column="start_time"       />
+        <result property="endTime"        column="end_time"         />
+        <result property="nickName"       column="nick_name"        />
+        <result property="taskStartTime"  column="task_start_time"  />
+        <result property="taskEndTime"    column="task_end_time"    />
+        <result property="spaceName"      column="title"       />
     </resultMap>
     <sql id="selectEffiTaskUserVo">
         select job_id, user_id, status, start_time, end_time
@@ -50,14 +62,89 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where t.status = 0 and  es.inspector=#{userId} and tu.status != 1 ORDER BY tj.job_name asc
     </select>
 
-    <select id="selectOwnTaskList" parameterType="Long" resultMap="EffiTaskUserResult1">
-        <include refid="selectOwnUndoTask"/>
-        where su.user_id = #{userId} and tu.status != 1 order by tj.job_name asc
+    <select id="selectOwnTaskList" parameterType="EffiTaskUser" resultMap="EffiTaskUserWithTaskResult">
+        select tu.job_id, tu.user_id, tu.status, tu.start_time, tu.end_time,
+        tj.job_name, su.nick_name,
+        t.start_time as task_start_time, t.end_time as task_end_time,
+        es.title spaceName
+        from effi_task_user tu
+        left join effi_task_job tj on tu.job_id = tj.job_id
+        left join sys_user su on su.user_id = tu.user_id
+        left join effi_task t on t.task_id = tj.task_id
+        left join effi_space es on es.id = t.task_space_id
+        where su.user_id = #{userId} and tu.status = #{status}
+        order by tj.job_name asc
     </select>
+    <!-- 待整改列表：当前员工被要求返工（status=0） -->
+    <select id="selectOwnUnFinshTaskList" parameterType="Long" resultMap="EffiTaskUserWithTaskResult">
+        select tu.job_id, tu.user_id, tu.status, tu.start_time, tu.end_time,
+        tj.job_name, su.nick_name,
+        t.start_time as task_start_time, t.end_time as task_end_time,
+        es.title spaceName
+        from effi_task_user tu
+        left join effi_task_job tj on tu.job_id = tj.job_id
+        left join sys_user su on su.user_id = tu.user_id
+        left join effi_task t on t.task_id = tj.task_id
+        left join effi_space es on es.id = t.task_space_id
+        where su.user_id = #{userId} and tu.status = 0
+        order by tj.job_name asc
+    </select>
+
+    <!-- 待整改列表：当前员工被要求返工（status=2） -->
+    <select id="selectReworkList" parameterType="Long" resultMap="EffiTaskUserWithTaskResult">
+        select tu.job_id, tu.user_id, tu.status, tu.start_time, tu.end_time,
+        tj.job_name, su.nick_name,
+        t.start_time as task_start_time, t.end_time as task_end_time,
+        es.title spaceName
+        from effi_task_user tu
+        left join effi_task_job tj on tu.job_id = tj.job_id
+        left join sys_user su on su.user_id = tu.user_id
+        left join effi_task t on t.task_id = tj.task_id
+        left join effi_space es on es.id = t.task_space_id
+        where tu.user_id = #{userId} and tu.status = 2
+        order by tj.job_name asc
+    </select>
+
+    <!-- 巡检列表：巡检员绑定围栏内 status=3 待巡检任务 -->
+    <select id="selectInspectList" parameterType="Long" resultMap="EffiTaskUserWithTaskResult">
+        select tu.job_id, tu.user_id, tu.status, tu.start_time, tu.end_time,
+        tj.job_name, su.nick_name,
+        t.start_time as task_start_time, t.end_time as task_end_time,
+        es.title spaceName
+        from effi_task t
+        left join effi_space es on t.task_space_id = es.id
+        left join effi_task_job tj on tj.task_id = t.task_id
+        left join effi_task_user tu on tu.job_id = tj.job_id
+        left join sys_user su on su.user_id = tu.user_id
+        where es.inspector = #{userId} and tu.status = 3
+        order by tj.job_name asc
+    </select>
+
+    <!-- 整改列表：巡检员发起的所有返工任务（status=2） -->
+    <select id="selectAllReworkList" parameterType="Long" resultMap="EffiTaskUserWithTaskResult">
+        select tu.job_id, tu.user_id, tu.status, tu.start_time, tu.end_time,
+        tj.job_name, su.nick_name,
+        t.start_time as task_start_time, t.end_time as task_end_time,
+        es.title spaceName
+        from effi_task t
+        left join effi_space es on t.task_space_id = es.id
+        left join effi_task_job tj on tj.task_id = t.task_id
+        left join effi_task_user tu on tu.job_id = tj.job_id
+        left join sys_user su on su.user_id = tu.user_id
+        where es.inspector = #{userId} and tu.status = 2
+        order by tj.job_name asc
+    </select>
+
+    <!-- 开始工作：更新 start_time -->
+    <update id="startWork" parameterType="EffiTaskUser">
+        update effi_task_user
+        set start_time = #{startTime}
+        where job_id = #{jobId} and user_id = #{userId}
+    </update>
 
     <select id="selectEffiTaskUserList" parameterType="EffiTaskUser" resultMap="EffiTaskUserResult">
         <include refid="selectEffiTaskUserVo"/>
-        <where>  
+        <where>
             <if test="jobId != null  and jobId != ''"> and job_id = #{jobId}</if>
             <if test="userId != null "> and user_id = #{userId}</if>
             <if test="status != null "> and status = #{status}</if>
@@ -65,43 +152,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endTime != null "> and end_time &lt;= #{endTime}</if>
         </where>
     </select>
-    
+
     <select id="selectEffiTaskUserByJobId" parameterType="String" resultMap="EffiTaskUserResult">
         <include refid="selectEffiTaskUserVo"/>
         where job_id = #{jobId}
     </select>
-        
+
     <insert id="insertEffiTaskUser" parameterType="EffiTaskUser">
         insert into effi_task_user(job_id,user_id,status,start_time,end_time)
         values(#{jobId},#{userId},0,#{startTime},#{endTime})
-<!--        <trim prefix="(" suffix=")" suffixOverrides=",">-->
-<!--            <if test="jobId != null">job_id,</if>-->
-<!--            <if test="userId != null">user_id,</if>-->
-<!--            <if test="status != null">status,</if>-->
-<!--            <if test="startTime != null">start_time,</if>-->
-<!--            <if test="endTime != null">end_time,</if>-->
-<!--         </trim>-->
-<!--        <trim prefix="values (" suffix=")" suffixOverrides=",">-->
-<!--            <if test="jobId != null">#{job_id},</if>-->
-<!--            <if test="userId != null">#{userId},</if>-->
-<!--            <if test="status != null">#{status},</if>-->
-<!--            <if test="startTime != null">#{startTime},</if>-->
-<!--            <if test="endTime != null">#{endTime},</if>-->
-<!--         </trim>-->
     </insert>
-    <!--  批量插入  -->
+
     <insert id="batchInsert" parameterType="java.util.List">
         insert into effi_task_user(job_id,user_id,status,start_time,end_time)
         values
         <foreach collection="list" item="item" separator=",">
-            (#{jobId},#{userId},0,#{startTime},#{endTime})
+            (#{item.jobId},#{item.userId},0,#{item.startTime},#{item.endTime})
         </foreach>
     </insert>
 
     <update id="updateEffiTaskUser" parameterType="EffiTaskUser">
         update effi_task_user
         <trim prefix="SET" suffixOverrides=",">
-<!--            <if test="userId != null">user_id = #{userId},</if>-->
             <if test="status != null">status = #{status},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
             <if test="endTime != null">end_time = #{endTime},</if>
@@ -114,7 +186,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteEffiTaskUserByJobIds" parameterType="String">
-        delete from effi_task_user where job_id in 
+        delete from effi_task_user where job_id in
         <foreach item="jobId" collection="array" open="(" separator="," close=")">
             #{jobId}
         </foreach>

@@ -30,27 +30,49 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="status"    column="status"    />
         <collection property="workMapDTOList" ofType="com.ttjie.effi.dto.workMapDTO" javaType="list">
             <result property="jobName" column="job_name"/>
-            <collection property="userList" ofType="com.ttjie.effi.dto.TaskWorkUserDTO">
+            <result property="jobId" column="job_id"/>
+            <collection property="taskWorkUserDTOList" ofType="com.ttjie.effi.dto.TaskWorkUserDTO">
                 <result property="userId" column="user_id"/>
                 <result property="nickName" column="nick_name"/>
+                <result property="jobStatus" column="job_status"/>
+<!--                <collection property="taskUserUploadList" ofType="com.ttjie.effi.domain.EffiTaskUserUpload">-->
+<!--                    <result property="photoPath" column="photo_path"/>-->
+<!--                </collection>-->
             </collection>
         </collection>
     </resultMap>
+    <sql id="baseVo">
+        select t.task_id, t.task_name, t.task_space_id,
+            (select title from effi_space es where es.id=t.task_space_id) title,
+            t.start_time, t.end_time, t.create_time, t.update_time, t.create_by, t.update_by, t.status
+        from effi_task t
+    </sql>
 
     <sql id="selectEffiTaskVo">
 <!--        select task_id, task_name, task_space_id, start_time, end_time, create_time, update_time, create_by, update_by, status, del_flag-->
 <!--        , (select-->
-<!-- title  from effi_space tab-->
+<!--        title  from effi_space tab-->
 <!--        where-->
-<!-- tab.id=effi_task.task_space_id         ) title-->
+<!--        tab.id=effi_task.task_space_id         ) title-->
 <!--        from effi_task-->
         select t.task_id,t.task_name, t.task_space_id, t.start_time, t.end_time, t.create_by, t.status
-            ,es.title,tj.job_name,su.nick_name,tu.status
+            ,es.title,tj.job_name,tj.job_id,su.nick_name,tu.user_id,tu.status job_status
         from effi_task t left join effi_task_job tj on t.task_id=tj.task_id
         left join effi_task_user tu on tu.job_id=tj.job_id
         left join sys_user su on tu.user_id=su.user_id
+<!--        left join effi_task_user_upload tuu on tuu.job_id=tu.job_id-->
         left join effi_space es on es.id = t.task_space_id
     </sql>
+    <select id="selectBaseTaskList" parameterType="EffiTask" resultMap="EffiTaskDTOResult">
+        <include refid="baseVo"/>
+        <where>
+            <if test="taskName != null  and taskName != ''"> and task_name like concat('%', #{taskName}, '%')</if>
+            <if test="taskSpaceId != null  and taskSpaceId != ''"> and task_space_id = #{taskSpaceId}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+        </where>
+        order by t.create_time desc
+    </select>
 
     <select id="selectEffiTaskList" parameterType="EffiTask" resultMap="EffiTaskDTOResult">
         <include refid="selectEffiTaskVo"/>
@@ -59,8 +81,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="taskSpaceId != null  and taskSpaceId != ''"> and task_space_id = #{taskSpaceId}</if>
             <if test="startTime != null "> and start_time = #{startTime}</if>
             <if test="endTime != null "> and end_time = #{endTime}</if>
-            <if test="status != null "> and status = #{status}</if>
         </where>
+        order by t.create_time desc
     </select>
     
     <select id="selectEffiTaskByTaskId" parameterType="String" resultMap="EffiTaskDTOResult">

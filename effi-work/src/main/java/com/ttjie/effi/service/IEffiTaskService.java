@@ -9,14 +9,14 @@ import com.ttjie.effi.pojo.TaskWorkPOJO;
 
 /**
  * 任务Service接口
- * 
+ *
  * @author ttjie
  */
-public interface IEffiTaskService 
+public interface IEffiTaskService
 {
     /**
      * 查询任务
-     * 
+     *
      * @param taskId 任务主键
      * @return 任务
      */
@@ -24,15 +24,17 @@ public interface IEffiTaskService
 
     /**
      * 查询任务列表
-     * 
+     *
      * @param effiTask 任务
      * @return 任务集合
      */
-    public List<EffiTask> selectEffiTaskList(EffiTask effiTask);
+    public List<TaskWorkPOJO> selectEffiTaskList(EffiTask effiTask);
+
+    public List<TaskWorkPOJO> selectBaseTaskList(EffiTask effiTask);
 
     /**
      * 新增任务
-     * 
+     *
      * @param effiTask 任务
      * @return 结果
      */
@@ -40,7 +42,7 @@ public interface IEffiTaskService
 
     /**
      * 修改任务
-     * 
+     *
      * @param effiTask 任务
      * @return 结果
      */
@@ -48,7 +50,7 @@ public interface IEffiTaskService
 
     /**
      * 批量删除任务
-     * 
+     *
      * @param taskIds 需要删除的任务主键集合
      * @return 结果
      */
@@ -56,13 +58,13 @@ public interface IEffiTaskService
 
     /**
      * 删除任务信息
-     * 
+     *
      * @param taskId 任务主键
      * @return 结果
      */
     public int deleteEffiTaskByTaskId(String taskId);
 
-        
+
     /**
     * 获取字典
     * @param table 表名

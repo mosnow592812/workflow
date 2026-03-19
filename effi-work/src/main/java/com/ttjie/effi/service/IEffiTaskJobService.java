@@ -2,6 +2,7 @@ package com.ttjie.effi.service;
 
 import java.util.List;
 import com.ttjie.effi.domain.EffiTaskJob;
+import com.ttjie.effi.dto.workMapDTO;
 
 /**
  * 任务绑定工作Service接口
@@ -59,5 +60,7 @@ public interface IEffiTaskJobService
     public int deleteEffiTaskJobById(Long id);
 
 
+    public int countUnfinshTask(String jobId);
 
+    List<workMapDTO> selectTaskUserList(String taskId);
 }

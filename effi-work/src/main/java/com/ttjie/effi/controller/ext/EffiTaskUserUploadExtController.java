@@ -7,14 +7,13 @@ import com.ttjie.common.utils.StringUtils;
 import com.ttjie.common.utils.file.FileUploadUtils;
 import com.ttjie.common.utils.file.FileUtils;
 import com.ttjie.common.utils.file.MimeTypeUtils;
+import com.ttjie.effi.domain.EffiTaskUser;
 import com.ttjie.effi.domain.EffiTaskUserUpload;
+import com.ttjie.effi.service.IEffiTaskUserService;
 import com.ttjie.effi.service.IEffiTaskUserUploadService;
 import com.ttjie.framework.config.ServerConfig;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ttjie.effi.controller.EffiTaskUserUploadController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,6 +28,9 @@ public class EffiTaskUserUploadExtController extends EffiTaskUserUploadControlle
 
     @Autowired
     protected IEffiTaskUserUploadService taskUserUploadService;
+
+    @Autowired
+    private IEffiTaskUserService effiTaskUserService;
 
     @Autowired
     private ServerConfig serverConfig;
@@ -80,5 +82,27 @@ public class EffiTaskUserUploadExtController extends EffiTaskUserUploadControlle
         } catch (Exception e) {
             return error("上传图片异常：" + (e.getMessage() != null ? e.getMessage() : "请联系管理员"));
         }
+    }
+
+    /**
+     * 提交工作照片完成：将 effi_task_user 对应记录的 status 更新为 3（待巡检）
+     * 请求：PUT /effi/taskUserUpload/submit，Body: { jobId, userId }
+     */
+    @PutMapping("/submit")
+    public AjaxResult submitPhotos(@RequestBody EffiTaskUser taskUser) {
+        if (StringUtils.isEmpty(taskUser.getJobId())) {
+            return error("jobId 不能为空");
+        }
+        Long uid = taskUser.getUserId();
+        if (uid == null) {
+            LoginUser loginUser = getLoginUser();
+            if (loginUser != null) {
+                uid = loginUser.getUserId();
+                taskUser.setUserId(uid);
+            }
+        }
+        taskUser.setStatus(3);
+        int rows = effiTaskUserService.updateEffiTaskUser(taskUser);
+        return toAjax(rows);
     }
 }

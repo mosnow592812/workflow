@@ -42,3 +42,11 @@ export function delEffi_type(id) {
     method: 'delete'
   })
 }
+
+// 获取项目部门列表（用于按项目筛选工种）
+export function getProjectDepts() {
+  return request({
+    url: '/effi/effi_type/projectDepts',
+    method: 'get'
+  })
+}

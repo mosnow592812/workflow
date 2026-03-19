@@ -5,6 +5,8 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ttjie.effi.dto.EffiTaskWorkDTO;
+import com.ttjie.effi.pojo.TaskWorkPOJO;
+import com.ttjie.effi.service.IEffiTaskJobService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +37,9 @@ public class EffiTaskController extends BaseController
     @Autowired
     protected IEffiTaskService effiTaskService;
 
+    @Autowired
+    protected IEffiTaskJobService effiTaskJobService;
+
     /**
      * 查询任务列表
      */
@@ -43,7 +48,12 @@ public class EffiTaskController extends BaseController
     public TableDataInfo list(EffiTask effiTask)
     {
         startPage();
-        List<EffiTask> list = effiTaskService.selectEffiTaskList(effiTask);
+//        List<TaskWorkPOJO> list = effiTaskService.selectEffiTaskList(effiTask);
+        // 修改 TaskWorkPOJO
+        List<TaskWorkPOJO> list = effiTaskService.selectEffiTaskList(effiTask); // 查询主任务
+        list.stream().forEach(d->{
+            d.setWorkMapDTOList(effiTaskJobService.selectTaskUserList(d.getTaskId()));
+        });
         return getDataTable(list);
     }
 
@@ -55,8 +65,8 @@ public class EffiTaskController extends BaseController
     @PostMapping("/export")
     public void export(HttpServletResponse response, EffiTask effiTask)
     {
-        List<EffiTask> list = effiTaskService.selectEffiTaskList(effiTask);
-        ExcelUtil<EffiTask> util = new ExcelUtil<EffiTask>(EffiTask.class);
+        List<TaskWorkPOJO> list = effiTaskService.selectEffiTaskList(effiTask);
+        ExcelUtil<TaskWorkPOJO> util = new ExcelUtil<TaskWorkPOJO>(TaskWorkPOJO.class);
         util.exportExcel(response, list, "任务数据");
     }
 

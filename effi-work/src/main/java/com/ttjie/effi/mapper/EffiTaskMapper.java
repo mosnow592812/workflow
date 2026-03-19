@@ -28,8 +28,10 @@ public interface EffiTaskMapper
      * @param effiTask 任务
      * @return 任务集合
      */
-    public List<EffiTask> selectEffiTaskList(EffiTask effiTask);
+//    public List<EffiTask> selectEffiTaskList(EffiTask effiTask);
+    public List<TaskWorkPOJO> selectEffiTaskList(EffiTask effiTask);
 
+    public  List<TaskWorkPOJO> selectBaseTaskList(EffiTask effiTask);
     /**
      * 新增任务
      * 

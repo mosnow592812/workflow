@@ -127,4 +127,6 @@ public interface SysUserMapper
 
 
     List<SysUser> selectUsersInDeptExcludingManager(@io.lettuce.core.dynamic.annotation.Param("deptId") Long deptId);
+
+    List<SysUser> selectUseRoleList(Long roleId);
 }

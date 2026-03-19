@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 任务Service业务层处理
- * 
+ *
  * @author ttjie
  */
 public class EffiTaskServiceImpl implements IEffiTaskService
@@ -40,7 +40,7 @@ public class EffiTaskServiceImpl implements IEffiTaskService
 
     /**
      * 查询任务
-     * 
+     *
      * @param taskId 任务主键
      * @return 任务
      */
@@ -52,19 +52,24 @@ public class EffiTaskServiceImpl implements IEffiTaskService
 
     /**
      * 查询任务列表
-     * 
+     *
      * @param effiTask 任务
      * @return 任务
      */
     @Override
-    public List<EffiTask> selectEffiTaskList(EffiTask effiTask)
+    public List<TaskWorkPOJO> selectEffiTaskList(EffiTask effiTask)
     {
         return effiTaskMapper.selectEffiTaskList(effiTask);
     }
 
+    @Override
+    public List<TaskWorkPOJO> selectBaseTaskList(EffiTask effiTask) {
+        return effiTaskMapper.selectBaseTaskList(effiTask);
+    }
+
     /**
      * 新增任务
-     * 
+     *
      * @param effiTask 任务
      * @return 结果
      */
@@ -77,7 +82,7 @@ public class EffiTaskServiceImpl implements IEffiTaskService
 
     /**
      * 修改任务
-     * 
+     *
      * @param effiTask 任务
      * @return 结果
      */
@@ -90,7 +95,7 @@ public class EffiTaskServiceImpl implements IEffiTaskService
 
     /**
      * 批量删除任务
-     * 
+     *
      * @param taskIds 需要删除的任务主键
      * @return 结果
      */
@@ -102,18 +107,17 @@ public class EffiTaskServiceImpl implements IEffiTaskService
 
     /**
      * 删除任务信息
-     * 
+     *
      * @param taskId 任务主键
      * @return 结果
      */
     @Override
     public int deleteEffiTaskByTaskId(String taskId)
     {
-        System.out.println("taskId = 2222222222222222222");
         return effiTaskMapper.deleteEffiTaskByTaskId(taskId);
     }
 
-        
+
     /**
     * 获取字典
     * @param table 表名
@@ -155,8 +159,8 @@ public class EffiTaskServiceImpl implements IEffiTaskService
         List<EffiTaskJob> taskJobList = new ArrayList<>();
         for (int i=0;i<workMap.size();i++){
             String jobId = UUID.fastUUID().toString().replaceAll("-","");
-            String jobName = workMap.get(i).getTitle();
-            List<SysUser> userList = workMap.get(i).getUser();
+            String jobName = workMap.get(i).getJobName();
+            List<SysUser> userList = workMap.get(i).getUserList();
             System.out.println("jobId => " + jobId);
             for (int j = 0; j < userList.size() ; j++) {
                 SysUser user = userList.get(j);

@@ -190,7 +190,7 @@ Router.prototype.push = function push(location) {
 }
 
 export default new Router({
-  mode: 'hash', // 去掉url中的# hash history
+  mode: 'history', // 去掉url中的# hash history
   scrollBehavior: () => ({ y: 0 }),
   routes: constantRoutes
 })

@@ -58,7 +58,10 @@ public class EffiTaskJob extends BaseEntity
 
     public void setJobName(String jobName) { this.jobName = jobName; }
 
-    public EffiTaskJob(String taskId, String jobId,String jobName) {
+    public EffiTaskJob() {
+    }
+
+    public EffiTaskJob(String taskId, String jobId, String jobName) {
         this.taskId = taskId;
         this.jobId = jobId;
         this.jobName = jobName;

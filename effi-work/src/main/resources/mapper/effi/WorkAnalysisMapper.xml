@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.WorkAnalysisMapper">
+
+    <!--
+        员工任务分析核心查询：
+        1. 基础数据：以 effi_task（任务表）为主表
+                    → effi_space（工作区域）→ effi_tq_fence（围栏）
+                    → effi_task_job（任务工种）→ effi_task_user（分配人员）→ sys_user（员工，含 imei）
+        2. 进出围栏次数：统计 effi_tq_alarm 中 alarm_msg 匹配围栏名称的进入/离开告警
+        3. 工作时长：由 Java Service 层通过 selectFenceAlarms 查询告警明细后计算
+           （首次进入围栏时间 ~ 最后一次离开围栏时间，减去午休时段）
+    -->
+    <resultMap type="com.ttjie.effi.vo.WorkAnalysisVO" id="WorkAnalysisResult">
+        <result property="imei"            column="imei"            />
+        <result property="deviceName"      column="device_name"     />
+        <result property="jobTitle"        column="job_title"       />
+        <result property="fenceName"       column="fence_name"      />
+        <result property="taskName"        column="task_name"       />
+        <result property="enterCount"      column="enter_count"     />
+        <result property="exitCount"       column="exit_count"      />
+        <result property="stopDuration"    column="stop_duration"   />
+        <result property="statDate"        column="stat_date"       />
+    </resultMap>
+
+    <!-- 进出告警明细 resultMap -->
+    <resultMap type="com.ttjie.effi.vo.FenceAlarmVO" id="FenceAlarmResult">
+        <result property="imei"        column="imei"       />
+        <result property="fenceName"   column="fence_name" />
+        <result property="alarmTime"   column="alarm_time" />
+        <result property="alarmMsg"    column="alarm_msg"  />
+        <result property="isEnter"     column="is_enter"   />
+    </resultMap>
+
+    <!-- 主查询：基础信息 + 进出次数（工作时长在 Java 层计算） -->
+    <select id="selectAnalysisList" resultMap="WorkAnalysisResult">
+        SELECT
+        su.imei,
+        su.nick_name                AS device_name,
+        tj.job_name                 AS job_title,
+        f.fence_name,
+        t.task_name                 AS task_name,
+        COUNT(DISTINCT CASE WHEN a.alarm_msg LIKE CONCAT('%进入围栏告警(%', f.fence_name, ')%')
+        THEN a.id END) AS enter_count,
+        COUNT(DISTINCT CASE WHEN a.alarm_msg LIKE CONCAT('%进入围栏告警%(', f.fence_name, ')%')
+        THEN a.id END) AS exit_count,
+        COALESCE((
+        SELECT SUM(
+        GREATEST(0,
+        st2.stay_time - (
+        GREATEST(0, TIMESTAMPDIFF(SECOND,
+        GREATEST(st2.start_time,
+        STR_TO_DATE(CONCAT(DATE(st2.start_time), ' ', #{restStart}), '%Y-%m-%d %H:%i')),
+        LEAST(st2.end_time,
+        STR_TO_DATE(CONCAT(DATE(st2.end_time), ' ', #{restEnd}), '%Y-%m-%d %H:%i'))
+        ))
+        )
+        )
+        )
+        FROM effi_tra_stop st2
+        WHERE st2.imei = su.imei
+        AND st2.start_time >= #{startTime}
+        AND st2.end_time   &lt;= #{endTime}
+        AND TIME(st2.start_time) >= #{workStart}
+        AND TIME(st2.end_time)   &lt;= #{workEnd}
+        ), 0) AS stop_duration,
+        DATE_FORMAT(#{startTime}, '%Y-%m-%d') AS stat_date
+        FROM effi_task t
+        INNER JOIN effi_space sp ON sp.id = t.task_space_id
+        INNER JOIN effi_tq_fence f ON f.id = sp.fence_id
+        INNER JOIN effi_task_job tj ON tj.task_id = t.task_id
+        INNER JOIN effi_task_user tu ON tu.job_id = tj.job_id
+        INNER JOIN sys_user su ON su.user_id = tu.user_id
+        LEFT JOIN effi_tq_alarm a
+        ON a.imei = su.imei
+        AND a.alarm_msg LIKE CONCAT('%', f.fence_name, '%')
+        AND a.alarm_time BETWEEN #{startTime} AND #{endTime}
+        AND TIME(a.alarm_time) >= #{workStart}
+        AND TIME(a.alarm_time) &lt;= #{workEnd}
+        WHERE t.del_flag = 0
+        AND t.start_time &lt;= #{endTime}
+        AND (t.end_time IS NULL OR t.end_time >= #{startTime})
+        AND su.imei IS NOT NULL
+        AND su.imei != ''
+        <if test="imei != null and imei != ''">
+            AND su.imei = #{imei}
+        </if>
+        <if test="deviceName != null and deviceName != ''">
+            AND su.nick_name LIKE CONCAT('%', #{deviceName}, '%')
+        </if>
+        <if test="fenceName != null and fenceName != ''">
+            AND f.fence_name LIKE CONCAT('%', #{fenceName}, '%')
+        </if>
+        <if test="taskId != null and taskId != ''">
+            AND t.task_id = #{taskId}
+        </if>
+
+        GROUP BY su.imei, su.nick_name, tj.job_name, f.fence_name, t.task_id, t.task_name
+        ORDER BY su.nick_name, f.fence_name
+    </select>
+
+    <!--
+        查询指定时间范围内，某批 imei 对应围栏的所有进出告警明细
+        用于 Java 层计算首次进入~最后离开的工作时长
+        is_enter：1=进入，0=离开
+    -->
+    <select id="selectFenceAlarms" resultMap="FenceAlarmResult">
+        SELECT
+        a.imei,
+        f.fence_name,
+        a.alarm_time,
+        a.alarm_msg,
+        CASE
+        WHEN a.alarm_msg LIKE CONCAT('%进入围栏告警(%', f.fence_name, ')%')
+        THEN 1
+        ELSE 0
+        END AS is_enter
+        FROM effi_tq_alarm a
+        INNER JOIN effi_tq_fence f
+        ON a.alarm_msg LIKE CONCAT('%', f.fence_name, '%')
+        WHERE a.imei IN
+        <foreach collection="imeis" item="imei" open="(" separator="," close=")">
+            #{imei}
+        </foreach>
+        AND a.alarm_time BETWEEN #{startTime} AND #{endTime}
+        AND TIME(a.alarm_time) >= #{workStart}
+        AND TIME(a.alarm_time) &lt;= #{workEnd}
+        AND (
+        a.alarm_msg LIKE CONCAT('%进入围栏告警(%', f.fence_name, ')%')
+        OR a.alarm_msg LIKE CONCAT('%离开围栏告警(%', f.fence_name, ')%')
+        )
+        ORDER BY a.imei, f.fence_name, a.alarm_time ASC
+    </select>
+
+</mapper>

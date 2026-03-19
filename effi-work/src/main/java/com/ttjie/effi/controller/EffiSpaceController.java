@@ -2,6 +2,12 @@ package com.ttjie.effi.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ttjie.common.core.domain.entity.SysDept;
+import com.ttjie.common.core.domain.entity.SysUser;
+import com.ttjie.system.service.ISysDeptService;
+import com.ttjie.system.service.ISysDictTypeService;
+import com.ttjie.system.service.ISysUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +38,14 @@ public class EffiSpaceController extends BaseController
     @Autowired
     protected IEffiSpaceService effiSpaceService;
 
+    @Autowired
+    private ISysUserService userService;
+
+    @Autowired
+    private ISysDeptService deptService;
+
+    @Autowired
+    private ISysDictTypeService dictTypeService;
     /**
      * 查询工作场地列表
      */
@@ -88,7 +102,7 @@ public class EffiSpaceController extends BaseController
     {
         return toAjax(effiSpaceService.updateEffiSpace(effiSpace));
     }
-
+        
     /**
      * 删除工作场地
      */
@@ -103,10 +117,43 @@ public class EffiSpaceController extends BaseController
     /**
      * 获取字典,公用
      */
-    @PreAuthorize("@ss.hasPermi('effi:space:add')")
     @GetMapping(value = "/effi_tq_fence/dict")
     public AjaxResult fetcheffi_tq_fenceDict()
     {
         return success(effiSpaceService.fetchDict("effi_tq_fence"));
+    }
+
+
+    /**
+     * 获取用户列表（巡查员）
+     */
+    @GetMapping(value = "/users")
+    public AjaxResult getUserList()
+    {
+        // 获取所有用户列表，前端可以根据需要筛选
+//        SysUser sysUser = new SysUser();
+//        sysUser.setRoleId(Long.valueOf("4"));
+//        return success(userService.selectUserList(sysUser));
+        return success(userService.selectUseRoleList(Long.valueOf("4")));
+    }
+
+    /**
+     * 获取部门列表（项目）
+     */
+    @GetMapping(value = "/depts")
+    public AjaxResult getDeptList()
+    {
+        // 获取所有部门列表，前端筛选包含"项目"的部门
+        SysDept sysDept = new SysDept();
+        return success(deptService.selectDeptList(sysDept));
+    }
+
+    /**
+     * 获取土地等级字典数据
+     */
+    @GetMapping(value = "/landGrades")
+    public AjaxResult getLandGrades()
+    {
+        return success(dictTypeService.selectDictDataByType("effi_land_grade"));
     }
 }

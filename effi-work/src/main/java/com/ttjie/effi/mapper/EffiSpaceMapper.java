@@ -65,7 +65,7 @@ public interface EffiSpaceMapper
     * 获取表字典数据 可能要添加数据权限？
     * @return
     */
-    @org.apache.ibatis.annotations.Select("select id, fence_name from effi_tq_fence where del_flag=0")
+    @org.apache.ibatis.annotations.Select("select id, fence_name,fence_id from effi_tq_fence where del_flag=0")
     @org.apache.ibatis.annotations.ResultType(java.util.Map.class)
     java.util.List<java.util.Map<String, Object>> fetcheffi_tq_fenceDict();
 }

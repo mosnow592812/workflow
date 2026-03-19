@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ttjie.effi.mapper.DailyAlarmSummaryMapper">
+
+    <!--
+        日常告警汇总查询：
+        主表：effi_task（已完成任务 status=1）
+             → effi_task_job（子任务/工种）
+             → effi_task_user（分配员工）
+             → sys_user（员工信息，含 imei）
+        告警统计（effi_tq_alarm，只统计工作时间段内）：
+             - 进入围栏次数：alarm_msg 包含 '进入围栏告警'
+             - 离开围栏次数：alarm_msg 包含 '离开围栏告警'
+             - 停留告警次数：alarm_msg 包含 '停留告警'
+        停留时长：effi_tra_stop 中该员工当日工作时段（去除午休）的所有停留秒数之和
+        分组维度：告警日期 + 员工 + 子任务(job_id)
+    -->
+
+    <resultMap type="com.ttjie.effi.vo.DailyAlarmSummaryVO" id="DailySummaryResult">
+        <result property="statDate"     column="stat_date"    />
+        <result property="nickName"     column="nick_name"    />
+        <result property="userId"       column="user_id"      />
+        <result property="jobName"      column="job_name"     />
+        <result property="jobId"        column="job_id"       />
+        <result property="taskName"     column="task_name"    />
+        <result property="taskId"       column="task_id"      />
+        <result property="enterCount"   column="enter_count"  />
+        <result property="exitCount"    column="exit_count"   />
+        <result property="stayCount"    column="stay_count"   />
+        <result property="stayDuration" column="stay_duration"/>
+    </resultMap>
+
+    <!-- 主查询：告警次数 + 停留时长汇总 -->
+    <select id="selectDailySummaryList" resultMap="DailySummaryResult">
+        SELECT
+        DATE_FORMAT(a.alarm_time, '%Y-%m-%d') AS stat_date,
+        su.nick_name,
+        su.user_id,
+        tj.job_name,
+        tj.job_id,
+        t.task_name,
+        t.task_id,
+        /* 进入围栏次数 */
+        COUNT(DISTINCT CASE
+        WHEN a.alarm_msg LIKE '%进入围栏告警%'
+        THEN a.id END) AS enter_count,
+        /* 离开围栏次数 */
+        COUNT(DISTINCT CASE
+        WHEN a.alarm_msg LIKE '%离开围栏告警%'
+        THEN a.id END) AS exit_count,
+        /* 停留告警次数 */
+        COUNT(DISTINCT CASE
+        WHEN a.alarm_msg LIKE '%停留告警%'
+        THEN a.id END) AS stay_count,
+        /*
+        停留总时长（秒）：
+        从 effi_tra_stop 中统计该员工当天工作时段内（去除午休）的停留秒数之和。
+        使用 DATE_FORMAT(a.alarm_time,'%Y-%m-%d') 确保只统计同一天的停留数据。
+        */
+        COALESCE((
+        SELECT SUM(
+        GREATEST(0,
+        st.stay_time - (
+        GREATEST(0, TIMESTAMPDIFF(SECOND,
+        GREATEST(st.start_time,
+        STR_TO_DATE(CONCAT(DATE(st.start_time), ' ', #{restStart}), '%Y-%m-%d %H:%i')),
+        LEAST(st.end_time,
+        STR_TO_DATE(CONCAT(DATE(st.end_time), ' ', #{restEnd}), '%Y-%m-%d %H:%i'))
+        ))
+        )
+        )
+        )
+        FROM effi_tra_stop st
+        WHERE st.imei = su.imei
+        AND DATE(st.start_time) = DATE(a.alarm_time)
+        AND TIME(st.start_time) >= #{workStart}
+        AND TIME(st.end_time)   &lt;= #{workEnd}
+        ), 0) AS stay_duration
+
+        FROM effi_task t
+        INNER JOIN effi_task_job tj ON tj.task_id = t.task_id
+        INNER JOIN effi_task_user tu ON tu.job_id = tj.job_id
+        INNER JOIN sys_user su ON su.user_id = tu.user_id
+        /* 关联告警数据 */
+        LEFT JOIN effi_tq_alarm a
+        ON a.imei = su.imei
+        AND a.alarm_time BETWEEN #{startTime} AND #{endTime}
+        /* 只统计工作时间段 */
+        AND TIME(a.alarm_time) >= #{workStart}
+        AND TIME(a.alarm_time) &lt;= #{workEnd}
+        /* 只匹配三类告警 */
+        AND (
+        a.alarm_msg LIKE '%进入围栏告警%'
+        OR a.alarm_msg LIKE '%离开围栏告警%'
+        OR a.alarm_msg LIKE '%停留告警%'
+        )
+
+        WHERE
+        /* 已完成任务 */
+        t.status = 1
+        AND t.del_flag = 0
+        AND t.start_time &lt;= #{endTime}
+        AND (t.end_time IS NULL OR t.end_time >= #{startTime})
+        AND su.imei IS NOT NULL
+        AND su.imei != ''
+        <if test="nickName != null and nickName != ''">
+            AND su.nick_name LIKE CONCAT('%', #{nickName}, '%')
+        </if>
+        <if test="taskId != null and taskId != ''">
+            AND t.task_id = #{taskId}
+        </if>
+
+        GROUP BY
+        DATE_FORMAT(a.alarm_time, '%Y-%m-%d'),
+        su.user_id, su.nick_name,
+        tj.job_id, tj.job_name,
+        t.task_id, t.task_name
+
+        HAVING stat_date IS NOT NULL
+
+        ORDER BY stat_date DESC, su.nick_name, tj.job_name
+    </select>
+
+</mapper>

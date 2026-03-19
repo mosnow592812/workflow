@@ -1,11 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="任务名称" prop="taskName">
+     <!-- <el-form-item label="任务名称" prop="taskName">
         <el-input v-model="queryParams.taskName" placeholder="请输入任务名称" clearable @keyup.enter.native="handleQuery" />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="工作区域" prop="taskSpaceId">
-        <el-select v-model="queryParams.taskSpaceId" placeholder="请选择工作区域">
+        <el-select v-model="queryParams.taskSpaceId" filterable placeholder="请选择工作区域">
           <el-option v-for="dict in effi_space" :key="dict.id" :label="dict.title" :value="dict.id" />
         </el-select>
       </el-form-item>
@@ -19,11 +19,11 @@
           placeholder="请选择结束时间">
         </el-date-picker>
       </el-form-item>
-      <el-form-item label="任务状态" prop="status">
+     <!-- <el-form-item label="任务状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择任务状态" clearable>
           <el-option v-for="dict in dict.type.task_status" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -39,22 +39,27 @@
         <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate"
           v-hasPermi="['effi:task:edit']">修改</el-button>
       </el-col>
-      <el-col :span="1.5">
+     <!-- <el-col :span="1.5">
         <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['effi:task:remove']">删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
+      </el-col> -->
+      <!-- <el-col :span="1.5">
         <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
           v-hasPermi="['effi:task:export']">导出</el-button>
-      </el-col>
+      </el-col> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="taskList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="工作时间" align="center" prop="startTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.startTime, '{y}/{m}/{d}') }}</span>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="ID" align="center" prop="taskId" /> -->
-      <el-table-column label="任务名称" align="center" prop="taskName" />
-      <el-table-column label="场地名称" align="center" prop="title" />
+      <!-- <el-table-column label="任务名称" align="center" prop="taskName" /> -->
+      <el-table-column label="工作区域" align="center" prop="title" />
       <!-- <el-table-column label="工作列表" align="center" prop="workList">
         <template slot-scope="scope">
           <div v-for="(work,idx) in scope.row.workMapDTOList" >
@@ -65,16 +70,19 @@
       <el-table-column label="员工列表" align="center" prop="workList">
         <template slot-scope="scope">
           <div v-for="(work,idx) in scope.row.workMapDTOList" :dd-index="idx">
-            <div v-for="(user,uidx) in work.user">{{work.title}}--{{user.nickName}}</div>
+            <div v-for="(user,uidx) in work.taskWorkUserDTOList">{{work.jobName}}--{{user.nickName}}--
+              <el-tag size="mini"
+                  :type="user.jobStatus === 0 ? 'info' : (user.jobStatus === 1 ? 'success'
+                    : (user.jobStatus === 2 ? 'warning' : 'danger'))"
+                  effect="dark">
+                  {{ user.jobStatus === 0 ? '未开始' : (user.jobStatus === 1 ? '已完成' : (user.jobStatus === 2 ? '待返工' : '待巡检')) }}
+                </el-tag>
+            </div>
             <el-divider v-if="idx != scope.row.workMapDTOList.length - 1"></el-divider>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="工作时间" align="center" prop="startTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.startTime, '{y}年{m}月{d}日') }}</span>
-        </template>
-      </el-table-column>
+
       <!-- <el-table-column label="结束时间" align="center" prop="endTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
@@ -83,6 +91,13 @@
       <el-table-column label="任务状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.task_status" :value="scope.row.status" />
+        </template>
+      </el-table-column>
+      <el-table-column label="工作照片" align="center">
+        <template slot-scope="scope">
+         <div v-for="(work,idx) in scope.row.workMapDTOList" :dd-index="idx">
+            <div v-for="(user,uidx) in work.taskWorkUserDTOList"><Album :imageList="user.imageList"></Album></div>
+          </div>
         </template>
       </el-table-column>
       <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -269,8 +284,8 @@
         this.finalData = this.selectedWorkTypes.map(workType => {
           // 这里的user对应工种下勾选的工作项（可替换为实际员工选择）
           return {
-            title: workType,
-            user: this.checkedOptionMap[workType] || []
+            jobName: workType,
+            userList: this.checkedOptionMap[workType] || []
           };
         });
         console.log('最终数据结构：', this.finalData);
@@ -281,6 +296,20 @@
       getList() {
         this.loading = true;
         listTask(this.queryParams).then(response => {
+          let data = response.rows
+          data.forEach(d=>{
+            d.workMapDTOList.forEach(w=>{
+              w.taskWorkUserDTOList.forEach(u=>{
+                let imageList = []
+                u.taskUserUploadList.forEach(p=>{
+                  const photoPath = p.photoPath
+                  imageList.push({src:process.env.VUE_APP_BASE_API+photoPath})
+                })
+                u.imageList = imageList
+              })
+            })
+          })
+          console.log(data)
           this.taskList = response.rows;
           this.total = response.total;
           this.loading = false;
@@ -391,7 +420,6 @@
           if (valid) {
             if (this.form.taskId != null) {
               console.log(this.form)
-              return
               updateTask(this.form).then(response => {
                 this.$modal.msgSuccess("修改成功");
                 this.open = false;
